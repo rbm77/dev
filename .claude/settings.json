@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -v -E '^\\\\s*import |^\\\\s*$' lib/navigation.ts features/home/counters.ts)",
+      "Bash(grep -v -E '^\\\\s*import |^\\\\s*$' features/company/actions.ts features/payments/actions.ts)",
+      "Bash(grep -v -E '^\\\\s*import |^\\\\s*$' features/home/counters.ts)",
+      "Bash(grep -v -E '^\\\\s*import |^\\\\s*$|^package' data/remote/HttpSmsApiClient.kt receiver/SmsReceiver.kt ActivationController.kt domain/AppSettings.kt work/SendSmsWorker.kt)",
+      "Bash(grep -v -E '^\\\\s*using |^\\\\s*$|^\\\\s*namespace|^\\\\s*[{}]\\\\s*$' Common/Middlewares/RequestIdMiddleware.cs Properties/launchSettings.json appsettings.Development.json)"
+    ]
+  }
+}
