@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -81,6 +82,11 @@ fun SettingsScreen(
         ActivityResultContracts.RequestPermission()
     ) { granted -> hasSmsPermission = granted }
 
+    var hasNotificationPermission by remember { mutableStateOf(isNotificationPermissionGranted(context)) }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> hasNotificationPermission = granted }
+
     val batteryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { ignoringBattery = isIgnoringBatteryOptimizations(context) }
@@ -88,6 +94,7 @@ fun SettingsScreen(
     // Al volver de los ajustes del sistema se releen los estados.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         hasSmsPermission = isSmsPermissionGranted(context)
+        hasNotificationPermission = isNotificationPermissionGranted(context)
         ignoringBattery = isIgnoringBatteryOptimizations(context)
     }
 
@@ -255,6 +262,24 @@ fun SettingsScreen(
                         Text(stringResource(R.string.action_grant_sms))
                     }
                 }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    StatusLine(
+                        title = stringResource(R.string.notification_permission_title),
+                        ok = hasNotificationPermission,
+                        okText = stringResource(R.string.status_granted),
+                        missingText = stringResource(R.string.notification_missing),
+                    )
+                    if (!hasNotificationPermission) {
+                        OutlinedButton(
+                            onClick = {
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.action_grant_notifications))
+                        }
+                    }
+                }
             }
 
             SectionCard(title = stringResource(R.string.section_battery)) {
@@ -363,6 +388,11 @@ private fun StatusLine(title: String, ok: Boolean, okText: String, missingText: 
 
 private fun isSmsPermissionGranted(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) ==
+        PackageManager.PERMISSION_GRANTED
+
+private fun isNotificationPermissionGranted(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
         PackageManager.PERMISSION_GRANTED
 
 private fun isIgnoringBatteryOptimizations(context: Context): Boolean {

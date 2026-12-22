@@ -35,6 +35,13 @@
     <string name="status_granted">Concedido</string>
     <string name="status_missing">Pendiente: la app no puede leer los SMS</string>
     <string name="action_grant_sms">Conceder permiso</string>
+    <string name="notification_permission_title">Notificaciones</string>
+    <string name="notification_missing">Pendiente: no verás el aviso de que el servicio está activo</string>
+    <string name="action_grant_notifications">Permitir notificaciones</string>
+
+    <string name="service_channel_name">Servicio de SMS</string>
+    <string name="service_notification_title">Sms Bridge activo</string>
+    <string name="service_notification_text">Escuchando los SMS entrantes</string>
 
     <string name="section_battery">Batería</string>
     <string name="battery_title">Optimización de batería</string>
@@ -43,7 +50,7 @@
     <string name="action_exclude_battery">Quitar la optimización</string>
 
     <string name="messages_title">Mensajes guardados</string>
-    <string name="messages_empty">Todavía no hay mensajes guardados.</string>
+    <string name="messages_empty">No hay mensajes guardados.</string>
     <string name="action_back">Volver</string>
     <string name="action_refresh">Actualizar</string>
     <string name="action_delete">Eliminar</string>

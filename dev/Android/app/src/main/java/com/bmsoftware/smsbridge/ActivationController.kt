@@ -9,6 +9,7 @@ import com.bmsoftware.smsbridge.data.PendingSmsRepository
 import com.bmsoftware.smsbridge.data.SettingsRepository
 import com.bmsoftware.smsbridge.domain.ActivationResult
 import com.bmsoftware.smsbridge.receiver.SmsReceiver
+import com.bmsoftware.smsbridge.service.SmsKeepAliveService
 import com.bmsoftware.smsbridge.work.SmsWorkScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -35,26 +36,33 @@ class ActivationController(
         settingsRepository.setEnabled(true)
         setReceiverEnabled(true)
         scheduler.ensureOrphanRecovery()
+        SmsKeepAliveService.start(context)
         return ActivationResult.Enabled
     }
 
     fun disable() {
         // Primero se apaga el flag, para que los workers que aún corran no envíen nada.
         settingsRepository.setEnabled(false)
+        SmsKeepAliveService.stop(context)
         scheduler.cancelAll()
         // Android deja de despertar la app para los SMS.
         setReceiverEnabled(false)
         appScope.launch { pendingSmsRepository.deleteAll() }
     }
 
-    /** Alinea el receptor y la recuperación con el estado guardado. Se llama al nacer el proceso. */
+    /**
+     * Alinea el receptor, la recuperación y el servicio con el estado guardado.
+     * Se llama al nacer el proceso (SMS, arranque del teléfono, worker o apertura de la app).
+     */
     fun syncOnStart() {
         if (settingsRepository.isEnabled()) {
             setReceiverEnabled(true)
             scheduler.ensureOrphanRecovery()
+            SmsKeepAliveService.start(context)
         } else {
             setReceiverEnabled(false)
             scheduler.cancelAll()
+            SmsKeepAliveService.stop(context)
         }
     }
 
