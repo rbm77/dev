@@ -46,63 +46,63 @@
 
 Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 
-- [ ] **R1 — Base de datos**: MySQL 8 con `dev/Database/Schemas/*.sql` cargado (tablas + `buslogix_routines.sql`). Cadena de conexión en `appsettings.json` apuntando a ella.
-- [ ] **R2 — Datos semilla** (el repo **no** trae inserts): filas en `resource` (los **26** recursos con descripción idéntica a `Common/Auth/Resources.cs`), `maintenance_type` (1 Preventivo, 2 Correctivo, 3 Inspección técnica), `incident_type` (1 Accidente, 2 Avería, 3 Retraso, 4 Infracción, 5 Evento de seguridad), `company` A y B activas, roles, usuarios y `critical_process_user`. **Las contraseñas deben fijarse por SQL** (la API genera contraseñas aleatorias y no las entrega a nadie).
-- [ ] **R3 — Backend en ejecución** con perfil `https` (`https://localhost:7108`). Certificado de desarrollo confiable (`dotnet dev-certs https --trust`).
-- [ ] **R4 — Frontend en ejecución** (`npm run dev`) con `API_BASE_URL=https://localhost:7108`. Ojo: usar la URL `http://` del backend provoca un 307 por `UseHttpsRedirection` y el frontend **no sigue redirecciones** → todo falla. Si Node rechaza el certificado, configurar `NODE_EXTRA_CA_CERTS`.
-- [ ] **R5 — JWT** configurado (`JWT:SecretKey`, `ValidIssuer`, `ValidAudience`).
-- [ ] **R6 — Claves de servicio**: llenar las 7 claves de `ServiceApiKeys` con valores **distintos** (`SmsIngestionService`, `EmailRetrievalService`, `PaymentMatchingService`, `PaymentAutoApprovalService`, `PaymentPeriodSchedulingService`, `MessageExtractionRetryService`, `MessageExtractionPurgeService`). Hoy están vacías → ningún disparador funciona.
+- [x] **R1 — Base de datos**: MySQL 8 con `dev/Database/Schemas/*.sql` cargado (tablas + `buslogix_routines.sql`). Cadena de conexión en `appsettings.json` apuntando a ella.
+- [x] **R2 — Datos semilla** (el repo **no** trae inserts): filas en `resource` (los **26** recursos con descripción idéntica a `Common/Auth/Resources.cs`), `maintenance_type` (1 Preventivo, 2 Correctivo, 3 Inspección técnica), `incident_type` (1 Accidente, 2 Avería, 3 Retraso, 4 Infracción, 5 Evento de seguridad), `company` A y B activas, roles, usuarios y `critical_process_user`. **Las contraseñas deben fijarse por SQL** (la API genera contraseñas aleatorias y no las entrega a nadie).
+- [x] **R3 — Backend en ejecución** con perfil `https` (`https://localhost:7108`). Certificado de desarrollo confiable (`dotnet dev-certs https --trust`).
+- [x] **R4 — Frontend en ejecución** (`npm run dev`) con `API_BASE_URL=https://localhost:7108`. Ojo: usar la URL `http://` del backend provoca un 307 por `UseHttpsRedirection` y el frontend **no sigue redirecciones** → todo falla. Si Node rechaza el certificado, configurar `NODE_EXTRA_CA_CERTS`.
+- [x] **R5 — JWT** configurado (`JWT:SecretKey`, `ValidIssuer`, `ValidAudience`).
+- [x] **R6 — Claves de servicio**: llenar las 7 claves de `ServiceApiKeys` con valores **distintos** (`SmsIngestionService`, `EmailRetrievalService`, `PaymentMatchingService`, `PaymentAutoApprovalService`, `PaymentPeriodSchedulingService`, `MessageExtractionRetryService`, `MessageExtractionPurgeService`). Hoy están vacías → ningún disparador funciona.
 - [ ] **R7 — API de Claude (Anthropic)**: `LlmFallback:ApiKey` con **crédito disponible** (user-secrets o variable `LlmFallback__ApiKey`). Sin la clave el backend **no arranca**; para pruebas sin IA basta una clave cualquiera, pero los casos marcados R7 necesitan una real. Revisar que `LlmFallback:Model` sea un modelo válido.
 - [ ] **R8 — WhatsApp Business (Meta)**: app de Meta con número de prueba, `phone_number_id`, token de acceso, `WhatsApp:AppSecret` y `WhatsApp:VerifyToken` configurados, y un teléfono real registrado como destinatario de prueba (para **recibir** las respuestas del bot). Para subir imágenes simuladas: `POST https://graph.facebook.com/<ver>/<phone_number_id>/media` devuelve un `mediaId` utilizable.
 - [ ] **R9 — Webhook público** (solo si se prueba con mensajes reales desde el teléfono): túnel HTTPS (ngrok o similar) hacia el backend y webhook suscrito en Meta. No hace falta para simular con `POST` firmado.
 - [ ] **R10 — Cuenta Gmail** con IMAP habilitado y **contraseña de aplicación** (la búsqueda usa `X-GM-RAW`, solo funciona con Gmail) + una segunda casilla que puedas usar como "remitente bancario".
 - [ ] **R11 — App Android SMS Bridge** instalada en un teléfono con SIM, permiso RECEIVE_SMS y alcance HTTPS al backend (túnel o IP con certificado válido). Opcional: los casos de SMS se pueden simular con `POST /sms-ingestion/receive`.
-- [ ] **R12 — Acceso a los logs** del backend (`Logs/`) y a un cliente MySQL.
+- [x] **R12 — Acceso a los logs** del backend (`Logs/`) y a un cliente MySQL.
 
 ---
 
 ## 2. Preparación de datos base (SETUP)
 
-- [ ] **SETUP-01** ✅ · Req: R1 R2 — **Verificar catálogos**
+- [x] **SETUP-01** ✅ · Req: R1 R2 — **Verificar catálogos**
   > Prompt: Consulta `resource`, `maintenance_type` e `incident_type`. Confirma que `resource` tiene exactamente los 26 recursos de `Common/Auth/Resources.cs` con la misma escritura (el `AUTO_INCREMENT=26` del dump sugiere que podrían ser solo 25: identifica cuál falta si es así). Confirma que los ids de tipos coinciden con `Enums.cs`.
-- [ ] **SETUP-02** ✅ · Req: R1 R2 — **Crear empresas, roles y usuarios base**
+- [x] **SETUP-02** ✅ · Req: R1 R2 — **Crear empresas, roles y usuarios base**
   > Prompt: Inserta por SQL Empresa A y B (`is_active=1`, `auto_approval_enabled=0`), los roles "Admin", "Operador", "Lector", "SinPermisos" con sus `permission`, los `personal_data` + `user` descritos en §0.2 con contraseñas conocidas (máx. 10 caracteres), y marca `admin_a` y `admin_b` en `critical_process_user`. Verifica con login en el frontend de cada uno.
-- [ ] **SETUP-03** ✅ · Req: R3 R4 — **Datos operativos mínimos vía frontend**
+- [x] **SETUP-03** ✅ · Req: R3 R4 — **Datos operativos mínimos vía frontend**
   > Prompt: Con `admin_a` crea desde el frontend: 2 rutas, 2 grados, 2 vehículos, 2 empleados (uno chofer con licencia), 5 estudiantes activos (con cédulas distintas, uno sin cédula) y 1 inactivo. Anota los ids generados; los demás casos los reutilizan.
 
 ---
 
 ## 3. Autenticación y sesión (AUTH)
 
-- [ ] **AUTH-01** ✅ · Req: R3 R4 — **Login correcto**
+- [x] **AUTH-01** ✅ · Req: R3 R4 — **Login correcto**
   > Prompt: Inicia sesión con `admin_a` en `/login`. Verifica redirección a `/`, cookie httpOnly `buslogix-session`, y que el JWT contenga `cid`, `nameidentifier`, `permissions` (códigos numéricos de `PermissionMap`) y `exp` a 1 hora.
-- [ ] **AUTH-02** ❌ · Req: R3 R4 — **Contraseña incorrecta**
+- [x] **AUTH-02** ❌ · Req: R3 R4 — **Contraseña incorrecta**
   > Prompt: Intenta login con contraseña errónea. Esperado: 401 "Invalid credentials." en API y mensaje "Usuario o contraseña incorrectos." en UI; no se crea cookie.
-- [ ] **AUTH-03** ❌ · Req: R3 R4 — **Usuario inactivo**
+- [x] **AUTH-03** ❌ · Req: R3 R4 — **Usuario inactivo**
   > Prompt: Pon `is_active=0` a `operador_a` en BD e intenta iniciar sesión. Esperado: rechazo igual a credenciales inválidas.
-- [ ] **AUTH-04** ⚠️ · Req: R3 R4 — **Usuario cuyo rol no tiene permisos**
+- [x] **AUTH-04** ⚠️ · Req: R3 R4 — **Usuario cuyo rol no tiene permisos**
   > Prompt: Inicia sesión con `sinrol_a` (contraseña correcta). `TokenHandler` no genera token si la lista de permisos está vacía → la API responde 401 "Invalid credentials". Confirma y reporta si el mensaje confunde al usuario (contraseña correcta pero dice credenciales inválidas).
-- [ ] **AUTH-05** ❌ · Req: R4 — **Validaciones del formulario de login**
+- [x] **AUTH-05** ❌ · Req: R4 — **Validaciones del formulario de login**
   > Prompt: Envía usuario vacío, contraseña vacía y contraseña de 11 caracteres. Esperado: errores de campo en UI sin llamar a la API.
-- [ ] **AUTH-06** ✅ · Req: R3 R4 — **Logout**
+- [x] **AUTH-06** ✅ · Req: R3 R4 — **Logout**
   > Prompt: Cierra sesión desde el menú de usuario. Verifica que la cookie se borre y que navegar a `/students` redirija a `/login?next=/students`.
-- [ ] **AUTH-07** ✅ · Req: R3 R4 — **Redirección `next` tras login**
+- [x] **AUTH-07** ✅ · Req: R3 R4 — **Redirección `next` tras login**
   > Prompt: Sin sesión abre `/payments`, inicia sesión y verifica que regrese a `/payments`. Prueba también `next=//evil.com` y `next=/login`: debe ir a `/`.
-- [ ] **AUTH-08** ✅ · Req: R3 R4 — **Expiración de sesión (1 hora)**
+- [x] **AUTH-08** ✅ · Req: R3 R4 — **Expiración de sesión (1 hora)**
   > Prompt: Modifica la cookie con un JWT expirado (o espera 1 h). Al navegar debe ir a `/login?expired=1`. Si el token es aceptado por el frontend pero la API responde 401, debe pasar por `/session-expired` y limpiar la cookie.
-- [ ] **AUTH-09** ❌ · Req: R3 R4 — **Token manipulado**
+- [x] **AUTH-09** ❌ · Req: R3 R4 — **Token manipulado**
   > Prompt: Altera el payload del JWT (p. ej. cambia `cid` a la Empresa B) sin re-firmar y navega. El frontend lo decodifica sin verificar firma, pero la API debe responder 401 y enviar a `/session-expired`.
-- [ ] **AUTH-10** ✅ · Req: R3 R4 — **Usuario ya autenticado en páginas de invitado**
+- [x] **AUTH-10** ✅ · Req: R3 R4 — **Usuario ya autenticado en páginas de invitado**
   > Prompt: Con sesión válida abre `/login` y `/forgot-password`. Esperado: redirección a `/`.
-- [ ] **AUTH-11** ✅ · Req: R3 R4 — **Olvidé mi contraseña (usuario existente)**
+- [x] **AUTH-11** ✅ · Req: R3 R4 — **Olvidé mi contraseña (usuario existente)**
   > Prompt: En `/forgot-password` envía `lector_a`. Esperado: 202 y mensaje neutro. Verifica en BD que la contraseña cambió a 10 caracteres aleatorios.
-- [ ] **AUTH-12** ⚠️ · Req: R3 R4 — **La contraseña reseteada no llega a nadie**
+- [x] **AUTH-12** ⚠️ · Req: R3 R4 — **La contraseña reseteada no llega a nadie**
   > Prompt: Tras AUTH-11 confirma que no se envía correo/SMS ni se devuelve la contraseña (observación 1 de la documentación): el usuario queda bloqueado. Repórtalo como defecto funcional.
-- [ ] **AUTH-13** ✅ · Req: R3 R4 — **Olvidé mi contraseña con usuario inexistente o inactivo**
+- [x] **AUTH-13** ✅ · Req: R3 R4 — **Olvidé mi contraseña con usuario inexistente o inactivo**
   > Prompt: Envía un usuario que no existe y otro inactivo. Esperado: misma respuesta 202 (no revela existencia) y ningún cambio en BD.
-- [ ] **AUTH-14** ⚠️ · Req: R3 R4 — **Reset anónimo como vector de bloqueo**
+- [x] **AUTH-14** ⚠️ · Req: R3 R4 — **Reset anónimo como vector de bloqueo**
   > Prompt: Sin sesión, llama `POST /users/reset-password` con el usuario `admin_a`. Confirma que cualquiera puede cambiarle la contraseña a otro usuario (y dejarlo sin acceso, ver AUTH-12). Reporta el riesgo.
-- [ ] **AUTH-15** ⚠️ · Req: R1 — **Contraseñas en texto plano**
+- [x] **AUTH-15** ⚠️ · Req: R1 — **Contraseñas en texto plano**
   > Prompt: Revisa la tabla `user`: confirma que `password` se guarda sin cifrar y con máximo 10 caracteres (observación 3). Solo documentar.
 
 ---
@@ -111,63 +111,63 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 
 ### 4.1 Permisos de rol
 
-- [ ] **SEC-01** ✅ · Req: R3 R4 — **Menú según permisos**
+- [x] **SEC-01** ✅ · Req: R3 R4 — **Menú según permisos**
   > Prompt: Inicia sesión con `lector_a` y `admin_a` y compara el menú lateral/inferior: cada ítem de `lib/navigation.ts` solo aparece si el usuario tiene el permiso. Con `lector_a` no deben verse botones de crear/editar/borrar.
-- [ ] **SEC-02** ❌ · Req: R3 — **Escritura sin permiso de escritura (API directa)**
+- [x] **SEC-02** ❌ · Req: R3 — **Escritura sin permiso de escritura (API directa)**
   > Prompt: Con el token de `lector_a` llama `POST /vehicles` con un cuerpo válido. Esperado: 403 y ninguna fila nueva.
-- [ ] **SEC-03** ❌ · Req: R3 R4 — **Acceso por URL a pantalla sin permiso**
+- [x] **SEC-03** ❌ · Req: R3 R4 — **Acceso por URL a pantalla sin permiso**
   > Prompt: Con un usuario sin `PAYMENT.READ` abre directamente `/payments` y `/payments/new`. Esperado: pantalla "sin acceso" (`no-access`) o 403 manejado, nunca datos.
-- [ ] **SEC-04** ✅ · Req: R3 — **WRITE implica READ**
+- [x] **SEC-04** ✅ · Req: R3 — **WRITE implica READ**
   > Prompt: Crea un rol con solo `VEHICLE` en escritura, inicia sesión y llama `GET /vehicles`. Esperado: 200 (el `PermissionHandler` acepta WRITE para requisitos READ).
-- [ ] **SEC-05** ⚠️ · Req: R3 R4 — **Los cambios de permisos no aplican hasta re-login**
+- [x] **SEC-05** ⚠️ · Req: R3 R4 — **Los cambios de permisos no aplican hasta re-login**
   > Prompt: Con `operador_a` logueado, quita a su rol el permiso `VEHICLE`. Sin cerrar sesión intenta crear un vehículo. Confirma que sigue pudiendo hasta 1 hora (los permisos viajan en el JWT). Igual con desactivar el usuario (`is_active=0`): el token sigue sirviendo. Reportar como riesgo.
 
 ### 4.2 Proceso crítico (doble candado)
 
-- [ ] **SEC-06** ❌ · Req: R3 R4 — **Borrado por usuario no crítico**
+- [x] **SEC-06** ❌ · Req: R3 R4 — **Borrado por usuario no crítico**
   > Prompt: Con `operador_a` (WRITE, no crítico) intenta borrar un vehículo desde la UI. Esperado: 403 con el mensaje "...requieren un usuario de proceso crítico" y el registro intacto.
-- [ ] **SEC-07** ✅ · Req: R3 R4 R12 — **Borrado por usuario crítico deja log**
+- [x] **SEC-07** ✅ · Req: R3 R4 R12 — **Borrado por usuario crítico deja log**
   > Prompt: Con `admin_a` borra un vehículo sin dependencias. Verifica 204, fila eliminada y línea `Warning` "Critical process: deleting Vehicle X by user Y (company Z)".
-- [ ] **SEC-08** ❌ · Req: R3 — **Recorrido de todas las acciones protegidas**
+- [x] **SEC-08** ❌ · Req: R3 — **Recorrido de todas las acciones protegidas**
   > Prompt: Con el token de `operador_a` llama cada endpoint 🔒 del anexo de la documentación (DELETE de usuarios, roles, empleados, salarios, estudiantes, contactos, vehículos, rutas, grados, mantenimientos, incidentes, transportes, gastos, pagos, vacaciones, exoneraciones, reglas de cobro, cuentas de correo, remitentes, cuentas WhatsApp; PUT de usuarios, permisos, pagos, gastos de todos los tipos, vacaciones, exoneraciones, reglas de cobro, transportes especiales). Todos deben dar 403 sin cambios en BD. Anota cualquiera que no lo haga.
-- [ ] **SEC-09** ✅ · Req: R3 — **Acciones no protegidas permitidas a no críticos**
+- [x] **SEC-09** ✅ · Req: R3 — **Acciones no protegidas permitidas a no críticos**
   > Prompt: Con `operador_a` verifica que sí puede: actualizar estudiante, vehículo, ruta, grado, empleado, rol (descripción), contacto, mantenimiento, incidente, cuentas de correo/WhatsApp, completar mantenimiento/transporte. Confirma que coincide con la tabla de la documentación §4.3.
 
 ### 4.3 Aislamiento multiempresa
 
-- [ ] **SEC-10** ❌ · Req: R3 — **Leer registro de otra empresa**
+- [x] **SEC-10** ❌ · Req: R3 — **Leer registro de otra empresa**
   > Prompt: Con `admin_b` llama `GET /students/{id}` usando un id que existe solo en Empresa A (y que no exista en B). Esperado: 404. Repite con vehículos, pagos y solicitudes de pago.
-- [ ] **SEC-11** ❌ · Req: R3 — **Ids repetidos entre empresas**
+- [x] **SEC-11** ❌ · Req: R3 — **Ids repetidos entre empresas**
   > Prompt: Asegura que Empresa A y B tengan un estudiante con el mismo `id` (ids son por empresa). Con `admin_b` consulta/edita ese id y confirma en BD que solo cambió el de Empresa B.
-- [ ] **SEC-12** ❌ · Req: R3 — **Empresa ajena por URL**
+- [x] **SEC-12** ❌ · Req: R3 — **Empresa ajena por URL**
   > Prompt: Con `admin_a` llama `GET /companies/{idEmpresaB}` y `PUT`. Esperado: 403.
-- [ ] **SEC-13** ✅ · Req: R3 R4 — **Listas solo muestran la propia empresa**
+- [x] **SEC-13** ✅ · Req: R3 R4 — **Listas solo muestran la propia empresa**
   > Prompt: Crea datos en B y verifica que ninguna lista ni buscador (combobox de estudiantes/usuarios en `/api/lookups/*`) del frontend de A los muestre.
 
 ### 4.4 Claves de servicio
 
-- [ ] **SEC-14** ❌ · Req: R3 R6 — **Endpoint de servicio sin clave / con JWT**
+- [x] **SEC-14** ❌ · Req: R3 R6 — **Endpoint de servicio sin clave / con JWT**
   > Prompt: Llama `POST /payment-periods/schedule` sin encabezado y luego con el JWT de `admin_a`. Esperado: 401 en ambos.
-- [ ] **SEC-15** ❌ · Req: R3 R6 R12 — **Clave inválida**
+- [x] **SEC-15** ❌ · Req: R3 R6 R12 — **Clave inválida**
   > Prompt: Llama un endpoint de servicio con `X-Api-Key: invalida`. Esperado: 401 y log `Warning` "Invalid API key presented."
-- [ ] **SEC-16** ❌ · Req: R3 R6 — **Clave de otro servicio**
+- [x] **SEC-16** ❌ · Req: R3 R6 — **Clave de otro servicio**
   > Prompt: Llama `POST /email-ingestion/poll` con la clave de `SmsIngestionService`. Esperado: 403. Repite la matriz completa: cada uno de los 7 endpoints de servicio solo acepta su propia clave.
-- [ ] **SEC-17** ❌ · Req: R3 R6 — **Clave de servicio en endpoints de usuario**
+- [x] **SEC-17** ❌ · Req: R3 R6 — **Clave de servicio en endpoints de usuario**
   > Prompt: Llama `GET /students` con una clave de servicio válida. Esperado: 401 (el esquema por defecto es JWT).
-- [ ] **SEC-18** ⚠️ · Req: R3 R6 — **Claves vacías o duplicadas**
+- [x] **SEC-18** ⚠️ · Req: R3 R6 — **Claves vacías o duplicadas**
   > Prompt: Deja una clave de servicio vacía y confirma que ese servicio no puede autenticarse. Luego pon dos servicios con la misma clave: confirma que gana el primero de la lista y el otro recibe 403. Documentar como riesgo de configuración.
 
 ---
 
 ## 5. Empresa (COMP)
 
-- [ ] **COMP-01** ✅ · Req: R3 R4 — **Ver y editar empresa**
+- [x] **COMP-01** ✅ · Req: R3 R4 — **Ver y editar empresa**
   > Prompt: En `/settings/company` cambia nombre, teléfono, correo y activa "aprobación automática". Verifica en `company` los cambios y que `is_active` **no** cambió (se re-lee del servidor).
-- [ ] **COMP-02** ❌ · Req: R4 — **Validaciones**
+- [x] **COMP-02** ❌ · Req: R4 — **Validaciones**
   > Prompt: Nombre vacío, nombre de 51 caracteres, correo inválido, teléfono con letras o >12 caracteres. Esperado: errores de campo, sin llamada a la API.
-- [ ] **COMP-03** ❌ · Req: R3 R4 — **Sin permiso de escritura**
+- [x] **COMP-03** ❌ · Req: R3 R4 — **Sin permiso de escritura**
   > Prompt: Con `lector_a` verifica que la pantalla es de solo lectura y que `PUT /companies/{id}` directo da 403.
-- [ ] **COMP-04** ⚠️ · Req: R3 R4 — **Empresa inactiva sigue operando**
+- [x] **COMP-04** ⚠️ · Req: R3 R4 — **Empresa inactiva sigue operando**
   > Prompt: Pon `company.is_active=0` a Empresa A. Verifica: (a) los usuarios aún pueden iniciar sesión y operar (`authenticate_user` no revisa la empresa); (b) `schedule` ya no le genera periodos; (c) `auto-approve` no la aprueba; (d) el bot de WhatsApp y la lectura de correos **siguen** procesando sus mensajes; (e) `match-pending` sigue validando. Reporta si es el comportamiento deseado.
 
 ---
@@ -240,21 +240,21 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 
 ## 8. Usuarios de proceso crítico (CRIT)
 
-- [ ] **CRIT-01** ✅ · Req: R3 R4 — **Ver lista de críticos**
+- [x] **CRIT-01** ✅ · Req: R3 R4 — **Ver lista de críticos**
   > Prompt: Abre `/settings/critical-users` con `admin_a` y compara con `critical_process_user` + nombres de `personal_data`.
-- [ ] **CRIT-02** ✅ · Req: R3 R4 R12 — **Agregar y quitar críticos**
+- [x] **CRIT-02** ✅ · Req: R3 R4 R12 — **Agregar y quitar críticos**
   > Prompt: Agrega `operador_a` y guarda; verifica BD y log. Luego verifica que `operador_a` ya puede borrar (SEC-06 ahora pasa). Quítalo y verifica.
-- [ ] **CRIT-03** ✅ · Req: R3 R4 — **Arranque (bootstrap) sin críticos**
+- [x] **CRIT-03** ✅ · Req: R3 R4 — **Arranque (bootstrap) sin críticos**
   > Prompt: Vacía `critical_process_user` de Empresa A. Con `operador_a` (USER.WRITE, no crítico) asigna los primeros críticos. Esperado: permitido. Después, un no crítico ya no puede cambiar la lista (403).
-- [ ] **CRIT-04** ❌ · Req: R3 — **Lista vacía**
+- [x] **CRIT-04** ❌ · Req: R3 — **Lista vacía**
   > Prompt: `PUT /users/critical-process` con `[]`. Esperado: 400 "At least one critical process user is required."
-- [ ] **CRIT-05** ⚠️ · Req: R3 R4 — **Quitarse a sí mismo**
+- [x] **CRIT-05** ⚠️ · Req: R3 R4 — **Quitarse a sí mismo**
   > Prompt: `admin_a` guarda la lista sin incluirse. Confirma que se permite y que pierde de inmediato el doble candado. Si era el único crítico y queda otro, verifica; si deja la lista solo con usuarios inactivos, documentar el riesgo de quedar sin críticos operativos.
-- [ ] **CRIT-06** ❌ · Req: R3 — **Usuario inexistente o de otra empresa**
+- [x] **CRIT-06** ❌ · Req: R3 — **Usuario inexistente o de otra empresa**
   > Prompt: Envía el id de un usuario de Empresa B / un id inexistente. FK → 500, rollback; la lista previa debe quedar intacta.
-- [ ] **CRIT-07** ⚠️ · Req: R3 R4 — **Guardar sin cambios**
+- [x] **CRIT-07** ⚠️ · Req: R3 R4 — **Guardar sin cambios**
   > Prompt: Igual que ROL-05: guardar la misma lista devuelve 404 desde la API; el frontend lo trata como éxito.
-- [ ] **CRIT-08** ⚠️ · Req: R3 — **Crítico desactivado**
+- [x] **CRIT-08** ⚠️ · Req: R3 — **Crítico desactivado**
   > Prompt: Desactiva (`is_active=0`) un usuario crítico con sesión abierta. Confirma que mientras su token viva sigue ejecutando acciones críticas (la verificación de crítico es en vivo, pero no revisa `is_active`).
 
 ---
@@ -941,13 +941,13 @@ Requiere R8. Puedes usar mensajes reales desde el teléfono (R9) o simular el we
 
 | Sección | Casos | Ejecutados | OK | Falló | Notas |
 |---|---|---|---|---|---|
-| 2 SETUP | 3 | | | | |
-| 3 AUTH | 15 | | | | |
-| 4 SEC | 18 | | | | |
-| 5 COMP | 4 | | | | |
+| 2 SETUP | 3 | 3 | 3 | 0 | SETUP-01: faltaba WHATSAPP_ACCOUNT (id 26), agregado como dato. Ids: rutas 1-2, grados 1-2, vehículos 1-2, empleados 5 (conductor) y 6, estudiantes 1-5 activos (5 sin cédula), 6 inactivo. |
+| 3 AUTH | 15 | 15 | 11 | 0 | ⚠️ confirmados: AUTH-04, AUTH-12, AUTH-14, AUTH-15. |
+| 4 SEC | 18 | 18 | 16 | 0 | SEC-09 falló (15 procedimientos con COMMIT devolvían 404 al guardar); corregido con aprobación y re-ejecutado OK. ⚠️ confirmados: SEC-05, SEC-18 (con clave duplicada gana el primer servicio en orden alfabético). Hallazgo al cerrar SEC: solo corría 1 de los 6 TriggerWorker (corregido, pendiente de aprobación). |
+| 5 COMP | 4 | 4 | 3 | 0 | ⚠️ COMP-04 confirmado en (a) login y operación con empresa inactiva y (e) match-pending sigue validando; (b) y (c) correctos. Inciso (d) no ejecutado (externo). Hallazgo previo: solo corría 1 de 6 TriggerWorker (corregido con aprobación). |
 | 6 USR | 17 | | | | |
 | 7 ROL | 11 | | | | |
-| 8 CRIT | 8 | | | | |
+| 8 CRIT | 8 | 8 | 6 | 0 | ⚠️ confirmados: CRIT-05 (quitarse a sí mismo; lista solo con inactivos aceptada), CRIT-08. ⚠️ CRIT-07 NO reproducido: la API responde 204 (UseAffectedRows=false). |
 | 9 EMPL | 14 | | | | |
 | 10 VEH | 5 | | | | |
 | 11 RUT/GRD | 6 | | | | |

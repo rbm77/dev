@@ -87,7 +87,9 @@ namespace Buslogix.Features.IncidentExpenses
                 ["p_incident_id"] = expense.IncidentId
             };
 
-            return await dataAccess.ExecuteNonQuery("update_incident_expense", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("update_incident_expense", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
     }
 }

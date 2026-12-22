@@ -125,7 +125,9 @@ namespace Buslogix.Features.Maintenances
                 ["p_scheduled_date"] = maintenance.ScheduledDate
             };
 
-            return await dataAccess.ExecuteNonQuery("update_maintenance", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("update_maintenance", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
 
         public async Task<int> DeleteMaintenance(int companyId, int id)
@@ -136,7 +138,9 @@ namespace Buslogix.Features.Maintenances
                 ["p_id"] = id
             };
 
-            return await dataAccess.ExecuteNonQuery("delete_maintenance", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("delete_maintenance", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
 
         public async Task<int> CompleteMaintenance(int companyId, int id, Maintenance maintenance)
@@ -148,7 +152,9 @@ namespace Buslogix.Features.Maintenances
                 ["p_completed_date"] = maintenance.CompletedDate
             };
 
-            return await dataAccess.ExecuteNonQuery("complete_maintenance", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("complete_maintenance", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
     }
 }

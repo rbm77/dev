@@ -95,7 +95,9 @@ namespace Buslogix.Features.FuelExpenses
                 ["p_liters"] = expense.Liters
             };
 
-            return await dataAccess.ExecuteNonQuery("update_fuel_expense", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("update_fuel_expense", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
     }
 }

@@ -128,7 +128,9 @@ builder.Services.AddEmailIngestion();
 builder.Services.AddPaymentMatching();
 builder.Services.AddWhatsAppBot();
 
-builder.Services.AddHostedService(sp => new TriggerWorker(
+// TriggerWorker is registered once per queue. AddHostedService(factory) uses TryAddEnumerable, which keeps only
+// the first registration of a given implementation type, so the other trigger workers would never run.
+builder.Services.AddSingleton<IHostedService>(sp => new TriggerWorker(
     sp.GetRequiredService<EmailPollQueue>(),
     sp.GetRequiredService<IServiceScopeFactory>(),
     async (services, ct) =>
@@ -140,7 +142,7 @@ builder.Services.AddHostedService(sp => new TriggerWorker(
     },
     sp.GetRequiredService<ILogHandler>()));
 
-builder.Services.AddHostedService(sp => new TriggerWorker(
+builder.Services.AddSingleton<IHostedService>(sp => new TriggerWorker(
     sp.GetRequiredService<PaymentPeriodScheduleQueue>(),
     sp.GetRequiredService<IServiceScopeFactory>(),
     async (services, ct) =>
@@ -152,7 +154,7 @@ builder.Services.AddHostedService(sp => new TriggerWorker(
     },
     sp.GetRequiredService<ILogHandler>()));
 
-builder.Services.AddHostedService(sp => new TriggerWorker(
+builder.Services.AddSingleton<IHostedService>(sp => new TriggerWorker(
     sp.GetRequiredService<PaymentAutoApprovalQueue>(),
     sp.GetRequiredService<IServiceScopeFactory>(),
     async (services, ct) =>
@@ -164,7 +166,7 @@ builder.Services.AddHostedService(sp => new TriggerWorker(
     },
     sp.GetRequiredService<ILogHandler>()));
 
-builder.Services.AddHostedService(sp => new TriggerWorker(
+builder.Services.AddSingleton<IHostedService>(sp => new TriggerWorker(
     sp.GetRequiredService<PaymentMatchSweepQueue>(),
     sp.GetRequiredService<IServiceScopeFactory>(),
     async (services, ct) =>
@@ -176,7 +178,7 @@ builder.Services.AddHostedService(sp => new TriggerWorker(
     },
     sp.GetRequiredService<ILogHandler>()));
 
-builder.Services.AddHostedService(sp => new TriggerWorker(
+builder.Services.AddSingleton<IHostedService>(sp => new TriggerWorker(
     sp.GetRequiredService<MessageExtractionRetryQueue>(),
     sp.GetRequiredService<IServiceScopeFactory>(),
     async (services, ct) =>
@@ -188,7 +190,7 @@ builder.Services.AddHostedService(sp => new TriggerWorker(
     },
     sp.GetRequiredService<ILogHandler>()));
 
-builder.Services.AddHostedService(sp => new TriggerWorker(
+builder.Services.AddSingleton<IHostedService>(sp => new TriggerWorker(
     sp.GetRequiredService<MessageExtractionPurgeQueue>(),
     sp.GetRequiredService<IServiceScopeFactory>(),
     async (services, ct) =>

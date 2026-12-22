@@ -252,6 +252,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `complete_custom_transport`(
     IN p_completed_date DATE
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -269,7 +271,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -292,6 +298,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `complete_maintenance`(
     IN p_completed_date DATE
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -309,7 +317,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -357,6 +369,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_custom_transport`(
     IN p_id INT
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -373,7 +387,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -443,6 +461,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_employee`(
     IN p_id INT
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -459,6 +479,8 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     IF NOT EXISTS (
         SELECT 1
           FROM `user`
@@ -471,6 +493,8 @@ BEGIN
     END IF;
 
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -564,6 +588,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_maintenance`(
     IN p_id INT
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -580,7 +606,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -795,6 +825,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_user`(
     IN p_id INT
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -806,6 +838,8 @@ BEGIN
     DELETE FROM user
     WHERE company_id = p_company_id
       AND id = p_id;
+
+    SET v_affected = ROW_COUNT();
 
     IF NOT EXISTS (
         SELECT 1
@@ -819,6 +853,8 @@ BEGIN
     END IF;
 
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -5827,6 +5863,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_custom_transport`(
     IN p_scheduled_date DATE
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -5850,7 +5888,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -5973,6 +6015,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_employee`(
     IN p_license_expiry_date DATE
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -5986,6 +6030,8 @@ BEGIN
            is_active = p_is_active
      WHERE company_id = p_company_id
        AND id = p_id;
+
+    SET v_affected = ROW_COUNT();
 
     UPDATE personal_data
        SET identity_document = p_identity_document,
@@ -6010,6 +6056,8 @@ BEGIN
     END IF;
 
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -6067,6 +6115,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_fuel_expense`(
     IN p_liters INT
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -6089,7 +6139,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -6177,6 +6231,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_incident_expense`(
     IN p_incident_id INT
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -6197,7 +6253,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -6223,6 +6283,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_maintenance`(
     IN p_scheduled_date DATE
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -6245,7 +6307,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -6271,6 +6337,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_maintenance_expense`(
     IN p_maintenance_id INT
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -6291,7 +6359,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -6320,6 +6392,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_own_user`(
     IN p_email VARCHAR(50)
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -6333,6 +6407,8 @@ BEGIN
     WHERE company_id = p_company_id
       AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     UPDATE personal_data
     SET identity_document = p_identity_document,
 		name = p_name,
@@ -6344,6 +6420,8 @@ BEGIN
       AND id = p_id;
 
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -6648,6 +6726,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_salary_expense`(
     IN p_employee_id INT
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -6668,7 +6748,11 @@ BEGIN
      WHERE company_id = p_company_id
        AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -6769,6 +6853,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_user`(
     IN p_email VARCHAR(50)
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -6784,6 +6870,8 @@ BEGIN
     WHERE company_id = p_company_id
       AND id = p_id;
 
+    SET v_affected = ROW_COUNT();
+
     UPDATE personal_data
     SET identity_document = p_identity_document,
         name = p_name,
@@ -6795,6 +6883,8 @@ BEGIN
       AND id = p_id;
 
     COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;

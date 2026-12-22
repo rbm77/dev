@@ -127,7 +127,9 @@ namespace Buslogix.Features.CustomTransports
                 ["p_scheduled_date"] = customTransport.ScheduledDate
             };
 
-            return await dataAccess.ExecuteNonQuery("update_custom_transport", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("update_custom_transport", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
 
         public async Task<int> DeleteCustomTransport(int companyId, int id)
@@ -138,7 +140,9 @@ namespace Buslogix.Features.CustomTransports
                 ["p_id"] = id
             };
 
-            return await dataAccess.ExecuteNonQuery("delete_custom_transport", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("delete_custom_transport", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
 
         public async Task<int> CompleteCustomTransport(int companyId, int id, CustomTransport customTransport)
@@ -150,7 +154,9 @@ namespace Buslogix.Features.CustomTransports
                 ["p_completed_date"] = customTransport.CompletedDate
             };
 
-            return await dataAccess.ExecuteNonQuery("complete_custom_transport", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("complete_custom_transport", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
     }
 }

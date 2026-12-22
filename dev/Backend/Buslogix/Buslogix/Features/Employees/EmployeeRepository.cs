@@ -140,7 +140,9 @@ namespace Buslogix.Features.Employees
                 ["p_license_expiry_date"] = employee.DriverDetails?.LicenseExpiryDate
             };
 
-            return await dataAccess.ExecuteNonQuery("update_employee", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("update_employee", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
 
         public async Task<int> DeleteEmployee(int companyId, int id)
@@ -151,7 +153,9 @@ namespace Buslogix.Features.Employees
                 ["p_id"] = id
             };
 
-            return await dataAccess.ExecuteNonQuery("delete_employee", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("delete_employee", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
     }
 }

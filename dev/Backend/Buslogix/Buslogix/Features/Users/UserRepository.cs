@@ -109,7 +109,9 @@ namespace Buslogix.Features.Users
                 ["p_email"] = user.Email
             };
 
-            return await dataAccess.ExecuteNonQuery("update_own_user", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("update_own_user", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
 
         public async Task<int> UpdateUser(int companyId, int id, User user)
@@ -130,7 +132,9 @@ namespace Buslogix.Features.Users
                 ["p_email"] = user.Email
             };
 
-            return await dataAccess.ExecuteNonQuery("update_user", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("update_user", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
 
         public async Task<int> DeleteUser(int companyId, int id)
@@ -141,7 +145,9 @@ namespace Buslogix.Features.Users
                 ["p_id"] = id
             };
 
-            return await dataAccess.ExecuteNonQuery("delete_user", CommandType.StoredProcedure, parameters);
+            // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+            object? result = await dataAccess.ExecuteScalar("delete_user", CommandType.StoredProcedure, parameters);
+            return result != null ? Convert.ToInt32(result) : 0;
         }
 
         public async Task<PagedResult<User>> GetUsers(

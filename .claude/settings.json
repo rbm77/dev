@@ -5,7 +5,15 @@
       "Bash(grep -v -E '^\\\\s*import |^\\\\s*$' features/company/actions.ts features/payments/actions.ts)",
       "Bash(grep -v -E '^\\\\s*import |^\\\\s*$' features/home/counters.ts)",
       "Bash(grep -v -E '^\\\\s*import |^\\\\s*$|^package' data/remote/HttpSmsApiClient.kt receiver/SmsReceiver.kt ActivationController.kt domain/AppSettings.kt work/SendSmsWorker.kt)",
-      "Bash(grep -v -E '^\\\\s*using |^\\\\s*$|^\\\\s*namespace|^\\\\s*[{}]\\\\s*$' Common/Middlewares/RequestIdMiddleware.cs Properties/launchSettings.json appsettings.Development.json)"
+      "Bash(grep -v -E '^\\\\s*using |^\\\\s*$|^\\\\s*namespace|^\\\\s*[{}]\\\\s*$' Common/Middlewares/RequestIdMiddleware.cs Properties/launchSettings.json appsettings.Development.json)",
+      "PowerShell($env:NODE_EXTRA_CA_CERTS=\"c:\\\\Workspace\\\\dev\\\\e2e\\\\devcert.pem\"; cd c:\\\\Workspace\\\\dev\\\\e2e; node fase1-setup03.mjs)",
+      "PowerShell(Get-ChildItem c:\\\\Workspace\\\\dev\\\\Backend\\\\Buslogix\\\\Buslogix\\\\Logs | Select-Object -Last 3 Name,Length; Get-Content \\(Get-ChildItem c:\\\\Workspace\\\\dev\\\\Backend\\\\Buslogix\\\\Buslogix\\\\Logs | Select-Object -Last 1\\).FullName -Tail 15)",
+      "PowerShell($env:NODE_EXTRA_CA_CERTS=\"c:\\\\Workspace\\\\dev\\\\e2e\\\\devcert.pem\"; cd c:\\\\Workspace\\\\dev\\\\e2e; node fase1-auth.mjs)",
+      "PowerShell(Get-Content c:\\\\Workspace\\\\dev\\\\Backend\\\\Buslogix\\\\Buslogix\\\\Logs\\\\buslogix-20261221.log | Select-String \"\\\\[ERR\\\\]|\\\\[WRN\\\\]|\\\\[FTL\\\\]\" | Select-Object -Last 10; $m=\"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\"; & $m -uroot -p1234 buslogix -e \"SELECT company_id,id,username,password,is_active FROM user ORDER BY company_id,id;\")",
+      "Bash(grep -v \"^using\\\\|^namespace\\\\|^$\" Vehicles/Vehicle.cs Employees/Employee.cs)",
+      "Bash(grep -n \"PROCEDURE \\\\`\\\\?[a-z_]*\\\\\\(schedul\\\\|auto_approv\\\\|match\\\\|pending\\\\\\)\" -i buslogix_routines.sql)",
+      "Bash(xargs cat)",
+      "PowerShell($env:NODE_EXTRA_CA_CERTS=\"c:\\\\Workspace\\\\dev\\\\e2e\\\\devcert.pem\"; cd c:\\\\Workspace\\\\dev\\\\e2e; node fase2-sec.mjs SEC-00)"
     ]
   }
 }
