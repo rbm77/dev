@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -26,6 +27,8 @@ type ConfirmDialogProps = {
   /** Server Action (usually bound to an id) executed on confirm. */
   action: () => Promise<ActionResult<unknown>>;
   successMessage: string;
+  /** Optional link shown as an action in the success toast, built from the action's data (e.g. the new id). */
+  successLink?: (data: unknown) => { href: string; label: string } | null;
   onSuccess?: () => void;
 };
 
@@ -38,8 +41,10 @@ export function ConfirmDialog({
   destructive = false,
   action,
   successMessage,
+  successLink,
   onSuccess,
 }: ConfirmDialogProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -49,7 +54,11 @@ export function ConfirmDialog({
     startTransition(async () => {
       const result = await action();
       if (result.ok) {
-        toast.success(successMessage);
+        const link = successLink?.(result.data);
+        toast.success(
+          successMessage,
+          link ? { action: { label: link.label, onClick: () => router.push(link.href) } } : undefined,
+        );
         setOpen(false);
         onSuccess?.();
       } else {

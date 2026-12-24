@@ -60,8 +60,9 @@ namespace Buslogix.Features.Payments
                 return BadRequest();
             }
             await logHandler.WriteLog($"Critical process: updating Payment {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
-            bool updated = (await paymentRepository.UpdatePayment(companyId, id, payment)) > 0;
-            return updated ? NoContent() : NotFound();
+            int result = await paymentRepository.UpdatePayment(companyId, id, payment);
+            // -1: the receipt reference is already used by another payment or a payment request.
+            return result > 0 ? NoContent() : result == -1 ? BadRequest() : NotFound();
         }
 
         [Authorize(Policy = $"{Resources.PAYMENT}.{PermissionMode.WRITE}")]

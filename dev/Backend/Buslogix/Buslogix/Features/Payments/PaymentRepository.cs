@@ -91,7 +91,7 @@ namespace Buslogix.Features.Payments
             };
 
             object? result = await dataAccess.ExecuteScalar("update_payment", CommandType.StoredProcedure, parameters);
-            return result != null ? (int)result : 0;
+            return result is null or DBNull ? 0 : Convert.ToInt32(result);
         }
 
         public async Task<int> DeletePayment(int companyId, long id)

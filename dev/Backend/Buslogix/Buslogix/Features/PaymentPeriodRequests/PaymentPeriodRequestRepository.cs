@@ -61,7 +61,8 @@ namespace Buslogix.Features.PaymentPeriodRequests
             };
 
             object? result = await dataAccess.ExecuteScalar("insert_payment_period_request", CommandType.StoredProcedure, parameters);
-            return result != null ? (int)result : 0;
+            // El procedimiento devuelve new_id = NULL cuando la fecha de inicio no coincide con el último periodo.
+            return result is null or DBNull ? 0 : Convert.ToInt32(result);
         }
 
         public async Task<int> UpdatePaymentPeriodRequest(int companyId, int id, PaymentPeriodRequest request)

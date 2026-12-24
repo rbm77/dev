@@ -126,8 +126,10 @@ namespace Buslogix.Features.PaymentRequests
                 ["p_id"] = id
             };
 
-            int affected = await dataAccess.ExecuteNonQuery("validate_payment_request", CommandType.StoredProcedure, parameters);
-            return affected > 0;
+            // The procedure returns the rows it validated: with auto-approval the nested CALL ends in COMMIT,
+            // so the affected-rows count of ExecuteNonQuery would be 0 even when it succeeded.
+            object? result = await dataAccess.ExecuteScalar("validate_payment_request", CommandType.StoredProcedure, parameters);
+            return result is not null and not DBNull && Convert.ToInt32(result) > 0;
         }
     }
 }

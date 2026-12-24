@@ -51,6 +51,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT `date`, amount, student_id, receipt_reference, is_validated
       INTO v_date, v_amount, v_student_id, v_receipt_reference, v_is_validated
       FROM `payment_request`
@@ -3823,6 +3826,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM contact
      WHERE company_id = p_company_id
@@ -3869,6 +3875,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM `custom_transport`
@@ -3927,6 +3936,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM email_account
      WHERE company_id = p_company_id
@@ -3973,6 +3985,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM email_sender
@@ -4029,6 +4044,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT id
       INTO v_id
@@ -4196,6 +4214,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM grade
      WHERE company_id = p_company_id
@@ -4242,6 +4263,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM `incident`
@@ -4339,6 +4363,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM `maintenance`
@@ -4501,11 +4528,24 @@ BEGIN
     DECLARE v_id BIGINT;
     DECLARE v_exists INT DEFAULT 0;
 
+    -- La misma referencia guardada al mismo tiempo desde otra empresa: se responde como referencia ya usada.
+    DECLARE EXIT HANDLER FOR 1062
+    BEGIN
+        ROLLBACK;
+        SELECT -1 AS new_id;
+    END;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
         RESIGNAL;
     END;
+
+    START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    -- También hace que la revisión de la referencia vea las altas que terminaron mientras esperaba.
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     IF p_receipt_reference IS NOT NULL THEN
         SELECT
@@ -4515,10 +4555,9 @@ BEGIN
     END IF;
 
     IF v_exists > 0 THEN
+        ROLLBACK;
         SELECT -1 AS new_id;
     ELSE
-        START TRANSACTION;
-
         SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
           FROM `payment`
          WHERE company_id = p_company_id
@@ -4576,6 +4615,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT MAX(payment_date)
       INTO v_last_period_date
@@ -4643,6 +4685,13 @@ BEGIN
     DECLARE v_id INT;
     DECLARE v_exists INT DEFAULT 0;
 
+    -- La misma referencia guardada al mismo tiempo desde otra empresa: se responde como referencia ya usada.
+    DECLARE EXIT HANDLER FOR 1062
+    BEGIN
+        ROLLBACK;
+        SELECT -1 AS new_id;
+    END;
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -4650,6 +4699,12 @@ BEGIN
     END;
 
     SET p_receipt_reference = NULLIF(TRIM(p_receipt_reference), '');
+
+    START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    -- También hace que la revisión de la referencia vea las altas que terminaron mientras esperaba.
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     IF p_receipt_reference IS NOT NULL THEN
         SELECT
@@ -4659,10 +4714,9 @@ BEGIN
     END IF;
 
     IF v_exists > 0 THEN
+        ROLLBACK;
         SELECT -1 AS new_id;
     ELSE
-        START TRANSACTION;
-
         SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
           FROM `payment_request`
          WHERE company_id = p_company_id
@@ -4713,6 +4767,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM `periodic_exemption`
      WHERE company_id = p_company_id
@@ -4758,6 +4815,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT IFNULL(MAX(id), 0) + 1 INTO new_id
     FROM role
     WHERE company_id = p_company_id
@@ -4802,6 +4862,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM route
      WHERE company_id = p_company_id
@@ -4844,6 +4907,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM salary
@@ -4940,6 +5006,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM `specific_exemption`
      WHERE company_id = p_company_id
@@ -4990,6 +5059,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM student
@@ -5044,6 +5116,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT id
     INTO v_id
@@ -5111,6 +5186,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM `vacation`
      WHERE company_id = p_company_id
@@ -5163,6 +5241,9 @@ BEGIN
 
     START TRANSACTION;
 
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
+
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM `vehicle`
      WHERE company_id = p_company_id
@@ -5209,6 +5290,9 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    -- Serializa las altas de la empresa: sin esto, MAX(id) ... FOR UPDATE concurrentes toman el mismo gap lock y chocan al insertar (deadlock).
+    SELECT id INTO @company_lock FROM `company` WHERE id = p_company_id FOR UPDATE;
 
     SELECT IFNULL(MAX(id), 0) + 1 INTO v_id
       FROM whatsapp_account
@@ -7057,6 +7141,8 @@ BEGIN
             CALL approve_payment_request(p_company_id, p_id, v_new_payment_id);
         END IF;
     END IF;
+
+    SELECT v_rows_updated AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;

@@ -13,10 +13,13 @@ const INVALID_ID: ActionResult<never> = { ok: false, error: "Registro no válido
 const DUPLICATE_REFERENCE =
   "No se pudo guardar. Verifica que la referencia de recibo no esté registrada en otro pago.";
 
-/** receipt_reference is unique: the API answers a duplicate with a generic 500. */
+/**
+ * receipt_reference is unique across payments and payment requests: the API answers a duplicate with 400
+ * (the format is already validated by the schema) or, if the database rejects it, with a generic 500.
+ */
 function explainDuplicate(error: unknown): never {
-  if (error instanceof ApiError && error.status === 500) {
-    throw new ApiError(500, DUPLICATE_REFERENCE);
+  if (error instanceof ApiError && (error.status === 400 || error.status === 500)) {
+    throw new ApiError(error.status, DUPLICATE_REFERENCE);
   }
   throw error;
 }

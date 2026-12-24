@@ -28,6 +28,9 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
           confirmLabel="Aprobar y registrar pago"
           action={() => approvePaymentRequest(request.id)}
           successMessage="Pago registrado."
+          successLink={(paymentId) =>
+            typeof paymentId === "number" && paymentId > 0 ? { href: `/payments/${paymentId}`, label: "Ver pago" } : null
+          }
         />
       ) : (
         <ConfirmDialog
