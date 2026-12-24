@@ -368,7 +368,7 @@ Muestra los estudiantes que **deben dinero**, con cuánto deben, cuántos period
 
 ```mermaid
 flowchart TD
-    A["Todos los periodos de cobro de la empresa"] --> B["Quitar los que caen en vacaciones"]
+    A["Periodos de cobro de la empresa<br/>con fecha anterior a hoy"] --> B["Quitar los que caen en vacaciones"]
     B --> C["Quedarse con los que son desde la<br/>fecha de ingreso del estudiante"]
     C --> D["A cada periodo aplicarle sus exoneraciones<br/>(periódicas + específicas, tope 100 %)"]
     D --> E["Sumar lo que debía pagar"]
@@ -377,6 +377,8 @@ flowchart TD
     G -- Sí --> H["Aparece en el reporte de morosos"]
     G -- No --> I["Está al día"]
 ```
+
+**Desde cuándo se debe un periodo:** el estudiante tiene todo el día del cobro para pagar; el periodo cuenta como deuda **desde el día siguiente**. Por ejemplo, el del 6 de enero cuenta desde el 7 de enero. Los periodos futuros no cuentan. "Hoy" es la fecha del servidor de base de datos.
 
 **Ejemplo:** cuota de 1.500; al estudiante le tocan 4 periodos; uno cayó en vacaciones (quedan 3); tiene una exoneración de 50 % en uno de ellos → debe 1.500 + 1.500 + 750 = **3.750**. Si pagó 3.000, aparece como moroso con **750** pendientes.
 

@@ -1364,6 +1364,7 @@ BEGIN
           ON r.company_id = pp.company_id
          AND r.id = pp.request_id
         WHERE pp.company_id = p_company_id
+          AND pp.payment_date < CURRENT_DATE
           AND NOT EXISTS (
               SELECT 1
               FROM vacation v
