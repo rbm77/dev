@@ -22,11 +22,12 @@ namespace Buslogix.Features.MessageExtraction
             if (HttpContext.GetServiceName() != "SmsIngestionService") return Forbid();
             if (string.IsNullOrWhiteSpace(dto.MessageText)) return BadRequest();
 
-            // An inactive company's SMS is discarded. The 202 tells the phone not to retry it.
+            // An SMS for an unknown or inactive company is discarded. The 202 tells the phone not to retry it.
             Company? company = await companyRepository.GetCompany(dto.CompanyId);
-            if (company != null && !company.IsActive)
+            if (company == null || !company.IsActive)
             {
-                await logHandler.WriteLog($"SMS discarded: company {dto.CompanyId} is inactive.", LogType.Warning);
+                string reason = company == null ? "does not exist" : "is inactive";
+                await logHandler.WriteLog($"SMS discarded: company {dto.CompanyId} {reason}.", LogType.Warning);
                 return Accepted();
             }
 
