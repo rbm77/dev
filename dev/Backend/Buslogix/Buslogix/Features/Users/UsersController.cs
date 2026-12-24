@@ -21,6 +21,8 @@ namespace Buslogix.Features.Users
                 {
                     return Ok(token);
                 }
+                // Valid credentials, but the user's role has no permissions.
+                return StatusCode(StatusCodes.Status403Forbidden, new Error { Message = "User has no permissions." });
             }
             return Unauthorized(new Error { Message = "Invalid credentials." });
         }

@@ -1,0 +1,172 @@
+# Correcciones pendientes de las pruebas de integración
+
+Lista de fallas, defectos ⚠️ y observaciones de las pruebas de integración (fases 0 a 9, 265 casos ejecutados al 2026-12-23).
+Fuentes: [plan-fases-pruebas-integracion.md](plan-fases-pruebas-integracion.md) y [casos-de-prueba-integracion.md](casos-de-prueba-integracion.md) (§35 y §36).
+
+Forma de trabajo: una entrevista por punto para aclarar el defecto y aprobar el cambio. No se cambia código, BD ni configuración sin aprobación explícita. La prioridad es una sugerencia para ordenar las entrevistas.
+
+Estados: **Pendiente** · **En entrevista** · **Aprobado** · **Corregido** · **Descartado** (no se corrige) · **Diferido**.
+
+---
+
+## A. Fallas ya corregidas (solo revisión)
+
+| # | Caso | Qué fallaba | Corrección aplicada | Estado |
+|---|---|---|---|---|
+| A1 | SEC-09 | 15 procedimientos con `COMMIT` devolvían 404 al guardar, aunque sí se guardaba | Los procedimientos devuelven `affected_rows` y los repositorios usan `ExecuteScalar` | Corregido |
+| A2 | TriggerWorker | Solo funcionaba 1 de los 6 disparadores (`TryAddEnumerable`) | `Program.cs` registra los 6 con `AddSingleton<IHostedService>` | Corregido |
+| A3 | PER-09 | Una regla con inicio distinto del último periodo daba 500 por `(int)DBNull` | `Convert.ToInt32` en el repositorio; responde 400 | Corregido |
+| A4 | PAG-08 (y PAG-04) | Una referencia duplicada al editar daba 500 por el cast de Int64 | Opción B: la API responde 400 y la UI muestra el mensaje de referencia duplicada | Corregido |
+| A5 | SOL-03 | Al aprobar, la UI no llevaba al pago creado | El toast ofrece la acción "Ver pago" | Corregido |
+| A6 | SOL-06 | Con aprobación automática, validar daba 404 aunque creaba el pago | `validate_payment_request` devuelve `affected_rows` | Corregido |
+| A7 | CONC-01 | Las altas en paralelo daban deadlock y 500; la misma referencia en paralelo también daba 500 | Bloqueo de la fila de `company` en 22 procedimientos y revisión de la referencia dentro de la transacción (`buslogix_routines.sql`, con commit) | Corregido |
+
+---
+
+## B. Defectos ⚠️ confirmados por corregir
+
+37 abiertos (PAG-04 ya se corrigió con A4). Agrupados por causa común.
+
+### B1. Contraseñas y acceso — prioridad alta
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B1.1 | AUTH-12 / USR-02 | La contraseña generada al resetear o al crear un usuario no se entrega a nadie (el `if` de `UserService.ResetPassword` está vacío; la API de alta no la devuelve). El usuario queda sin acceso. | Diferido → D7 |
+| B1.2 | AUTH-14 | `POST /users/reset-password` es anónimo: cualquiera puede resetear la contraseña de `admin_a` y dejarlo bloqueado. | Diferido → D8 |
+| B1.3 | AUTH-15 | `user.password` es `varchar(10)` y se guarda en texto plano. | Descartado |
+| B1.4 | AUTH-04 | Un usuario sin permisos recibe 401 "Usuario o contraseña incorrectos" (`TokenHandler` no genera token sin permisos), lo que confunde. | Corregido |
+
+### B2. Token vigente tras revocar acceso — alta
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B2.1 | SEC-05 | Con los permisos quitados o el usuario desactivado, el JWT sigue funcionando hasta que expira (1 h). | Descartado |
+| B2.2 | CRIT-08 | Con `admin_a` desactivado, su token siguió haciendo acciones críticas. | Descartado |
+| B2.3 | COMP-04 (a, e) | Con la empresa inactiva: (a) se puede iniciar sesión y escribir; (e) `match-pending` sigue validando sus solicitudes. (b) `schedule` y (c) `auto-approve` sí la omiten. | Pendiente |
+
+### B3. Seguridad de servicios — alta
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B3.1 | SMS-09 | La clave SMS no está ligada a una empresa: con el `companyId` de B se valida una solicitud de B. El backend confía en el `companyId` del cuerpo. | Pendiente |
+| B3.2 | SMS-08 | `companyId` inexistente u omitido → 202; el insert y el guardado en `message_extraction_failure` fallan por FK y el aviso se pierde (solo un [ERR] en el log). | Pendiente |
+| B3.3 | SEC-18 | Claves de servicio vacías o repetidas no se validan al arrancar; con clave repetida gana el primer servicio en orden alfabético y el otro recibe 403. | Pendiente |
+
+### B4. Cálculo de morosos y pagos — alta (afecta dinero)
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B4.1 | MOR-07 | Producto cartesiano en `get_debtors` (dos LEFT JOIN): 1 periódica + 2 específicas de 10 % → 40 % (correcto 30 %); 2 + 2 → 80 % (correcto 40 %). | Pendiente |
+| B4.2 | MOR-09 | `get_debtors` no filtra `payment_date <= hoy`: los periodos futuros ya cuentan como deuda. | Pendiente |
+| B4.3 | PAG-11 | Se aceptan pagos a estudiantes inactivos y mayores que la deuda; el saldo a favor no se ve en ningún lado. | Pendiente |
+
+### B5. Aprobación automática silenciosa — media
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B5.1 | SOL-07 | Si la aprobación automática falla (p. ej. referencia ya usada), `validate_payment_request` se traga el error: la UI dice "Solicitud validada.", la solicitud queda validada sin pago y sin log. | Pendiente |
+| B5.2 | AUTO-04 | El barrido registra "3 processed, 2 approved, 1 failed" sin decir cuál ni por qué; la fallida se reintenta en cada barrido. | Pendiente |
+| B5.3 | MATCH-07 | `match-pending` valida pero no aprueba aunque la empresa tenga aprobación automática; el pago espera al siguiente `auto-approve`. | Pendiente |
+
+### B6. Reglas de cobro — media
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B6.1 | PER-10 | Se aceptan dos reglas con la misma fecha de inicio; `schedule` ordena por `start_date DESC` sin desempate y la otra regla nunca se usa. | Pendiente |
+| B6.2 | PER-13 | Editar una regla sin periodos acepta un inicio distinto del último periodo (la creación lo prohíbe): queda un hueco de 25 días y la fecha de inicio nunca se cobra. | Pendiente |
+
+### B7. Validación de fechas en la API — media
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B7.1 | VAC-03 / EXO-05 | La API acepta rangos invertidos (`endDate < startDate`) en vacaciones y exenciones periódicas; solo la UI valida. | Pendiente |
+| B7.2 | MANT-03 / TRE-06 | Mantenimientos y transportes sin `scheduledDate` se aceptan y quedan invisibles (ni pendientes ni completados; solo por URL). | Pendiente |
+| B7.3 | MANT-06 | Se puede completar un mantenimiento dos veces (sobrescribe la fecha) y con fecha futura. | Pendiente |
+| B7.4 | SMS-13 | Una fecha inválida en el SMS (31/02/2026) se guarda como NULL sin ningún log. | Pendiente |
+
+### B8. Duplicados y unicidad — media
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B8.1 | USR-09 | Al editar un usuario se le puede poner la cédula de otro; después, `POST /employees` con esa cédula toma el id por `LIMIT 1` y da 500. | Pendiente |
+| B8.2 | VEH-03 | Se permiten dos vehículos con la misma placa (sin restricción única ni validación). | Pendiente |
+| B8.3 | EST-05 | Se permiten dos estudiantes activos con la misma cédula (impacto en el bot, WA-07, en el bloque externo). | Pendiente |
+| B8.4 | PAG-06 | La referencia de comprobante es única global: otra empresa no puede usarla, lo que revela que existe. | Pendiente |
+
+### B9. Roles y usuarios críticos — media
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B9.1 | CRIT-05 | El admin puede guardar la lista de críticos sin incluirse, o con solo un usuario inactivo: nadie operativo queda crítico y solo se recupera por SQL. | Pendiente |
+| B9.2 | ROL-07 | La API acepta DEBTOR en escritura y PAYMENT_APPROVAL en lectura; se descartan del JWT y el usuario pierde el acceso. | Pendiente |
+| B9.3 | ROL-11 | No se puede borrar un rol sin usuarios pero con permisos (500 por FK `fk_permission_role`). | Pendiente |
+
+### B10. Integridad de datos — media/baja
+
+| # | Caso | Defecto | Estado |
+|---|---|---|---|
+| B10.1 | GAS-08 | `GET`, `PUT` y `DELETE /expenses/{id}` operan sobre gastos especiales (el DELETE borra el `fuel_expense` por CASCADE); la UI abre `/expenses/general/{id}` de un gasto especial y muestra "Eliminar". | Pendiente |
+| B10.2 | EMPL-05 | Quitar "Es conductor" a un chofer con incidentes → 500 (FK) y se revierte toda la edición sin explicar la causa. | Pendiente |
+| B10.3 | INC-03 | La API no puede crear un incidente sin vehículo/chofer: el modelo usa `int`, manda 0 y la FK da 500. | Pendiente |
+| B10.4 | RUT-04 | Una ruta inactiva se sigue ofreciendo ("(inactivo)") y se puede asignar a un estudiante nuevo. | Pendiente |
+| B10.5 | EXT-05 | La purga borra avisos bancarios pendientes de conciliar; la solicitud que llega después ya no concilia y queda para revisión manual. | Pendiente |
+
+### B11. No reproducidos (decidir si se cierran)
+
+| # | Caso | Resultado | Estado |
+|---|---|---|---|
+| B11.1 | ROL-05 / CRIT-07 | Guardar sin cambios responde 204, no el 404 anticipado (`UseAffectedRows=false`); la UI deshabilita el botón si no hay cambios. | Pendiente |
+
+---
+
+## C. Observaciones menores (no marcadas ⚠️)
+
+| # | Observación | Estado |
+|---|---|---|
+| C1 | Rechazos correctos pero con 500 y mensaje genérico (FK o duplicado): RUT-03, GRD-02, VEH-04, EST-03, EST-07, EMPL-10, EMPL-14, MANT-09, INC-04, INC-05, EXO-04, CRIT-06, USR-05, USR-15, INT-05. | Pendiente |
+| C2 | La API no valida lo que sí valida la UI: salarios 0, negativos o con 3 decimales (EMPL); contraseña de 11 caracteres → 500 (USR-17; también en el login, `POST /users/authenticate`, visto al verificar B1.4); integraciones (INT-02, INT-06); pago sin fecha → 500 (PAG-10). | Pendiente |
+| C3 | Listas con `amount: 0`: `/custom-transports/pending` y `completed`; `/payment-period-requests` (también `daysToNextPayment: 0`). | Pendiente |
+| C4 | PAG-12: sin STUDENT.READ el buscador muestra "Sin resultados." en vez de avisar del permiso. | Pendiente |
+| C5 | MANT-07: el formulario de un mantenimiento completado no muestra la fecha. | Pendiente |
+| C6 | Buscador de QR: un término con dígitos se trata como cédula y no busca por nombre. | Pendiente |
+| C7 | UI-02: `page=99` muestra "Aún no hay vehículos registrados" y "Página 2 de 2". | Pendiente |
+| C8 | UI-04: la página no encontrada responde HTTP 200 (`loading.tsx` inicia el streaming antes de `notFound()`). | Pendiente |
+| C9 | UI-05: varios clics en el mismo instante crean registros duplicados. | Pendiente |
+| C10 | UI-11: el frontend corta a los 15 s pero el registro se crea igual; reintentar lo duplica. | Pendiente |
+| C11 | UI-09: aviso de consola `Permissions-Policy: interest-cohort`. | Pendiente |
+| C12 | LOG-02: los errores no registran el stack trace. | Pendiente |
+| C13 | CONC-03 / CONC-04: la cola de SMS vive en memoria; si el backend cae se pierden SMS (50 de 400) y un SMS recibido con la BD caída tampoco se recupera con `retry-failures`. | Pendiente |
+| C14 | CONC-04: con la BD caída cada petición tarda ~9 s en fallar (timeout de conexión). | Pendiente |
+| C15 | WhatsApp: con `VerifyToken` vacío en configuración el webhook no se puede verificar (403). | Pendiente |
+
+---
+
+## D. Bloque externo (al final; no se ejecuta ahora)
+
+Requiere credenciales reales (R7 a R11): clave de Claude con crédito, app de Meta, cuenta Gmail con contraseña de aplicación y teléfono con la app de SMS.
+
+| # | Área | Casos | ⚠️ anticipados |
+|---|---|---|---|
+| D1 | IA de Anthropic | SMS-03, 04, 10, 11, 14 | SMS-10 (fallo de la IA no se guarda para reintento), SMS-14 (montos 0 o negativos) |
+| D2 | Gmail | MAIL-01 a 11 | MAIL-07 (solo Gmail), MAIL-08 (la primera revisión solo ve el día de hoy, UTC) |
+| D3 | WhatsApp/Meta | MATCH-02, WA-05 a 29 | WA-05 (PDF ignorado), WA-08 / WA-09 (búsqueda por nombre completo o cédula con guiones), WA-10 (10+ coincidencias), WA-19 (aviso de inactividad), WA-20 (reinicio del servidor), WA-21 (estado compartido entre empresas), WA-24 (comprobante sin fecha), WA-26 (montos), WA-29 (monto distinto a la cuota) |
+| D4 | Flujos completos | E2E-01 a 05, E2E-07, MOR-12 | — |
+| D5 | Android | AND-01 a 07 | AND-06 (reenvía todos los SMS) |
+| D6 | Parciales | COMP-04 inciso (d); efecto de EST-05 en el bot (WA-07) | — |
+| D7 | Correo saliente (viene de B1.1) | AUTH-12 / USR-02 | Enviar por correo al usuario la contraseña generada al crearlo y al restablecerla. Requiere un servicio de correo saliente. Decidido el 2026-12-23; no se toca nada hasta el bloque externo. |
+| D8 | Correo saliente (viene de B1.2) | AUTH-14 | Al pedir el restablecimiento, el usuario escribe su usuario y su correo. Solo si el correo coincide con el registrado en la BD se genera la nueva contraseña y se envía a ese correo; si no coincide, no se cambia nada y no se envía nada. Decidido el 2026-12-23. Detalles por definir al retomarlo: qué mensaje ve el usuario cuando no coincide (¿el mismo mensaje genérico?), si se ignoran mayúsculas y espacios al comparar el correo, y si se limita el número de intentos. |
+
+---
+
+## Registro de entrevistas
+
+_(fecha, punto, decisión, cambio aprobado, archivos tocados, verificación)_
+
+| Fecha | Punto | Decisión | Cambio aprobado | Verificación |
+|---|---|---|---|---|
+| 2026-12-23 | B1.1 | La contraseña generada se enviará por correo al usuario. | Ninguno por ahora; pasa al bloque externo como D7. | — |
+| 2026-12-23 | B1.2 | Para restablecer se pide también el correo; solo si coincide con el de la BD se genera la contraseña y se envía. | Ninguno por ahora; pasa al bloque externo como D8. | — |
+| 2026-12-23 | B1.3 | Se deja como está: texto plano, varchar(10). | Ninguno; se acepta el riesgo. | — |
+| 2026-12-23 | B1.4 | Usuario con credenciales válidas y rol sin permisos: no inicia sesión y ve un mensaje propio. | API: `UsersController.Authenticate` responde 403 `{"message":"User has no permissions."}`. Frontend: `features/auth/api.ts` traduce el 403 a "Tu usuario no tiene permisos para ingresar al sistema." | `e2e/b14-auth04.mjs`: sinrol_a → 403 y mensaje nuevo, sin cookie; contraseña incorrecta → 401 y "Usuario o contraseña incorrectos."; admin_a entra. `tsc` sin errores. |
+| 2026-12-23 | B2.1 | Se deja como está: los cambios de permisos o la desactivación se aplican cuando vence el token (hasta 1 h). | Ninguno; se acepta el riesgo. | — |
+| 2026-12-23 | B2.2 | Igual que B2.1: las acciones críticas tampoco se vuelven a comprobar contra la BD. | Ninguno; se acepta el riesgo. | — |
