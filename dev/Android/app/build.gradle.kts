@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.bmsoftware.smsbridge"
+    namespace = "com.bmcode.smsbridge"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.bmsoftware.smsbridge"
+        applicationId = "com.bmcode.smsbridge"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
