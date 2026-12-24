@@ -35,6 +35,15 @@ Log.Logger = new LoggerConfiguration()
 
 builder.Host.UseSerilog();
 
+List<string> serviceKeyErrors = ServiceApiKeys.Validate(builder.Configuration);
+if (serviceKeyErrors.Count > 0)
+{
+    string message = $"The backend did not start. Invalid ServiceApiKeys configuration. {string.Join(" ", serviceKeyErrors)}";
+    Log.Fatal(message);
+    Log.CloseAndFlush();
+    throw new InvalidOperationException(message);
+}
+
 builder.Configuration.AddJsonFile("extraction-patterns.json", optional: false, reloadOnChange: true);
 
 builder.Services.AddControllers()

@@ -599,7 +599,7 @@ sequenceDiagram
 |---|---|
 | Conexión a MySQL | Base de datos |
 | JWT (clave, emisor, audiencia) | Firmar los pases de acceso de los usuarios |
-| `ServiceApiKeys` | Las claves de cada servicio automático (hoy están **vacías**, por lo que ningún servicio puede entrar hasta configurarlas) |
+| `ServiceApiKeys` | Las claves de los 7 servicios automáticos. Son obligatorias y distintas entre sí: si alguna está vacía, falta o se repite, el sistema deja el error en el log y no arranca |
 | `LlmFallback:ApiKey` | Clave de Anthropic para usar la IA (obligatoria: sin ella el sistema no arranca) |
 | `LlmFallback:Model` y `PromptTemplate` | Modelo de IA y la instrucción usada para leer avisos bancarios |
 | `WhatsApp:VerifyToken`, `AppSecret`, `ApiVersion` | Conexión con WhatsApp Business (verificación del webhook y de las firmas) |
