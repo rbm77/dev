@@ -5,10 +5,14 @@ import { ApiError, apiPostJson, apiSend } from "@/lib/api";
 type Token = { authenticationToken?: string };
 
 const NO_PERMISSIONS = "Tu usuario no tiene permisos para ingresar al sistema.";
+const COMPANY_INACTIVE = "Tu empresa está inactiva.";
+// Backend message sent with the 403 when the company is inactive (UsersController.Authenticate).
+const COMPANY_INACTIVE_DETAIL = "Company is inactive.";
 
 /**
  * POST /users/authenticate. Returns the JWT, or null for invalid credentials (401).
- * Throws ApiError(403) when the credentials are valid but the user's role has no permissions.
+ * Throws ApiError(403) when the credentials are valid but the company is inactive
+ * or the user's role has no permissions.
  */
 export async function authenticate(credentials: { username: string; password: string }): Promise<string | null> {
   try {
@@ -19,7 +23,7 @@ export async function authenticate(credentials: { username: string; password: st
       return null;
     }
     if (error instanceof ApiError && error.status === 403) {
-      throw new ApiError(403, NO_PERMISSIONS);
+      throw new ApiError(403, error.detail === COMPANY_INACTIVE_DETAIL ? COMPANY_INACTIVE : NO_PERMISSIONS);
     }
     throw error;
   }

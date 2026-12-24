@@ -26,6 +26,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** Raw backend error text; never shown to the user, only used to tell error cases apart. */
+    readonly detail: string = "",
   ) {
     super(message);
     this.name = "ApiError";
@@ -102,7 +104,7 @@ async function send(method: string, path: string, options: RequestOptions = {}):
   if (!response.ok) {
     const detail = await readErrorDetail(response);
     console.error(`[api] ${method} ${path} -> ${response.status}${detail ? ` (${detail})` : ""}`);
-    throw new ApiError(response.status, messageForStatus(response.status));
+    throw new ApiError(response.status, messageForStatus(response.status), detail);
   }
 
   return response;

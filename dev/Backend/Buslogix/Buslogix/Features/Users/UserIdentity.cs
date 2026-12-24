@@ -7,6 +7,7 @@
         public string? Username { get; set; }
         public List<string>? Permissions { get; set; }
         public bool IsAuthenticated { get; set; }
+        public bool IsCompanyActive { get; set; }
 
         public UserIdentity() { }
     }

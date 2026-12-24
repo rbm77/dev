@@ -20,7 +20,8 @@ namespace Buslogix.Features.Users
                                    Permissions = string.IsNullOrEmpty(permissions)
                                        ? []
                                        : [.. permissions.Split(',')],
-                                   IsAuthenticated = reader.GetBooleanOrDefault(4)
+                                   IsAuthenticated = reader.GetBooleanOrDefault(4),
+                                   IsCompanyActive = reader.GetBooleanOrDefault(5)
                                };
                            },
                            new Dictionary<string, object?>

@@ -119,7 +119,8 @@ BEGIN
             NULL       AS id,
             p_username AS username,
             ''         AS permissions,
-            FALSE      AS is_authenticated;
+            FALSE      AS is_authenticated,
+            FALSE      AS is_company_active;
     ELSE
         SELECT
 			u.company_id,
@@ -136,16 +137,19 @@ BEGIN
                 ),
                 ''
             ) AS permissions,
-            TRUE AS is_authenticated
+            TRUE AS is_authenticated,
+            c.is_active AS is_company_active
         FROM `user` u
-        LEFT JOIN `permission` p 
+        INNER JOIN `company` c
+               ON c.id = u.company_id
+        LEFT JOIN `permission` p
                ON p.company_id = u.company_id
               AND p.role_id    = u.role_id
         LEFT JOIN `resource` r 
                ON r.id = p.resource_id
         WHERE u.company_id = v_company_id
           AND u.id         = v_user_id
-        GROUP BY u.company_id, u.id, u.username;
+        GROUP BY u.company_id, u.id, u.username, c.is_active;
     END IF;
 END ;;
 DELIMITER ;
@@ -5373,6 +5377,9 @@ BEGIN
         START TRANSACTION;
 
         UPDATE `payment_request` pr
+          JOIN `company` c
+            ON c.id        = pr.company_id
+           AND c.is_active = 1
           JOIN `message_extraction_result` mer
             ON mer.company_id = pr.company_id
            AND mer.reference  = pr.receipt_reference
@@ -5383,6 +5390,9 @@ BEGIN
         SET v_matched_count = ROW_COUNT();
 
         DELETE mer FROM `message_extraction_result` mer
+          JOIN `company` c
+            ON c.id        = mer.company_id
+           AND c.is_active = 1
           JOIN `payment_request` pr
             ON pr.company_id        = mer.company_id
            AND pr.receipt_reference = mer.reference

@@ -16,6 +16,11 @@ namespace Buslogix.Features.Users
             UserIdentity? userIdentity = await userService.Authenticate(credentials);
             if (userIdentity != null && userIdentity.IsAuthenticated)
             {
+                // Valid credentials, but the user's company is inactive. Checked before permissions.
+                if (!userIdentity.IsCompanyActive)
+                {
+                    return StatusCode(StatusCodes.Status403Forbidden, new Error { Message = "Company is inactive." });
+                }
                 Token? token = tokenHandler.GenerateToken(userIdentity);
                 if (token != null)
                 {
