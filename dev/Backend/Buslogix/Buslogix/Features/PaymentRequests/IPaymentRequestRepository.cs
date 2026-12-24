@@ -13,7 +13,7 @@ namespace Buslogix.Features.PaymentRequests
 
         Task<bool> RejectPaymentRequest(int companyId, int id);
 
-        Task<bool> ValidatePaymentRequest(int companyId, int id);
+        Task<PaymentRequestValidationResult> ValidatePaymentRequest(int companyId, int id);
 
         Task<AutoApprovalResult> AutoApprovePaymentRequests();
     }

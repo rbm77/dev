@@ -43,8 +43,13 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
           title="¿Validar esta solicitud?"
           description={`Confirma que el comprobante (${summary}) es correcto. Si la empresa tiene la aprobación automática activa, el pago se registrará en este mismo paso.`}
           confirmLabel="Validar"
-          action={() => validatePaymentRequest(request.id)}
+          action={() => validatePaymentRequest(request.id, request.receiptReference)}
           successMessage="Solicitud validada."
+          warningMessage={(data) =>
+            (data as { approvalFailed: boolean }).approvalFailed
+              ? "La solicitud quedó validada, pero no se pudo registrar el pago. Intenta aprobarla más tarde."
+              : null
+          }
         />
       )}
       <ConfirmDialog

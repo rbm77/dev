@@ -357,6 +357,8 @@ stateDiagram-v2
 ```
 
 - **Validar** = confirmar que el dinero realmente llegó. Si la empresa tiene aprobación automática, al validarla **se aprueba sola** en ese momento.
+  - Si no se puede registrar el pago porque la **referencia ya está en otro pago**, la solicitud **vuelve a pendiente** y se muestra un error: hay que rechazarla o corregir ese pago.
+  - Si falla por **otra causa**, queda validada y se muestra un aviso: se puede aprobar a mano o esperar a la siguiente aprobación automática. En ambos casos la causa queda en el log.
 - **Aprobar** = convertirla en pago oficial. **Solo se puede aprobar una solicitud ya validada.**
 - **Rechazar** = eliminarla (ej. comprobante falso o duplicado).
 - Una solicitud **sin referencia** (la IA no pudo leerla) **nunca se concilia sola**: alguien debe revisarla y validarla a mano.

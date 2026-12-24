@@ -1,11 +1,13 @@
 using Buslogix.Features.PaymentMatching;
 using Buslogix.Features.PaymentMatching.Abstractions;
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.PaymentRequests
 {
     public class PaymentRequestService(
         IPaymentRequestRepository paymentRequestRepository,
-        IPaymentMatchQueue paymentMatchQueue) : IPaymentRequestService
+        IPaymentMatchQueue paymentMatchQueue,
+        ILogHandler logHandler) : IPaymentRequestService
     {
 
         public async Task<PaymentRequest?> GetPaymentRequest(int companyId, int id)
@@ -40,9 +42,19 @@ namespace Buslogix.Features.PaymentRequests
             return await paymentRequestRepository.RejectPaymentRequest(companyId, id);
         }
 
-        public async Task<bool> ValidatePaymentRequest(int companyId, int id)
+        public async Task<PaymentRequestValidationResult> ValidatePaymentRequest(int companyId, int id)
         {
-            return await paymentRequestRepository.ValidatePaymentRequest(companyId, id);
+            PaymentRequestValidationResult result = await paymentRequestRepository.ValidatePaymentRequest(companyId, id);
+
+            if (result.ApprovalError is not null)
+            {
+                string outcome = result.ReferenceInUse ? "returned to pending" : "left validated";
+                await logHandler.WriteLog(
+                    $"Payment auto-approval failed for request {id} of company {companyId} ({outcome}): {result.ApprovalError}",
+                    LogType.Warning);
+            }
+
+            return result;
         }
 
         public async Task<AutoApprovalResult> AutoApprovePaymentRequests()

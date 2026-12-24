@@ -118,7 +118,7 @@ namespace Buslogix.Features.PaymentRequests
             return affected > 0;
         }
 
-        public async Task<bool> ValidatePaymentRequest(int companyId, int id)
+        public async Task<PaymentRequestValidationResult> ValidatePaymentRequest(int companyId, int id)
         {
             Dictionary<string, object?> parameters = new()
             {
@@ -128,8 +128,13 @@ namespace Buslogix.Features.PaymentRequests
 
             // The procedure returns the rows it validated: with auto-approval the nested CALL ends in COMMIT,
             // so the affected-rows count of ExecuteNonQuery would be 0 even when it succeeded.
-            object? result = await dataAccess.ExecuteScalar("validate_payment_request", CommandType.StoredProcedure, parameters);
-            return result is not null and not DBNull && Convert.ToInt32(result) > 0;
+            List<PaymentRequestValidationResult> rows = await dataAccess.ExecuteReader("validate_payment_request", CommandType.StoredProcedure,
+                static reader => new PaymentRequestValidationResult(
+                    Found: reader.GetInt32OrDefault(0) > 0,
+                    ReferenceInUse: reader.GetInt32OrDefault(1) > 0,
+                    ApprovalError: reader.IsDBNull(2) ? null : reader.GetString(2)), parameters);
+
+            return rows.Count > 0 ? rows[0] : new PaymentRequestValidationResult(false, false, null);
         }
     }
 }

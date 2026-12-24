@@ -1,7 +1,7 @@
 import "server-only";
 
 import type * as z from "zod";
-import { apiCreate, apiGet, apiGetOptional, apiSend, type Paged } from "@/lib/api";
+import { apiCreate, apiGet, apiGetOptional, apiPostJson, apiSend, type Paged } from "@/lib/api";
 import type { paymentSchema } from "./schema";
 import type { Debtor, Payment, PaymentListItem, PaymentRequest } from "./types";
 
@@ -41,8 +41,9 @@ export function listPaymentRequests(filters: PaymentRequestFilters) {
   return apiGet<Paged<PaymentRequest>>("/payment-requests", filters);
 }
 
+/** 409 = the reference is already in another payment (the request goes back to pending). */
 export function validatePaymentRequest(id: number) {
-  return apiSend("POST", `/payment-requests/${id}/validate`);
+  return apiPostJson<{ approvalFailed: boolean }>(`/payment-requests/${id}/validate`, undefined);
 }
 
 /** 201 + Location: /Payments/{newId}. Returns the new payment id. */

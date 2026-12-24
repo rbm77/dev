@@ -60,14 +60,31 @@ export async function deletePayment(id: unknown): Promise<ActionResult> {
   });
 }
 
-export async function validatePaymentRequest(id: unknown): Promise<ActionResult> {
+/** `reference` is only used to name it in the error message. */
+export async function validatePaymentRequest(
+  id: unknown,
+  reference: unknown,
+): Promise<ActionResult<{ approvalFailed: boolean }>> {
   const requestId = parseId(id);
   if (!requestId) return INVALID_ID;
 
   return runAction(async () => {
     await authorize("PAYMENT_APPROVAL", "WRITE");
-    await api.validatePaymentRequest(requestId);
-    revalidatePath("/payment-requests");
+    try {
+      const { approvalFailed } = await api.validatePaymentRequest(requestId);
+      revalidatePath("/payment-requests");
+      revalidatePath("/payments");
+      return { approvalFailed };
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        const name = typeof reference === "string" ? `la referencia ${reference}` : "la referencia";
+        throw new ApiError(
+          409,
+          `No se pudo validar: ${name} ya está en otro pago. Rechaza la solicitud o corrige ese pago.`,
+        );
+      }
+      throw error;
+    }
   });
 }
 

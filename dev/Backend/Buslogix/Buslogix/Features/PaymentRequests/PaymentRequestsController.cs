@@ -60,8 +60,11 @@ namespace Buslogix.Features.PaymentRequests
         public async Task<IActionResult> ValidatePaymentRequest(int id)
         {
             int companyId = HttpContext.GetCompanyId();
-            bool validated = await paymentRequestService.ValidatePaymentRequest(companyId, id);
-            return validated ? NoContent() : NotFound();
+            PaymentRequestValidationResult result = await paymentRequestService.ValidatePaymentRequest(companyId, id);
+
+            if (!result.Found) return NotFound();
+            if (result.ReferenceInUse) return Conflict(new { message = "The receipt reference is already registered in another payment." });
+            return Ok(new { approvalFailed = result.ApprovalError is not null });
         }
 
         [Authorize(AuthenticationSchemes = ServiceAuth.SchemeName)]

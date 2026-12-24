@@ -7129,9 +7129,9 @@ BEGIN
     DECLARE v_rows_updated INT DEFAULT 0;
     DECLARE v_auto_approval_enabled INT DEFAULT 0;
     DECLARE v_new_payment_id BIGINT DEFAULT 0;
-    DECLARE v_approval_failed INT DEFAULT 0;
-
-    DECLARE CONTINUE HANDLER FOR SQLEXCEPTION SET v_approval_failed = 1;
+    DECLARE v_reference_in_use INT DEFAULT 0;
+    DECLARE v_error_number INT DEFAULT NULL;
+    DECLARE v_approval_error TEXT DEFAULT NULL;
 
     UPDATE `payment_request`
        SET is_validated = 1
@@ -7148,11 +7148,37 @@ BEGIN
            AND c.is_active = 1;
 
         IF v_auto_approval_enabled > 0 THEN
-            CALL approve_payment_request(p_company_id, p_id, v_new_payment_id);
+            approval: BEGIN
+                DECLARE EXIT HANDLER FOR SQLEXCEPTION
+                    GET DIAGNOSTICS CONDITION 1
+                        v_error_number   = MYSQL_ERRNO,
+                        v_approval_error = MESSAGE_TEXT;
+
+                CALL approve_payment_request(p_company_id, p_id, v_new_payment_id);
+            END;
+
+            -- Referencia ya usada en un pago: reintentar nunca funcionaria, por eso la solicitud vuelve a pendiente.
+            IF v_error_number = 1062 THEN
+                SELECT COUNT(*) INTO v_reference_in_use
+                  FROM `payment_request` pr
+                  JOIN `payment_receipt_reference` prr
+                    ON prr.receipt_reference = pr.receipt_reference
+                 WHERE pr.company_id = p_company_id
+                   AND pr.id = p_id;
+
+                IF v_reference_in_use > 0 THEN
+                    UPDATE `payment_request`
+                       SET is_validated = 0
+                     WHERE company_id = p_company_id
+                       AND id = p_id;
+                END IF;
+            END IF;
         END IF;
     END IF;
 
-    SELECT v_rows_updated AS affected_rows;
+    SELECT v_rows_updated     AS affected_rows,
+           v_reference_in_use AS reference_in_use,
+           v_approval_error   AS approval_error;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;

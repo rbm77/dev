@@ -27,6 +27,8 @@ type ConfirmDialogProps = {
   /** Server Action (usually bound to an id) executed on confirm. */
   action: () => Promise<ActionResult<unknown>>;
   successMessage: string;
+  /** Optional warning shown instead of the success message, when the action finished only in part. */
+  warningMessage?: (data: unknown) => string | null;
   /** Optional link shown as an action in the success toast, built from the action's data (e.g. the new id). */
   successLink?: (data: unknown) => { href: string; label: string } | null;
   onSuccess?: () => void;
@@ -41,6 +43,7 @@ export function ConfirmDialog({
   destructive = false,
   action,
   successMessage,
+  warningMessage,
   successLink,
   onSuccess,
 }: ConfirmDialogProps) {
@@ -54,11 +57,16 @@ export function ConfirmDialog({
     startTransition(async () => {
       const result = await action();
       if (result.ok) {
-        const link = successLink?.(result.data);
-        toast.success(
-          successMessage,
-          link ? { action: { label: link.label, onClick: () => router.push(link.href) } } : undefined,
-        );
+        const warning = warningMessage?.(result.data);
+        if (warning) {
+          toast.warning(warning);
+        } else {
+          const link = successLink?.(result.data);
+          toast.success(
+            successMessage,
+            link ? { action: { label: link.label, onClick: () => router.push(link.href) } } : undefined,
+          );
+        }
         setOpen(false);
         onSuccess?.();
       } else {
