@@ -1,3 +1,4 @@
+using Buslogix.Features.Companies;
 using Buslogix.Features.MessageExtraction.Abstractions;
 using Buslogix.Features.MessageExtraction.Ingestion;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,10 @@ namespace Buslogix.Features.MessageExtraction
 {
     [Route("sms-ingestion")]
     [ApiController]
-    public class SmsIngestionController(IMessageIngestionQueue messageIngestionQueue) : ControllerBase
+    public class SmsIngestionController(
+        IMessageIngestionQueue messageIngestionQueue,
+        ICompanyRepository companyRepository,
+        ILogHandler logHandler) : ControllerBase
     {
 
         [Authorize(AuthenticationSchemes = ServiceAuth.SchemeName)]
@@ -17,6 +21,14 @@ namespace Buslogix.Features.MessageExtraction
         {
             if (HttpContext.GetServiceName() != "SmsIngestionService") return Forbid();
             if (string.IsNullOrWhiteSpace(dto.MessageText)) return BadRequest();
+
+            // An inactive company's SMS is discarded. The 202 tells the phone not to retry it.
+            Company? company = await companyRepository.GetCompany(dto.CompanyId);
+            if (company != null && !company.IsActive)
+            {
+                await logHandler.WriteLog($"SMS discarded: company {dto.CompanyId} is inactive.", LogType.Warning);
+                return Accepted();
+            }
 
             await messageIngestionQueue.Enqueue(
                 new IngestionItem(IngestionSource.Sms, dto.CompanyId, dto.MessageText, DateTime.UtcNow));
