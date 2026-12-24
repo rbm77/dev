@@ -1397,22 +1397,21 @@ BEGIN
             pa.student_id,
             pa.payment_period_id,
             pa.amount,
-            LEAST(COALESCE(SUM(pe.percentage), 0), 100) AS periodic_percentage,
-            LEAST(COALESCE(SUM(se.percentage), 0), 100) AS specific_percentage
+            (
+                SELECT COALESCE(SUM(pe.percentage), 0)
+                FROM periodic_exemption pe
+                WHERE pe.company_id = pa.company_id
+                  AND pe.student_id = pa.student_id
+                  AND pa.payment_date BETWEEN pe.start_date AND pe.end_date
+            ) AS periodic_percentage,
+            (
+                SELECT COALESCE(SUM(se.percentage), 0)
+                FROM specific_exemption se
+                WHERE se.company_id = pa.company_id
+                  AND se.student_id = pa.student_id
+                  AND se.payment_period_id = pa.payment_period_id
+            ) AS specific_percentage
         FROM periods_applied pa
-        LEFT JOIN periodic_exemption pe
-          ON pe.company_id = pa.company_id
-         AND pe.student_id = pa.student_id
-         AND pa.payment_date BETWEEN pe.start_date AND pe.end_date
-        LEFT JOIN specific_exemption se
-          ON se.company_id = pa.company_id
-         AND se.student_id = pa.student_id
-         AND se.payment_period_id = pa.payment_period_id
-        GROUP BY
-            pa.company_id,
-            pa.student_id,
-            pa.payment_period_id,
-            pa.amount
     ),
     due AS (
         SELECT
