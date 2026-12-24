@@ -339,6 +339,7 @@ Rangos de fechas (con descripción) en que la empresa **no cobra**. Si un period
 - Registro oficial de dinero recibido: fecha, monto, estudiante y referencia (opcional).
 - Se pueden registrar **a mano** (ej. pago en efectivo) o se crean **automáticamente** al aprobar una solicitud de pago.
 - **Regla de la referencia:** solo letras y números, de 1 a 50 caracteres, sin espacios ni símbolos. Una referencia **no puede repetirse**: si ya existe en otro pago o en una solicitud pendiente, el pago se rechaza. Esto evita registrar dos veces el mismo comprobante.
+- Se aceptan pagos **adelantados** o mayores que la deuda, y pagos a estudiantes **inactivos**. Lo pagado de más se descuenta solo de los cobros siguientes; el saldo a favor no se muestra en el sistema.
 
 ### 6.6 Solicitudes de pago (comprobantes de WhatsApp)
 
