@@ -3,7 +3,7 @@ import { LIMITS } from "@/lib/db-limits";
 import { MAINTENANCE_TYPES } from "@/lib/enums";
 import { entityId, enumValue, isoDate, optionalText } from "@/lib/validation";
 
-/** POST /maintenances, PUT /maintenances/{id} while it is pending. */
+/** POST /maintenances, PUT /maintenances/{id}. */
 export const maintenanceSchema = z.object({
   vehicleId: entityId(),
   type: enumValue(MAINTENANCE_TYPES.length),
@@ -12,10 +12,10 @@ export const maintenanceSchema = z.object({
 });
 
 /**
- * PUT /maintenances/{id} once completed: completing deletes the scheduled date
- * in the backend, and a null scheduledDate tells it to leave that date alone.
+ * PUT /maintenances/{id} for records completed before the scheduled date was preserved:
+ * a null scheduledDate tells the backend to leave that date alone.
  */
-export const completedMaintenanceSchema = maintenanceSchema.extend({
+export const unscheduledMaintenanceSchema = maintenanceSchema.extend({
   scheduledDate: z.literal("").transform(() => null),
 });
 

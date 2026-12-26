@@ -1,9 +1,9 @@
 import * as z from "zod";
 import { LIMITS } from "@/lib/db-limits";
-import { isoDate, optionalEmail, optionalPhone, optionalText, requiredText } from "@/lib/validation";
+import { optionalEmail, optionalPhone, optionalText, pastOrTodayIsoDate, requiredText } from "@/lib/validation";
 
 /** PUT /maintenances/{id}/complete and PUT /custom-transports/{id}/complete */
-export const completeSchema = z.object({ completedDate: isoDate() });
+export const completeSchema = z.object({ completedDate: pastOrTodayIsoDate() });
 
 export type CompleteFormValues = z.input<typeof completeSchema>;
 

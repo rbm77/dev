@@ -296,10 +296,6 @@ BEGIN
 
     START TRANSACTION;
 
-    DELETE FROM `scheduled_custom_transport`
-     WHERE company_id = p_company_id
-       AND custom_transport_id = p_id;
-
     UPDATE `custom_transport`
        SET completed_date = p_completed_date
      WHERE company_id = p_company_id
@@ -341,10 +337,6 @@ BEGIN
     END;
 
     START TRANSACTION;
-
-    DELETE FROM `scheduled_maintenance`
-     WHERE company_id = p_company_id
-       AND maintenance_id = p_id;
 
     UPDATE `maintenance`
        SET completed_date = p_completed_date

@@ -7,7 +7,7 @@ import { authorize } from "@/lib/authorize";
 import { completeSchema } from "@/lib/schemas";
 import { parseId } from "@/lib/validation";
 import * as api from "./api";
-import { completedCustomTransportSchema, customTransportSchema } from "./schema";
+import { customTransportSchema, unscheduledCustomTransportSchema } from "./schema";
 
 const INVALID_ID: ActionResult<never> = { ok: false, error: "Registro no válido." };
 const PATH = "/custom-transports";
@@ -33,11 +33,11 @@ export async function updateCustomTransport(id: unknown, input: unknown): Promis
   return saveChanges(transportId, parsed.data);
 }
 
-/** Edits a completed transport, which no longer has a scheduled date. */
-export async function updateCompletedCustomTransport(id: unknown, input: unknown): Promise<ActionResult> {
+/** Edits a transport completed before the scheduled date was preserved. */
+export async function updateUnscheduledCustomTransport(id: unknown, input: unknown): Promise<ActionResult> {
   const transportId = parseId(id);
   if (!transportId) return INVALID_ID;
-  const parsed = completedCustomTransportSchema.safeParse(input);
+  const parsed = unscheduledCustomTransportSchema.safeParse(input);
   if (!parsed.success) return invalidInput(parsed.error);
 
   return saveChanges(transportId, parsed.data);

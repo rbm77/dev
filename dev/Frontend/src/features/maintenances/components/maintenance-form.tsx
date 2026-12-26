@@ -8,17 +8,17 @@ import { FormActions } from "@/components/shared/form-actions";
 import type { Maintenance } from "@/features/catalogs/types";
 import { LIMITS } from "@/lib/db-limits";
 import { MAINTENANCE_TYPES } from "@/lib/enums";
-import { createMaintenance, updateCompletedMaintenance, updateMaintenance } from "../actions";
-import { completedMaintenanceSchema, maintenanceSchema, type MaintenanceFormValues } from "../schema";
+import { createMaintenance, updateMaintenance, updateUnscheduledMaintenance } from "../actions";
+import { maintenanceSchema, unscheduledMaintenanceSchema, type MaintenanceFormValues } from "../schema";
 
 type MaintenanceFormProps = { maintenance?: Maintenance; vehicleOptions: Option[]; readOnly?: boolean };
 
 export function MaintenanceForm({ maintenance, vehicleOptions, readOnly = false }: MaintenanceFormProps) {
   const router = useRouter();
-  // Once completed the backend no longer keeps the scheduled date.
-  const completed = Boolean(maintenance?.completedDate);
+  // Records completed before the scheduled date was preserved have none to show or edit.
+  const withoutSchedule = Boolean(maintenance?.completedDate && !maintenance.scheduledDate);
   const { control, pending, onSubmit } = useActionForm<MaintenanceFormValues, unknown>({
-    schema: completed ? completedMaintenanceSchema : maintenanceSchema,
+    schema: withoutSchedule ? unscheduledMaintenanceSchema : maintenanceSchema,
     defaultValues: {
       vehicleId: maintenance ? String(maintenance.vehicleId) : "",
       type: maintenance ? String(maintenance.type) : "",
@@ -27,7 +27,7 @@ export function MaintenanceForm({ maintenance, vehicleOptions, readOnly = false 
     },
     submit: (values) => {
       if (!maintenance) return createMaintenance(values);
-      return completed ? updateCompletedMaintenance(maintenance.id, values) : updateMaintenance(maintenance.id, values);
+      return withoutSchedule ? updateUnscheduledMaintenance(maintenance.id, values) : updateMaintenance(maintenance.id, values);
     },
     successMessage: maintenance ? "Mantenimiento actualizado." : "Mantenimiento programado.",
     onSuccess: () => {
@@ -41,7 +41,7 @@ export function MaintenanceForm({ maintenance, vehicleOptions, readOnly = false 
         <FormSection title="Mantenimiento">
           <SelectField control={control} name="vehicleId" label="Vehículo" required options={vehicleOptions} />
           <SelectField control={control} name="type" label="Tipo" required options={MAINTENANCE_TYPES} />
-          {!completed && <DateField control={control} name="scheduledDate" label="Fecha programada" required />}
+          {!withoutSchedule && <DateField control={control} name="scheduledDate" label="Fecha programada" required />}
           <TextareaField
             control={control}
             name="description"

@@ -249,7 +249,9 @@ Casi todos los módulos permiten **listar (con filtros y páginas), ver uno, cre
 - Tipos: **Preventivo**, **Correctivo**, **Inspección técnica**.
 - Se registra el vehículo, la descripción y la **fecha programada**, que es obligatoria al crear.
 - Hay dos listas: **pendientes** (programados y sin completar) y **completados**.
-- **Completar** un mantenimiento = indicar la fecha en que se hizo; sale de pendientes.
+- Mientras no tenga fecha de realización sigue **pendiente** y se puede editar, aunque su fecha programada ya haya pasado.
+- **Completar** un mantenimiento = indicar la fecha en que se hizo; sale de pendientes. Esa fecha es obligatoria y no puede ser posterior a hoy (hora de Costa Rica).
+- Completar **no borra ni cambia la fecha programada**: queda como registro y solo cambia si el usuario la edita.
 
 ```mermaid
 stateDiagram-v2
@@ -264,7 +266,7 @@ stateDiagram-v2
 
 ### 5.10 Transportes especiales
 - Viajes fuera de la operación normal (ej. una excursión): vehículo, chofer, **monto cobrado**, descripción y fecha programada, que es obligatoria al crear.
-- Igual que los mantenimientos: lista de **pendientes** y **completados**, y la acción **completar**.
+- Igual que los mantenimientos: lista de **pendientes** y **completados**, y la acción **completar**, con las mismas reglas para las dos fechas.
 
 ### 5.11 Gastos
 Hay un gasto "general" y cuatro tipos especiales. Todos comparten fecha, monto y descripción:

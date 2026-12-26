@@ -4,11 +4,11 @@ import type * as z from "zod";
 import type { CompletedMaintenance, Maintenance, PendingMaintenance } from "@/features/catalogs/types";
 import { apiCreate, apiGet, apiGetOptional, apiSend, type Paged } from "@/lib/api";
 import type { completeSchema } from "@/lib/schemas";
-import type { completedMaintenanceSchema, maintenanceSchema } from "./schema";
+import type { maintenanceSchema, unscheduledMaintenanceSchema } from "./schema";
 
 export type MaintenanceFilters = { vehicleId?: number; type?: number; page: number; pageSize: number };
 
-export type MaintenanceUpdate = z.output<typeof maintenanceSchema> | z.output<typeof completedMaintenanceSchema>;
+export type MaintenanceUpdate = z.output<typeof maintenanceSchema> | z.output<typeof unscheduledMaintenanceSchema>;
 
 export function listPendingMaintenances(filters: MaintenanceFilters) {
   return apiGet<Paged<PendingMaintenance>>("/maintenances/pending", filters);

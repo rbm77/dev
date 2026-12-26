@@ -3,14 +3,14 @@ import "server-only";
 import type * as z from "zod";
 import { apiCreate, apiGet, apiGetOptional, apiSend, type Paged } from "@/lib/api";
 import type { completeSchema } from "@/lib/schemas";
-import type { completedCustomTransportSchema, customTransportSchema } from "./schema";
+import type { customTransportSchema, unscheduledCustomTransportSchema } from "./schema";
 import type { CompletedCustomTransport, CustomTransport, PendingCustomTransport } from "./types";
 
 export type CustomTransportFilters = { vehicleId?: number; driverId?: number; page: number; pageSize: number };
 
 export type CustomTransportUpdate =
   | z.output<typeof customTransportSchema>
-  | z.output<typeof completedCustomTransportSchema>;
+  | z.output<typeof unscheduledCustomTransportSchema>;
 
 export function listPendingCustomTransports(filters: CustomTransportFilters) {
   return apiGet<Paged<PendingCustomTransport>>("/custom-transports/pending", filters);

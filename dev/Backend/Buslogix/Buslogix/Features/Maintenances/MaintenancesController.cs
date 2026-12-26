@@ -84,6 +84,14 @@ namespace Buslogix.Features.Maintenances
         [HttpPut("{id:int}/complete")]
         public async Task<IActionResult> CompleteMaintenance(int id, [FromBody] Maintenance maintenance)
         {
+            if (maintenance.CompletedDate == null)
+            {
+                return BadRequest(new Error { Message = "Completed date is required." });
+            }
+            if (maintenance.CompletedDate > BusinessDate.Today)
+            {
+                return BadRequest(new Error { Message = "Completed date cannot be in the future." });
+            }
             int companyId = HttpContext.GetCompanyId();
             bool completed = (await maintenanceRepository.CompleteMaintenance(companyId, id, maintenance)) > 0;
             return completed ? NoContent() : NotFound();

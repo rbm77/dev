@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { isIsoDate } from "@/lib/dates";
+import { isIsoDate, todayIso } from "@/lib/dates";
 import { NUMBER_LIMITS } from "@/lib/db-limits";
 
 // Shared zod building blocks. The same schemas validate on the client (form) and
@@ -15,6 +15,7 @@ export const MESSAGES = {
   email: "Ingresa un correo válido.",
   phone: "Solo se permiten números, espacios, + y -.",
   date: "Ingresa una fecha válida.",
+  futureDate: "La fecha no puede ser posterior a hoy.",
   number: "Ingresa un número válido.",
   select: "Selecciona una opción.",
 } as const;
@@ -57,6 +58,11 @@ export function optionalPhone(max: number) {
 /** Required "yyyy-MM-dd" date. */
 export function isoDate() {
   return z.string({ error: MESSAGES.required }).min(1, MESSAGES.required).refine(isIsoDate, MESSAGES.date);
+}
+
+/** Required "yyyy-MM-dd" date, today or earlier. */
+export function pastOrTodayIsoDate() {
+  return isoDate().refine((value) => value <= todayIso(), MESSAGES.futureDate);
 }
 
 /** Optional "yyyy-MM-dd" date. Empty input is sent as null. */

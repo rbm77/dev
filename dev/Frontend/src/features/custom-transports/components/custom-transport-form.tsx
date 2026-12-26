@@ -6,8 +6,8 @@ import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
-import { createCustomTransport, updateCompletedCustomTransport, updateCustomTransport } from "../actions";
-import { completedCustomTransportSchema, customTransportSchema, type CustomTransportFormValues } from "../schema";
+import { createCustomTransport, updateCustomTransport, updateUnscheduledCustomTransport } from "../actions";
+import { customTransportSchema, unscheduledCustomTransportSchema, type CustomTransportFormValues } from "../schema";
 import type { CustomTransport } from "../types";
 
 type CustomTransportFormProps = {
@@ -19,10 +19,10 @@ type CustomTransportFormProps = {
 
 export function CustomTransportForm({ transport, vehicleOptions, driverOptions, readOnly = false }: CustomTransportFormProps) {
   const router = useRouter();
-  // Once completed the backend no longer keeps the scheduled date.
-  const completed = Boolean(transport?.completedDate);
+  // Records completed before the scheduled date was preserved have none to show or edit.
+  const withoutSchedule = Boolean(transport?.completedDate && !transport.scheduledDate);
   const { control, pending, onSubmit } = useActionForm<CustomTransportFormValues, unknown>({
-    schema: completed ? completedCustomTransportSchema : customTransportSchema,
+    schema: withoutSchedule ? unscheduledCustomTransportSchema : customTransportSchema,
     defaultValues: {
       scheduledDate: transport?.scheduledDate ?? "",
       vehicleId: transport ? String(transport.vehicleId) : "",
@@ -32,7 +32,7 @@ export function CustomTransportForm({ transport, vehicleOptions, driverOptions, 
     },
     submit: (values) => {
       if (!transport) return createCustomTransport(values);
-      return completed ? updateCompletedCustomTransport(transport.id, values) : updateCustomTransport(transport.id, values);
+      return withoutSchedule ? updateUnscheduledCustomTransport(transport.id, values) : updateCustomTransport(transport.id, values);
     },
     successMessage: transport ? "Transporte actualizado." : "Transporte programado.",
     onSuccess: () => {
@@ -44,7 +44,7 @@ export function CustomTransportForm({ transport, vehicleOptions, driverOptions, 
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="min-w-0">
         <FormSection title="Transporte especial" description="Servicios fuera de las rutas regulares.">
-          {!completed && <DateField control={control} name="scheduledDate" label="Fecha programada" required />}
+          {!withoutSchedule && <DateField control={control} name="scheduledDate" label="Fecha programada" required />}
           <MoneyField control={control} name="amount" label="Monto (₡)" required />
           <SelectField control={control} name="vehicleId" label="Vehículo" required options={vehicleOptions} />
           <SelectField control={control} name="driverId" label="Conductor" required options={driverOptions} />

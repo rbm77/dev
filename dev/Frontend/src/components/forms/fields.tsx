@@ -109,7 +109,7 @@ export function IntegerField<T extends FieldValues>(props: BaseFieldProps<T> & {
 }
 
 /** Native date picker ("yyyy-MM-dd"), the best experience on phones. */
-export function DateField<T extends FieldValues>(props: BaseFieldProps<T>) {
+export function DateField<T extends FieldValues>(props: BaseFieldProps<T> & { max?: string }) {
   return <TextField {...props} type="date" />;
 }
 

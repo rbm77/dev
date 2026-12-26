@@ -43,7 +43,7 @@ export function CompleteButton({ action, title, description }: CompleteButtonPro
         pending={pending}
         submitLabel="Completar"
       >
-        <DateField control={control} name="completedDate" label="Fecha de realización" required />
+        <DateField control={control} name="completedDate" label="Fecha de realización" required max={todayIso()} />
       </FormDialog>
     </>
   );

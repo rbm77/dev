@@ -89,6 +89,14 @@ namespace Buslogix.Features.CustomTransports
         [HttpPut("{id:int}/complete")]
         public async Task<IActionResult> CompleteCustomTransport(int id, [FromBody] CustomTransport customTransport)
         {
+            if (customTransport.CompletedDate == null)
+            {
+                return BadRequest(new Error { Message = "Completed date is required." });
+            }
+            if (customTransport.CompletedDate > BusinessDate.Today)
+            {
+                return BadRequest(new Error { Message = "Completed date cannot be in the future." });
+            }
             int companyId = HttpContext.GetCompanyId();
             bool completed = (await customTransportRepository.CompleteCustomTransport(companyId, id, customTransport)) > 0;
             return completed ? NoContent() : NotFound();
