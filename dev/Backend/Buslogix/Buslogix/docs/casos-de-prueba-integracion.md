@@ -247,7 +247,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **CRIT-03** ✅ · Req: R3 R4 — **Arranque (bootstrap) sin críticos**
   > Prompt: Vacía `critical_process_user` de Empresa A. Con `operador_a` (USER.WRITE, no crítico) asigna los primeros críticos. Esperado: permitido. Después, un no crítico ya no puede cambiar la lista (403).
 - [x] **CRIT-04** ❌ · Req: R3 — **Lista vacía**
-  > Prompt: `PUT /users/critical-process` con `[]`. Esperado: 400 "At least one critical process user is required."
+  > Prompt: `PUT /users/critical-process` con `[]`. Esperado: 204 y la lista queda vacía (antes: 400; cambiado en B9.1).
 - [x] **CRIT-05** ⚠️ · Req: R3 R4 — **Quitarse a sí mismo**
   > Prompt: `admin_a` guarda la lista sin incluirse. Confirma que se permite y que pierde de inmediato el doble candado. Si era el único crítico y queda otro, verifica; si deja la lista solo con usuarios inactivos, documentar el riesgo de quedar sin críticos operativos.
 - [x] **CRIT-06** ❌ · Req: R3 — **Usuario inexistente o de otra empresa**

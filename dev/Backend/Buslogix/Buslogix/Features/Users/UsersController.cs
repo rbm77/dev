@@ -179,11 +179,6 @@ namespace Buslogix.Features.Users
         [HttpPut("critical-process")]
         public async Task<IActionResult> UpdateCriticalProcessUsers([FromBody] List<CriticalProcessUser> users, [FromServices] ILogHandler logHandler)
         {
-            if (users.Count == 0)
-            {
-                return BadRequest(new Error { Message = "At least one critical process user is required." });
-            }
-
             int companyId = HttpContext.GetCompanyId();
             // Bootstrap: while the company has no critical process users, any USER.WRITE holder may assign the first ones.
             bool hasCriticalUsers = (await userService.GetCriticalProcessUsers(companyId, 1, 1)).TotalCount > 0;

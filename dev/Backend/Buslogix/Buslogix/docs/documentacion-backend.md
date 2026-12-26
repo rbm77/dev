@@ -188,7 +188,7 @@ Acciones protegidas con este doble candado:
 |---|---|
 | **Borrar** | Usuarios, roles, empleados, salarios, estudiantes, contactos, vehículos, rutas, grados, mantenimientos, incidentes, transportes especiales, gastos, pagos, vacaciones, exoneraciones, reglas de cobro, cuentas de correo, remitentes, cuentas de WhatsApp |
 | **Modificar** | Usuarios, permisos de un rol, pagos, gastos (todos los tipos), vacaciones, exoneraciones, reglas de cobro, transportes especiales |
-| **Cambiar la lista de usuarios críticos** | Solo un usuario crítico. *Excepción:* si la empresa todavía no tiene ninguno, cualquier usuario con permiso de escritura sobre usuarios puede nombrar a los primeros. |
+| **Cambiar la lista de usuarios críticos** | Solo un usuario crítico. *Excepción:* si la empresa todavía no tiene ninguno, cualquier usuario con permiso de escritura sobre usuarios puede nombrar a los primeros. La lista puede quedar vacía. |
 
 ### 4.4 Servicios automáticos (clave de servicio)
 
