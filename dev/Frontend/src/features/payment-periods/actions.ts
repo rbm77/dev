@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import { invalidInput, runAction } from "@/lib/actions";
+import { ApiError } from "@/lib/api";
 import { authorize } from "@/lib/authorize";
 import { parseId } from "@/lib/validation";
 import * as api from "./api";
@@ -31,7 +32,18 @@ export async function updatePaymentPeriodRequest(id: unknown, input: unknown): P
 
   return runAction(async () => {
     await authorize("PAYMENT_PERIOD", "WRITE");
-    await api.updatePaymentPeriodRequest(requestId, parsed.data);
+    try {
+      await api.updatePaymentPeriodRequest(requestId, parsed.data);
+    } catch (error) {
+      // 404 also means the configuration already has periods or its start is not the last period date.
+      if (error instanceof ApiError && error.status === 404) {
+        throw new ApiError(
+          404,
+          "Solo se puede modificar una configuración sin fechas de cobro generadas, y su inicio debe ser la fecha del último cobro.",
+        );
+      }
+      throw error;
+    }
     revalidatePath(PATH);
     revalidatePath(`${PATH}/${requestId}`);
   });

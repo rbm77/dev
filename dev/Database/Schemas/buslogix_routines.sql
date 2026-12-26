@@ -6639,29 +6639,25 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_payment_period_request`(
     IN p_days_to_next_payment INT
 )
 BEGIN
-    DECLARE v_last_start DATE;
-
+    -- Misma regla que insert_payment_period_request: el inicio debe ser la fecha del ultimo periodo, para no dejar dias sin cobrar.
+    -- Sin SELECT ... INTO: contaria como fila afectada y la API responderia 204 aunque no se actualice nada.
     IF NOT EXISTS (
         SELECT 1
           FROM `payment_period`
          WHERE company_id = p_company_id
            AND request_id = p_id
          LIMIT 1
-    ) THEN
-        SELECT MAX(start_date)
-          INTO v_last_start
-          FROM `payment_period_request`
+    ) AND p_start_date = IFNULL((
+        SELECT MAX(payment_date)
+          FROM `payment_period`
          WHERE company_id = p_company_id
-           AND id <> p_id;
-
-        IF v_last_start IS NULL OR p_start_date > v_last_start THEN
-            UPDATE `payment_period_request`
-               SET amount = p_amount,
-                   start_date = p_start_date,
-                   days_to_next_payment = p_days_to_next_payment
-             WHERE company_id = p_company_id
-               AND id = p_id;
-        END IF;
+    ), p_start_date) THEN
+        UPDATE `payment_period_request`
+           SET amount = p_amount,
+               start_date = p_start_date,
+               days_to_next_payment = p_days_to_next_payment
+         WHERE company_id = p_company_id
+           AND id = p_id;
     END IF;
 END ;;
 DELIMITER ;
