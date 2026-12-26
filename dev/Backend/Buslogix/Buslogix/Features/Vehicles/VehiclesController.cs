@@ -38,8 +38,15 @@ namespace Buslogix.Features.Vehicles
         public async Task<IActionResult> InsertVehicle([FromBody] Vehicle vehicle)
         {
             int companyId = HttpContext.GetCompanyId();
-            int id = await vehicleRepository.InsertVehicle(companyId, vehicle);
-            return id > 0 ? CreatedAtAction(nameof(GetVehicle), new { id }, null) : BadRequest();
+            try
+            {
+                int id = await vehicleRepository.InsertVehicle(companyId, vehicle);
+                return id > 0 ? CreatedAtAction(nameof(GetVehicle), new { id }, null) : BadRequest();
+            }
+            catch (LicensePlateInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.VEHICLE}.{PermissionMode.WRITE}")]
@@ -47,8 +54,15 @@ namespace Buslogix.Features.Vehicles
         public async Task<IActionResult> UpdateVehicle(int id, [FromBody] Vehicle vehicle)
         {
             int companyId = HttpContext.GetCompanyId();
-            bool updated = (await vehicleRepository.UpdateVehicle(companyId, id, vehicle)) > 0;
-            return updated ? NoContent() : NotFound();
+            try
+            {
+                bool updated = (await vehicleRepository.UpdateVehicle(companyId, id, vehicle)) > 0;
+                return updated ? NoContent() : NotFound();
+            }
+            catch (LicensePlateInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.VEHICLE}.{PermissionMode.WRITE}")]

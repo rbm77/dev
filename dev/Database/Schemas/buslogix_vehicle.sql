@@ -34,6 +34,7 @@ CREATE TABLE `vehicle` (
   `acquisition_date` date NOT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`company_id`,`id`),
+  UNIQUE KEY `uq_vehicle_license_plate` (`company_id`,`license_plate`),
   CONSTRAINT `fk_vehicle_company` FOREIGN KEY (`company_id`) REFERENCES `company` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

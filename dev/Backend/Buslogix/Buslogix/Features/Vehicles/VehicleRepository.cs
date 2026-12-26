@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using MySqlConnector;
 
 namespace Buslogix.Features.Vehicles
 {
@@ -85,8 +86,15 @@ namespace Buslogix.Features.Vehicles
                 ["p_is_active"] = vehicle.IsActive
             };
 
-            object? result = await dataAccess.ExecuteScalar("insert_vehicle", CommandType.StoredProcedure, parameters);
-            return result != null ? (int)result : 0;
+            try
+            {
+                object? result = await dataAccess.ExecuteScalar("insert_vehicle", CommandType.StoredProcedure, parameters);
+                return result != null ? (int)result : 0;
+            }
+            catch (MySqlException ex) when (LicensePlateInUseException.IsCauseOf(ex))
+            {
+                throw new LicensePlateInUseException(ex);
+            }
         }
 
         public async Task<int> UpdateVehicle(int companyId, int id, Vehicle vehicle)
@@ -105,7 +113,14 @@ namespace Buslogix.Features.Vehicles
                 ["p_is_active"] = vehicle.IsActive
             };
 
-            return await dataAccess.ExecuteNonQuery("update_vehicle", CommandType.StoredProcedure, parameters);
+            try
+            {
+                return await dataAccess.ExecuteNonQuery("update_vehicle", CommandType.StoredProcedure, parameters);
+            }
+            catch (MySqlException ex) when (LicensePlateInUseException.IsCauseOf(ex))
+            {
+                throw new LicensePlateInUseException(ex);
+            }
         }
 
         public async Task<int> DeleteVehicle(int companyId, int id)

@@ -222,7 +222,7 @@ Casi todos los módulos permiten **listar (con filtros y páginas), ver uno, cre
 - **Mi perfil:** cada usuario puede ver y editar sus propios datos y **cambiar su contraseña** (solo la suya).
 - **Olvidé mi contraseña:** con el nombre de usuario, el sistema genera una contraseña nueva.
 - **Datos personales compartidos:** si una persona ya existe como empleado (misma cédula), al hacerla usuario se reutilizan sus datos personales. Si se borra el usuario pero sigue siendo empleado, sus datos personales se conservan (y viceversa).
-- **Cédula única en todo el sistema:** no puede haber dos personas (usuarios o empleados) con la misma cédula, aunque sean de empresas distintas. Al crear o editar un usuario o empleado, o al editar el perfil propio, la API responde 409 y no guarda nada.
+- **Cédula única por empresa:** en una misma empresa no puede haber dos personas (usuarios o empleados) con la misma cédula. Al crear o editar un usuario o empleado, o al editar el perfil propio, la API responde 409 y no guarda nada. La misma cédula sí puede existir en otra empresa.
 
 ### 5.3 Roles y permisos
 - Crear roles con un nombre (ej. "Secretaria").
@@ -235,6 +235,7 @@ Casi todos los módulos permiten **listar (con filtros y páginas), ver uno, cre
 
 ### 5.5 Vehículos
 - Placa, marca, modelo, año, capacidad, kilometraje, fecha de adquisición, activo. Búsqueda por placa, marca o modelo.
+- **Placa única por empresa:** en una misma empresa no puede haber dos vehículos con la misma placa, sin distinguir mayúsculas de minúsculas y contando los inactivos. Al crear o editar, la API responde 409 y no guarda nada. La misma placa sí puede existir en otra empresa.
 
 ### 5.6 Rutas y grados
 - **Rutas:** nombre, descripción, activa.
