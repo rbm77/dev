@@ -5776,7 +5776,7 @@ BEGIN
                       FROM payment_period_request pr
                      WHERE pr.company_id = v_company_id
                        AND pr.start_date <= v_today
-                     ORDER BY pr.start_date DESC
+                     ORDER BY pr.start_date DESC, pr.id DESC
                      LIMIT 1;
 
                     IF v_request_id IS NULL THEN

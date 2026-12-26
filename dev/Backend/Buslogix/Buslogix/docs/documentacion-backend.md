@@ -309,6 +309,7 @@ flowchart LR
 **Reglas importantes:**
 - La **primera** regla de la empresa crea de inmediato el primer periodo en su fecha de inicio.
 - Para **cambiar el monto o la frecuencia** se crea una **regla nueva**, y su fecha de inicio **debe ser exactamente la fecha del último periodo generado** (así no quedan huecos ni solapamientos). Si no coincide, se rechaza.
+- Si dos reglas tienen la **misma fecha de inicio**, se usa la **última creada**. La anterior deja de generar periodos.
 - Una regla **solo se puede modificar si todavía no generó ningún periodo**.
 - El monto es el **mismo para todos los estudiantes** de la empresa; las diferencias se manejan con exoneraciones.
 
