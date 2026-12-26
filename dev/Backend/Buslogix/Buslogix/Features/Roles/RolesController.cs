@@ -84,6 +84,16 @@ namespace Buslogix.Features.Roles
             {
                 return Forbid();
             }
+            PagedResult<RolePermission> resources = await roleRepository.GetPermissions(companyId, roleId, 1, int.MaxValue);
+            foreach (RolePermission permission in permissions)
+            {
+                string? resource = resources.Items.FirstOrDefault(r => r.ResourceId == permission.ResourceId)?.Description;
+                string mode = permission.IsEditable ? PermissionMode.WRITE : PermissionMode.READ;
+                if (resource != null && !PermissionMap.PermissionToCode.ContainsKey($"{resource}.{mode}"))
+                {
+                    return BadRequest(new Error { Message = $"{resource} does not support {mode} mode." });
+                }
+            }
             await logHandler.WriteLog($"Critical process: updating permissions for Role {roleId} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
             string permissionsJson = JsonSerializer.Serialize(permissions);
             bool updated = (await roleRepository.UpdatePermissions(companyId, roleId, permissionsJson)) > 0;

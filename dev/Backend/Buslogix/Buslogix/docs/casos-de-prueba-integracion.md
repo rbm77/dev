@@ -226,7 +226,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **ROL-06** ✅ · Req: R3 R4 — **Recursos de modo único**
   > Prompt: Verifica que en el editor DEBTOR y PAYMENT_REQUEST solo ofrecen "Lectura" y PAYMENT_APPROVAL solo "Escritura".
 - [x] **ROL-07** ⚠️ · Req: R3 — **Modo inválido por API**
-  > Prompt: Por API asigna DEBTOR con `isEditable=true` y PAYMENT_APPROVAL con `isEditable=false`. Inicia sesión con ese rol: `DEBTOR.WRITE` y `PAYMENT_APPROVAL.READ` no existen en `PermissionMap`, se descartan del token → el usuario **pierde** acceso a morosos y aprobación. Confirmar y reportar (falta validación en backend).
+  > Prompt: Por API asigna DEBTOR o PAYMENT_REQUEST con `isEditable=true`, o PAYMENT_APPROVAL con `isEditable=false`. Esperado: 400 con el mensaje `{recurso} does not support {modo} mode.` y los permisos previos del rol sin cambios. Con los modos válidos responde 204 y el usuario del rol tiene acceso.
 - [x] **ROL-08** ❌ · Req: R3 — **Recurso inexistente**
   > Prompt: Envía `resourceId: 999`. FK → 500, rollback. Verifica que no se borró ningún permiso previo.
 - [x] **ROL-09** ❌ · Req: R3 R4 — **Editar permisos sin ser crítico**
