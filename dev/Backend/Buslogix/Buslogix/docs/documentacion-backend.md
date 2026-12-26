@@ -521,11 +521,11 @@ flowchart TD
 ```
 
 - No importa **cuál llega primero**: cuando llega la segunda, se dispara la conciliación.
-- Además existe un **barrido general** (`match-pending`) que el programador externo puede ejecutar para conciliar de una vez todo lo que haya quedado pendiente.
+- Además existe un **barrido general** (`match-pending`) que el programador externo puede ejecutar para conciliar de una vez todo lo que haya quedado pendiente. Este barrido **solo valida**: si la empresa tiene aprobación automática, el pago se crea en el siguiente barrido `auto-approve`.
 
 ### 7.4 Aprobación automática
 
-- Si la empresa tiene activada la **aprobación automática**, toda solicitud validada se convierte en pago **en el mismo momento** de la validación.
+- Si la empresa tiene activada la **aprobación automática**, toda solicitud validada se convierte en pago **en el mismo momento** de la validación. La excepción son las que valida el barrido `match-pending`, que esperan al siguiente barrido `auto-approve`.
 - Además hay un **barrido** (`auto-approve`) que busca solicitudes validadas que hayan quedado sin aprobar (por ejemplo, si la empresa activó la opción después) y las aprueba todas.
 - Al aprobarse: se crea el **pago**, se guarda su referencia (para que no se pueda reutilizar) y se **elimina la solicitud**.
 
