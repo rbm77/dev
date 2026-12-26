@@ -16,11 +16,19 @@ export async function runAction<T>(body: () => Promise<T>): Promise<ActionResult
   } catch (error) {
     unstable_rethrow(error);
     if (error instanceof ApiError) {
-      return { ok: false, error: error.message };
+      return { ok: false, error: error.message, fieldErrors: error.fieldErrors };
     }
     console.error("[action] unexpected error:", error);
     return { ok: false, error: ERROR_MESSAGES.server };
   }
+}
+
+/** The API answers 409 when the identity document already belongs to someone else in the company (users and employees). */
+export function explainIdentityInUse(error: unknown, message: string): never {
+  if (error instanceof ApiError && error.status === 409) {
+    throw new ApiError(409, message, error.detail, { identityDocument: [message] });
+  }
+  throw error;
 }
 
 /** Result for input that failed server-side validation. */

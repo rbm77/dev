@@ -28,6 +28,8 @@ export class ApiError extends Error {
     message: string,
     /** Raw backend error text; never shown to the user, only used to tell error cases apart. */
     readonly detail: string = "",
+    /** Messages to show under specific form fields. */
+    readonly fieldErrors?: Partial<Record<string, string[]>>,
   ) {
     super(message);
     this.name = "ApiError";

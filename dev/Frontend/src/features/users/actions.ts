@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { invalidInput, runAction } from "@/lib/actions";
+import { explainIdentityInUse, invalidInput, runAction } from "@/lib/actions";
 import { ApiError } from "@/lib/api";
 import { authorize } from "@/lib/authorize";
 import { parseId } from "@/lib/validation";
@@ -10,6 +10,8 @@ import * as api from "./api";
 import { changePasswordSchema, criticalUsersSchema, ownUserSchema, userSchema } from "./schema";
 
 const INVALID_ID: ActionResult<never> = { ok: false, error: "Registro no válido." };
+const IDENTITY_IN_USE = "Ya existe otra persona con esa identificación.";
+const ALREADY_USER = "Ya existe un usuario con esa identificación.";
 
 export async function createUser(input: unknown): Promise<ActionResult<number | null>> {
   const parsed = userSchema.safeParse(input);
@@ -17,7 +19,7 @@ export async function createUser(input: unknown): Promise<ActionResult<number | 
 
   return runAction(async () => {
     await authorize("USER", "WRITE");
-    const id = await api.createUser(parsed.data);
+    const id = await api.createUser(parsed.data).catch((error) => explainIdentityInUse(error, ALREADY_USER));
     revalidatePath("/settings/users");
     return id;
   });
@@ -31,7 +33,7 @@ export async function updateUser(id: unknown, input: unknown): Promise<ActionRes
 
   return runAction(async () => {
     await authorize("USER", "WRITE");
-    await api.updateUser(userId, parsed.data);
+    await api.updateUser(userId, parsed.data).catch((error) => explainIdentityInUse(error, IDENTITY_IN_USE));
     revalidatePath("/settings/users");
   });
 }
@@ -54,7 +56,7 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
 
   return runAction(async () => {
     const session = await authorize("OWN_USER", "WRITE");
-    await api.updateOwnUser(session.userId, parsed.data);
+    await api.updateOwnUser(session.userId, parsed.data).catch((error) => explainIdentityInUse(error, IDENTITY_IN_USE));
     revalidatePath("/profile");
   });
 }

@@ -39,8 +39,15 @@ namespace Buslogix.Features.Employees
         public async Task<IActionResult> InsertEmployee([FromBody] Employee employee)
         {
             int companyId = HttpContext.GetCompanyId();
-            int id = await employeeRepository.InsertEmployee(companyId, employee);
-            return id > 0 ? CreatedAtAction(nameof(GetEmployee), new { id }, null) : BadRequest();
+            try
+            {
+                int id = await employeeRepository.InsertEmployee(companyId, employee);
+                return id > 0 ? CreatedAtAction(nameof(GetEmployee), new { id }, null) : BadRequest();
+            }
+            catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.EMPLOYEE}.{PermissionMode.WRITE}")]
@@ -48,8 +55,15 @@ namespace Buslogix.Features.Employees
         public async Task<IActionResult> UpdateEmployee(int id, [FromBody] Employee employee)
         {
             int companyId = HttpContext.GetCompanyId();
-            bool updated = (await employeeRepository.UpdateEmployee(companyId, id, employee)) > 0;
-            return updated ? NoContent() : NotFound();
+            try
+            {
+                bool updated = (await employeeRepository.UpdateEmployee(companyId, id, employee)) > 0;
+                return updated ? NoContent() : NotFound();
+            }
+            catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.EMPLOYEE}.{PermissionMode.WRITE}")]

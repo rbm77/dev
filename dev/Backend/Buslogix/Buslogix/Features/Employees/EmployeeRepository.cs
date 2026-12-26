@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using MySqlConnector;
 
 namespace Buslogix.Features.Employees
 {
@@ -118,8 +119,15 @@ namespace Buslogix.Features.Employees
                 ["p_license_expiry_date"] = employee.DriverDetails?.LicenseExpiryDate
             };
 
-            object? result = await dataAccess.ExecuteScalar("insert_employee", CommandType.StoredProcedure, parameters);
-            return result != null ? (int)result : 0;
+            try
+            {
+                object? result = await dataAccess.ExecuteScalar("insert_employee", CommandType.StoredProcedure, parameters);
+                return result != null ? (int)result : 0;
+            }
+            catch (MySqlException ex) when (IdentityDocumentInUseException.IsCauseOf(ex))
+            {
+                throw new IdentityDocumentInUseException(ex);
+            }
         }
 
         public async Task<int> UpdateEmployee(int companyId, int id, Employee employee)
@@ -141,8 +149,15 @@ namespace Buslogix.Features.Employees
             };
 
             // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
-            object? result = await dataAccess.ExecuteScalar("update_employee", CommandType.StoredProcedure, parameters);
-            return result != null ? Convert.ToInt32(result) : 0;
+            try
+            {
+                object? result = await dataAccess.ExecuteScalar("update_employee", CommandType.StoredProcedure, parameters);
+                return result != null ? Convert.ToInt32(result) : 0;
+            }
+            catch (MySqlException ex) when (IdentityDocumentInUseException.IsCauseOf(ex))
+            {
+                throw new IdentityDocumentInUseException(ex);
+            }
         }
 
         public async Task<int> DeleteEmployee(int companyId, int id)

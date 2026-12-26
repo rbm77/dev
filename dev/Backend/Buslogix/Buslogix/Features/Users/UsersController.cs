@@ -71,8 +71,15 @@ namespace Buslogix.Features.Users
         public async Task<IActionResult> InsertUser([FromBody] User user)
         {
             int companyId = HttpContext.GetCompanyId();
-            int id = await userService.InsertUser(companyId, user);
-            return id > 0 ? CreatedAtAction(nameof(GetUser), new { id }, null) : BadRequest();
+            try
+            {
+                int id = await userService.InsertUser(companyId, user);
+                return id > 0 ? CreatedAtAction(nameof(GetUser), new { id }, null) : BadRequest();
+            }
+            catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.USER}.{PermissionMode.WRITE}")]
@@ -85,8 +92,15 @@ namespace Buslogix.Features.Users
                 return Forbid();
             }
             await logHandler.WriteLog($"Critical process: updating User {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
-            bool updated = await userService.UpdateUser(companyId, id, user);
-            return updated ? NoContent() : NotFound();
+            try
+            {
+                bool updated = await userService.UpdateUser(companyId, id, user);
+                return updated ? NoContent() : NotFound();
+            }
+            catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.USER}.{PermissionMode.WRITE}")]
@@ -125,8 +139,15 @@ namespace Buslogix.Features.Users
             }
 
             int companyId = HttpContext.GetCompanyId();
-            bool updated = await userService.UpdateOwnUser(companyId, id, user);
-            return updated ? NoContent() : NotFound();
+            try
+            {
+                bool updated = await userService.UpdateOwnUser(companyId, id, user);
+                return updated ? NoContent() : NotFound();
+            }
+            catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.OWN_USER}.{PermissionMode.READ}")]

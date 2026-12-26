@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using MySqlConnector;
 
 namespace Buslogix.Features.Users
 {
@@ -79,8 +80,15 @@ namespace Buslogix.Features.Users
                 ["p_email"] = user.Email
             };
 
-            object? result = await dataAccess.ExecuteScalar("insert_user", CommandType.StoredProcedure, parameters);
-            return result != null ? ((int)result) : 0;
+            try
+            {
+                object? result = await dataAccess.ExecuteScalar("insert_user", CommandType.StoredProcedure, parameters);
+                return result != null ? ((int)result) : 0;
+            }
+            catch (MySqlException ex) when (IdentityDocumentInUseException.IsCauseOf(ex))
+            {
+                throw new IdentityDocumentInUseException(ex);
+            }
         }
 
         public async Task<int> UpdatePassword(int companyId, int id, string password)
@@ -111,8 +119,15 @@ namespace Buslogix.Features.Users
             };
 
             // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
-            object? result = await dataAccess.ExecuteScalar("update_own_user", CommandType.StoredProcedure, parameters);
-            return result != null ? Convert.ToInt32(result) : 0;
+            try
+            {
+                object? result = await dataAccess.ExecuteScalar("update_own_user", CommandType.StoredProcedure, parameters);
+                return result != null ? Convert.ToInt32(result) : 0;
+            }
+            catch (MySqlException ex) when (IdentityDocumentInUseException.IsCauseOf(ex))
+            {
+                throw new IdentityDocumentInUseException(ex);
+            }
         }
 
         public async Task<int> UpdateUser(int companyId, int id, User user)
@@ -134,8 +149,15 @@ namespace Buslogix.Features.Users
             };
 
             // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
-            object? result = await dataAccess.ExecuteScalar("update_user", CommandType.StoredProcedure, parameters);
-            return result != null ? Convert.ToInt32(result) : 0;
+            try
+            {
+                object? result = await dataAccess.ExecuteScalar("update_user", CommandType.StoredProcedure, parameters);
+                return result != null ? Convert.ToInt32(result) : 0;
+            }
+            catch (MySqlException ex) when (IdentityDocumentInUseException.IsCauseOf(ex))
+            {
+                throw new IdentityDocumentInUseException(ex);
+            }
         }
 
         public async Task<int> DeleteUser(int companyId, int id)
