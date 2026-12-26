@@ -500,6 +500,8 @@ flowchart TD
     U -- No --> G["Se guarda la notificación"] --> C["Conciliación inmediata (7.3)"]
 ```
 
+> **Fecha del mensaje:** ningún mensaje se descarta ni se guarda sin fecha por este motivo. Si no trae fecha (ej. OXXO) o trae una que no existe (ej. 31/02/2026), se guarda la fecha del día en que se lee (hora de Costa Rica). Aplica a SMS, correos y comprobantes de WhatsApp, los lea una plantilla o la IA.
+
 - **Nivel 1 – Formatos conocidos:** el archivo `extraction-patterns.json` contiene "plantillas" de mensajes bancarios. Hoy trae dos: *transferencia SPEI recibida* y *depósito en OXXO confirmado*. Se pueden agregar más **sin reiniciar el sistema** (el archivo se relee al cambiar).
 - **Nivel 2 – Inteligencia artificial:** si ninguna plantilla sirve, se le pide a Claude que extraiga los datos. Es más flexible, pero cuesta dinero por uso. Si la cuenta de Anthropic se queda **sin crédito**, se registra un error para que alguien la recargue.
 - Las notificaciones guardadas que no se concilian se **borran a los 3 días** (ver 7.5).

@@ -31,7 +31,8 @@ namespace Buslogix.Features.WhatsAppBot.ImageExtraction
                 StudentId = item.StudentId,
                 Amount = extracted.Amount,
                 ReceiptReference = reference,
-                Date = extracted.Date
+                // Without a valid date in the receipt, the day it is read is used.
+                Date = extracted.Date ?? BusinessDate.Today
             };
 
             int id = await paymentRequestService.InsertPaymentRequest(item.CompanyId, paymentRequest);

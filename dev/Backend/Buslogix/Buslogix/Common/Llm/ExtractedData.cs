@@ -1,8 +1,12 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace Buslogix.Common.Llm
 {
-    public partial record ExtractedData(decimal Amount, string? Reference, DateTime? Date)
+    public partial record ExtractedData(
+        decimal Amount,
+        string? Reference,
+        [property: JsonConverter(typeof(LenientDateJsonConverter))] DateTime? Date)
     {
         public static string? NormalizeReference(string? reference)
         {

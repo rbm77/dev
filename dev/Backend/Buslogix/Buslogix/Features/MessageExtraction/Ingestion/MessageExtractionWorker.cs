@@ -33,7 +33,8 @@ namespace Buslogix.Features.MessageExtraction.Ingestion
                     }
 
                     IMessageExtractionResultRepository resultRepository = sp.GetRequiredService<IMessageExtractionResultRepository>();
-                    await resultRepository.Insert(item.CompanyId, extracted with { Reference = reference });
+                    // Without a valid date in the message, the day it is read is used.
+                    await resultRepository.Insert(item.CompanyId, extracted with { Reference = reference, Date = extracted.Date ?? BusinessDate.Today });
 
                     await paymentMatchQueue.Enqueue(new PaymentMatchRequest(item.CompanyId, reference), ct);
                 }
