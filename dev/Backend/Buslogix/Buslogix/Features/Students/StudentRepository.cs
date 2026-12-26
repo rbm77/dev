@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using MySqlConnector;
 
 namespace Buslogix.Features.Students
 {
@@ -105,14 +106,21 @@ namespace Buslogix.Features.Students
                 ["p_name"] = student.Name,
                 ["p_lastname"] = student.LastName,
                 ["p_address"] = student.Address,
-                ["p_identity_document"] = student.IdentityDocument,
+                ["p_identity_document"] = NullIfBlank(student.IdentityDocument),
                 ["p_route_id"] = student.RouteId,
                 ["p_grade_id"] = student.GradeId,
                 ["p_is_active"] = student.IsActive
             };
 
-            object? result = await dataAccess.ExecuteScalar("insert_student", CommandType.StoredProcedure, parameters);
-            return result != null ? (int)result : 0;
+            try
+            {
+                object? result = await dataAccess.ExecuteScalar("insert_student", CommandType.StoredProcedure, parameters);
+                return result != null ? (int)result : 0;
+            }
+            catch (MySqlException ex) when (IdentityDocumentInUseException.IsCauseOf(ex))
+            {
+                throw new IdentityDocumentInUseException(ex);
+            }
         }
 
         public async Task<int> UpdateStudent(int companyId, int id, Student student)
@@ -124,13 +132,20 @@ namespace Buslogix.Features.Students
                 ["p_name"] = student.Name,
                 ["p_lastname"] = student.LastName,
                 ["p_address"] = student.Address,
-                ["p_identity_document"] = student.IdentityDocument,
+                ["p_identity_document"] = NullIfBlank(student.IdentityDocument),
                 ["p_route_id"] = student.RouteId,
                 ["p_grade_id"] = student.GradeId,
                 ["p_is_active"] = student.IsActive
             };
 
-            return await dataAccess.ExecuteNonQuery("update_student", CommandType.StoredProcedure, parameters);
+            try
+            {
+                return await dataAccess.ExecuteNonQuery("update_student", CommandType.StoredProcedure, parameters);
+            }
+            catch (MySqlException ex) when (IdentityDocumentInUseException.IsCauseOf(ex))
+            {
+                throw new IdentityDocumentInUseException(ex);
+            }
         }
 
         public async Task<int> DeleteStudent(int companyId, int id)
@@ -142,6 +157,12 @@ namespace Buslogix.Features.Students
             };
 
             return await dataAccess.ExecuteNonQuery("delete_student", CommandType.StoredProcedure, parameters);
+        }
+
+        /// <summary>The document is optional: a blank one is stored as NULL, so students without a document never collide in the unique key.</summary>
+        private static string? NullIfBlank(string? value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? null : value;
         }
     }
 }

@@ -34,6 +34,7 @@ CREATE TABLE `student` (
   `is_active` tinyint(1) NOT NULL DEFAULT '0',
   `entry_date` date NOT NULL DEFAULT (curdate()),
   PRIMARY KEY (`company_id`,`id`),
+  UNIQUE KEY `uq_student_identity_document` (`company_id`,`identity_document`),
   KEY `fk_student_route` (`company_id`,`route_id`),
   KEY `fk_student_grade` (`company_id`,`grade_id`),
   CONSTRAINT `fk_student_grade` FOREIGN KEY (`company_id`, `grade_id`) REFERENCES `grade` (`company_id`, `id`) ON DELETE RESTRICT ON UPDATE CASCADE,

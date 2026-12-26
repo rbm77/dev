@@ -244,6 +244,7 @@ Casi todos los módulos permiten **listar (con filtros y páginas), ver uno, cre
 
 ### 5.7 Estudiantes y contactos
 - Datos del estudiante: nombre, apellido, dirección, cédula, ruta, grado, activo. La **fecha de ingreso** se guarda sola (el día en que se registra) y es importante para el cálculo de deudas: **solo se le cobran periodos desde esa fecha**.
+- **Cédula única por empresa:** la cédula del estudiante es opcional, pero en una misma empresa no puede haber dos estudiantes con la misma, contando los inactivos. Al crear o editar, la API responde 409 y no guarda nada. La misma cédula sí puede existir en otra empresa. Una cédula en blanco se guarda como "sin cédula".
 - **Códigos QR:** se pueden generar códigos QR para hasta **20 estudiantes a la vez**. Cada QR contiene el número interno del estudiante y lleva su nombre como descripción (útil, por ejemplo, para carnés).
 - **Contactos:** teléfonos de cada estudiante (padre, madre, encargado) con descripción y estado activo.
 

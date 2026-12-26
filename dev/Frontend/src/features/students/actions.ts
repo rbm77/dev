@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { invalidInput, runAction } from "@/lib/actions";
+import { explainIdentityInUse, invalidInput, runAction } from "@/lib/actions";
 import { authorize } from "@/lib/authorize";
 import { parseId } from "@/lib/validation";
 import * as api from "./api";
@@ -19,7 +19,7 @@ export async function createStudent(input: unknown): Promise<ActionResult<number
 
   return runAction(async () => {
     await authorize("STUDENT", "WRITE");
-    const id = await api.createStudent(parsed.data);
+    const id = await api.createStudent(parsed.data).catch(explainIdentityInUse);
     revalidatePath("/students");
     return id;
   });
@@ -33,7 +33,7 @@ export async function updateStudent(id: unknown, input: unknown): Promise<Action
 
   return runAction(async () => {
     await authorize("STUDENT", "WRITE");
-    await api.updateStudent(studentId, parsed.data);
+    await api.updateStudent(studentId, parsed.data).catch(explainIdentityInUse);
     revalidatePath("/students");
     revalidatePath(`/students/${studentId}`);
   });

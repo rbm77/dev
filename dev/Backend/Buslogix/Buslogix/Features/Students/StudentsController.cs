@@ -49,8 +49,15 @@ namespace Buslogix.Features.Students
         public async Task<IActionResult> InsertStudent([FromBody] Student student)
         {
             int companyId = HttpContext.GetCompanyId();
-            int id = await studentService.InsertStudent(companyId, student);
-            return id > 0 ? CreatedAtAction(nameof(GetStudent), new { id }, null) : BadRequest();
+            try
+            {
+                int id = await studentService.InsertStudent(companyId, student);
+                return id > 0 ? CreatedAtAction(nameof(GetStudent), new { id }, null) : BadRequest();
+            }
+            catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.STUDENT}.{PermissionMode.WRITE}")]
@@ -58,8 +65,15 @@ namespace Buslogix.Features.Students
         public async Task<IActionResult> UpdateStudent(int id, [FromBody] Student student)
         {
             int companyId = HttpContext.GetCompanyId();
-            bool updated = await studentService.UpdateStudent(companyId, id, student);
-            return updated ? NoContent() : NotFound();
+            try
+            {
+                bool updated = await studentService.UpdateStudent(companyId, id, student);
+                return updated ? NoContent() : NotFound();
+            }
+            catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.STUDENT}.{PermissionMode.WRITE}")]

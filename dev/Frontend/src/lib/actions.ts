@@ -25,7 +25,7 @@ export async function runAction<T>(body: () => Promise<T>): Promise<ActionResult
 
 const IDENTITY_IN_USE = "Esa identificación ya está registrada.";
 
-/** The API answers 409 when the identity document already belongs to someone else in the company (users and employees). */
+/** The API answers 409 when the identity document already belongs to someone else in the company (users and employees, or students). */
 export function explainIdentityInUse(error: unknown): never {
   if (error instanceof ApiError && error.status === 409) {
     throw new ApiError(409, IDENTITY_IN_USE, error.detail, { identityDocument: [IDENTITY_IN_USE] });
