@@ -32,7 +32,7 @@ CREATE TABLE `personal_data` (
   `phone_number` varchar(12) DEFAULT NULL,
   `email` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`company_id`,`id`),
-  UNIQUE KEY `uq_personal_data_identity_document` (`company_id`,`identity_document`),
+  UNIQUE KEY `uq_personal_data_identity_document` (`identity_document`),
   CONSTRAINT `fk_personal_company` FOREIGN KEY (`company_id`) REFERENCES `company` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

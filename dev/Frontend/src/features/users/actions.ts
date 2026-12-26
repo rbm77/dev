@@ -10,8 +10,6 @@ import * as api from "./api";
 import { changePasswordSchema, criticalUsersSchema, ownUserSchema, userSchema } from "./schema";
 
 const INVALID_ID: ActionResult<never> = { ok: false, error: "Registro no válido." };
-const IDENTITY_IN_USE = "Ya existe otra persona con esa identificación.";
-const ALREADY_USER = "Ya existe un usuario con esa identificación.";
 
 export async function createUser(input: unknown): Promise<ActionResult<number | null>> {
   const parsed = userSchema.safeParse(input);
@@ -19,7 +17,7 @@ export async function createUser(input: unknown): Promise<ActionResult<number | 
 
   return runAction(async () => {
     await authorize("USER", "WRITE");
-    const id = await api.createUser(parsed.data).catch((error) => explainIdentityInUse(error, ALREADY_USER));
+    const id = await api.createUser(parsed.data).catch(explainIdentityInUse);
     revalidatePath("/settings/users");
     return id;
   });
@@ -33,7 +31,7 @@ export async function updateUser(id: unknown, input: unknown): Promise<ActionRes
 
   return runAction(async () => {
     await authorize("USER", "WRITE");
-    await api.updateUser(userId, parsed.data).catch((error) => explainIdentityInUse(error, IDENTITY_IN_USE));
+    await api.updateUser(userId, parsed.data).catch(explainIdentityInUse);
     revalidatePath("/settings/users");
   });
 }
@@ -56,7 +54,7 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
 
   return runAction(async () => {
     const session = await authorize("OWN_USER", "WRITE");
-    await api.updateOwnUser(session.userId, parsed.data).catch((error) => explainIdentityInUse(error, IDENTITY_IN_USE));
+    await api.updateOwnUser(session.userId, parsed.data).catch(explainIdentityInUse);
     revalidatePath("/profile");
   });
 }
