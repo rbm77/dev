@@ -10,6 +10,7 @@ import * as api from "./api";
 import { rolePermissionsSchema, roleSchema } from "./schema";
 
 const INVALID_ID: ActionResult<never> = { ok: false, error: "Registro no válido." };
+const ROLE_IN_USE = "El rol tiene usuarios asignados.";
 
 export async function createRole(input: unknown): Promise<ActionResult> {
   const parsed = roleSchema.safeParse(input);
@@ -41,7 +42,13 @@ export async function deleteRole(id: unknown): Promise<ActionResult> {
 
   return runAction(async () => {
     await authorize("ROLE", "WRITE");
-    await api.deleteRole(roleId);
+    try {
+      await api.deleteRole(roleId);
+    } catch (error) {
+      // The API answers 409 when the role is still assigned to users.
+      if (error instanceof ApiError && error.status === 409) throw new ApiError(409, ROLE_IN_USE, error.detail);
+      throw error;
+    }
     revalidatePath("/settings/roles");
   });
 }

@@ -730,8 +730,29 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_role`(
     IN p_id INT
 )
 BEGIN
+    DECLARE v_affected INT DEFAULT 0;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    DELETE FROM permission
+    WHERE company_id = p_company_id
+      AND role_id = p_id;
+
     DELETE FROM role
-    WHERE company_id = p_company_id AND id = p_id;
+    WHERE company_id = p_company_id
+      AND id = p_id;
+
+    SET v_affected = ROW_COUNT();
+
+    COMMIT;
+
+    SELECT v_affected AS affected_rows;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;

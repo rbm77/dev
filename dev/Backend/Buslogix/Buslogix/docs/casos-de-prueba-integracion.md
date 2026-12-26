@@ -232,9 +232,9 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **ROL-09** ❌ · Req: R3 R4 — **Editar permisos sin ser crítico**
   > Prompt: Con `operador_a` intenta guardar permisos. Esperado: 403.
 - [x] **ROL-10** ❌ · Req: R3 R4 — **Borrar rol con usuarios asignados**
-  > Prompt: Con `admin_a` borra el rol "Lector". FK RESTRICT → 500. Verifica que nada cambió.
+  > Prompt: Con `admin_a` borra el rol "Lector". Esperado: 409 y la pantalla muestra "El rol tiene usuarios asignados.". Verifica que nada cambió, tampoco los permisos del rol.
 - [x] **ROL-11** ⚠️ · Req: R3 R4 — **Borrar rol sin usuarios pero con permisos**
-  > Prompt: Crea un rol, asígnale permisos (sin usuarios) y bórralo. `permission` tiene FK RESTRICT a `role` → probablemente 500. Confirma si se puede borrar un rol que tenga permisos asignados; si no, reportar.
+  > Prompt: Crea un rol, asígnale permisos (sin usuarios) y bórralo. Esperado: 204 y se borran el rol y sus permisos.
 
 ---
 

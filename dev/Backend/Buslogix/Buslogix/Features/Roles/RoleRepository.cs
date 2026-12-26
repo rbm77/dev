@@ -1,4 +1,5 @@
 using System.Data;
+using MySqlConnector;
 
 namespace Buslogix.Features.Roles
 {
@@ -51,7 +52,17 @@ namespace Buslogix.Features.Roles
                 ["p_company_id"] = companyId,
                 ["p_id"] = id
             };
-            return await dataAccess.ExecuteNonQuery("delete_role", CommandType.StoredProcedure, parameters);
+
+            try
+            {
+                // The procedure ends with COMMIT, so it returns its affected-row count with a SELECT.
+                object? result = await dataAccess.ExecuteScalar("delete_role", CommandType.StoredProcedure, parameters);
+                return result != null ? Convert.ToInt32(result) : 0;
+            }
+            catch (MySqlException ex) when (RoleInUseException.IsCauseOf(ex))
+            {
+                throw new RoleInUseException(ex);
+            }
         }
 
         public async Task<PagedResult<Role>> GetRoles(int companyId, string? description = null, int page = 1, int pageSize = 20)

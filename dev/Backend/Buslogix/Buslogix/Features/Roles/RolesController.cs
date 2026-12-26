@@ -59,8 +59,15 @@ namespace Buslogix.Features.Roles
                 return Forbid();
             }
             await logHandler.WriteLog($"Critical process: deleting Role {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
-            bool deleted = (await roleRepository.DeleteRole(companyId, id)) > 0;
-            return deleted ? NoContent() : NotFound();
+            try
+            {
+                bool deleted = (await roleRepository.DeleteRole(companyId, id)) > 0;
+                return deleted ? NoContent() : NotFound();
+            }
+            catch (RoleInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.ROLE}.{PermissionMode.READ}")]
