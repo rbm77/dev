@@ -35,6 +35,11 @@ namespace Buslogix.Features.PeriodicExemptions
         [HttpPost]
         public async Task<IActionResult> InsertPeriodicExemption([FromBody] PeriodicExemption periodicExemption)
         {
+            if (periodicExemption.EndDate < periodicExemption.StartDate)
+            {
+                return BadRequest(new Error { Message = "End date cannot be earlier than start date." });
+            }
+
             int companyId = HttpContext.GetCompanyId();
             int id = await periodicExemptionRepository.InsertPeriodicExemption(companyId, periodicExemption);
             return id > 0 ? CreatedAtAction(nameof(GetPeriodicExemption), new { id }, null) : BadRequest();
@@ -48,6 +53,10 @@ namespace Buslogix.Features.PeriodicExemptions
             if (!await userService.IsCriticalProcessUser(companyId, HttpContext.GetUserId()))
             {
                 return Forbid();
+            }
+            if (periodicExemption.EndDate < periodicExemption.StartDate)
+            {
+                return BadRequest(new Error { Message = "End date cannot be earlier than start date." });
             }
             await logHandler.WriteLog($"Critical process: updating PeriodicExemption {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
             bool updated = (await periodicExemptionRepository.UpdatePeriodicExemption(companyId, id, periodicExemption)) > 0;

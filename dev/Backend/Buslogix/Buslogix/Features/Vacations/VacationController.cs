@@ -31,6 +31,11 @@ namespace Buslogix.Features.Vacations
         [HttpPost]
         public async Task<IActionResult> InsertVacation([FromBody] Vacation vacation)
         {
+            if (vacation.EndDate < vacation.StartDate)
+            {
+                return BadRequest(new Error { Message = "End date cannot be earlier than start date." });
+            }
+
             int companyId = HttpContext.GetCompanyId();
             int id = await vacationRepository.InsertVacation(companyId, vacation);
             return id > 0 ? CreatedAtAction(nameof(GetVacation), new { id }, null) : BadRequest();
@@ -44,6 +49,10 @@ namespace Buslogix.Features.Vacations
             if (!await userService.IsCriticalProcessUser(companyId, HttpContext.GetUserId()))
             {
                 return Forbid();
+            }
+            if (vacation.EndDate < vacation.StartDate)
+            {
+                return BadRequest(new Error { Message = "End date cannot be earlier than start date." });
             }
             await logHandler.WriteLog($"Critical process: updating Vacation {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
             bool updated = (await vacationRepository.UpdateVacation(companyId, id, vacation)) > 0;

@@ -329,10 +329,10 @@ flowchart TD
 Cada ejecución crea **como máximo un periodo** por empresa, por eso conviene ejecutarla **una vez al día**.
 
 ### 6.3 Vacaciones
-Rangos de fechas (con descripción) en que la empresa **no cobra**. Si un periodo de pago cae dentro de unas vacaciones, **no se cuenta como deuda** para nadie.
+Rangos de fechas (con descripción) en que la empresa **no cobra**. Si un periodo de pago cae dentro de unas vacaciones, **no se cuenta como deuda** para nadie. La fecha final no puede ser anterior a la inicial (sí puede ser el mismo día): si lo es, se rechaza al crear y al editar.
 
 ### 6.4 Exoneraciones (descuentos)
-- **Periódica:** un % de descuento para un estudiante durante un rango de fechas (ej. "Hermano 2", 25 %, todo el año).
+- **Periódica:** un % de descuento para un estudiante durante un rango de fechas (ej. "Hermano 2", 25 %, todo el año). La fecha final tampoco puede ser anterior a la inicial.
 - **Específica:** un % de descuento para un estudiante en **un periodo concreto** (ej. "Enfermedad en abril", 100 %).
 - Si se juntan varias, los porcentajes **se suman**, con un **tope de 100 %** (nunca se le "debe" dinero al estudiante).
 
