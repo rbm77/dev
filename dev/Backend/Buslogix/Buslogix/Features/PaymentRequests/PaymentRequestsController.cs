@@ -40,10 +40,17 @@ namespace Buslogix.Features.PaymentRequests
         public async Task<IActionResult> ApprovePaymentRequest(int id)
         {
             int companyId = HttpContext.GetCompanyId();
-            long newPaymentId = await paymentRequestService.ApprovePaymentRequest(companyId, id);
-            return newPaymentId > 0
-                ? CreatedAtAction("GetPayment", "Payments", new { id = newPaymentId }, null)
-                : NotFound();
+            try
+            {
+                long newPaymentId = await paymentRequestService.ApprovePaymentRequest(companyId, id);
+                return newPaymentId > 0
+                    ? CreatedAtAction("GetPayment", "Payments", new { id = newPaymentId }, null)
+                    : NotFound();
+            }
+            catch (ReceiptReferenceInUseException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.PAYMENT_APPROVAL}.{PermissionMode.WRITE}")]

@@ -40,10 +40,23 @@ BEGIN
     DECLARE v_receipt_reference VARCHAR(50);
     DECLARE v_is_validated TINYINT DEFAULT NULL;
     DECLARE v_new_payment_id BIGINT;
+    DECLARE v_error_number INT DEFAULT NULL;
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
+        GET DIAGNOSTICS CONDITION 1 v_error_number = MYSQL_ERRNO;
         ROLLBACK;
+
+        -- Referencia ya usada en otro pago: reintentar no funcionaria, por eso la solicitud vuelve a pendiente.
+        IF v_error_number = 1062 THEN
+            UPDATE `payment_request` pr
+              JOIN `payment_receipt_reference` prr
+                ON prr.receipt_reference = pr.receipt_reference
+               SET pr.is_validated = 0
+             WHERE pr.company_id = p_company_id
+               AND pr.id = p_id;
+        END IF;
+
         RESIGNAL;
     END;
 
@@ -178,6 +191,9 @@ BEGIN
     DECLARE v_processed_count INT DEFAULT 0;
     DECLARE v_approved_count  INT DEFAULT 0;
     DECLARE v_failed_count    INT DEFAULT 0;
+    DECLARE v_call_error      TEXT DEFAULT NULL;
+    DECLARE v_is_pending      INT DEFAULT 0;
+    DECLARE v_failures        JSON DEFAULT (JSON_ARRAY());
 
     DECLARE cur_ready_requests CURSOR FOR
         SELECT pr.company_id, pr.id
@@ -212,20 +228,30 @@ BEGIN
 
             SET v_processed_count = v_processed_count + 1;
             SET v_new_payment_id = 0;
+            SET v_call_error = NULL;
 
             per_request: BEGIN
-                DECLARE CONTINUE HANDLER FOR SQLEXCEPTION SET v_call_failed = 1;
+                DECLARE CONTINUE HANDLER FOR SQLEXCEPTION
+                BEGIN
+                    GET DIAGNOSTICS CONDITION 1 v_call_error = MESSAGE_TEXT;
+                    SET v_call_failed = 1;
+                END;
 
                 SET v_call_failed = 0;
                 CALL approve_payment_request(v_company_id, v_request_id, v_new_payment_id);
             END;
 
-            IF v_call_failed = 1 THEN
-                SET v_failed_count = v_failed_count + 1;
-            ELSEIF v_new_payment_id > 0 THEN
+            IF v_call_failed = 0 AND v_new_payment_id > 0 THEN
                 SET v_approved_count = v_approved_count + 1;
             ELSE
                 SET v_failed_count = v_failed_count + 1;
+                SET v_is_pending = (SELECT COUNT(*)
+                                      FROM `payment_request` pr
+                                     WHERE pr.company_id = v_company_id
+                                       AND pr.id = v_request_id
+                                       AND pr.is_validated = 0);
+                SET v_failures = JSON_ARRAY_APPEND(v_failures, '$',
+                    JSON_OBJECT('companyId', v_company_id, 'requestId', v_request_id, 'isPending', v_is_pending > 0, 'error', v_call_error));
             END IF;
         END LOOP;
 
@@ -236,7 +262,8 @@ BEGIN
 
     SELECT v_processed_count AS processed_count,
            v_approved_count  AS approved_count,
-           v_failed_count    AS failed_count;
+           v_failed_count    AS failed_count,
+           v_failures        AS failures;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -7130,7 +7157,6 @@ BEGIN
     DECLARE v_auto_approval_enabled INT DEFAULT 0;
     DECLARE v_new_payment_id BIGINT DEFAULT 0;
     DECLARE v_reference_in_use INT DEFAULT 0;
-    DECLARE v_error_number INT DEFAULT NULL;
     DECLARE v_approval_error TEXT DEFAULT NULL;
 
     UPDATE `payment_request`
@@ -7150,29 +7176,25 @@ BEGIN
         IF v_auto_approval_enabled > 0 THEN
             approval: BEGIN
                 DECLARE EXIT HANDLER FOR SQLEXCEPTION
-                    GET DIAGNOSTICS CONDITION 1
-                        v_error_number   = MYSQL_ERRNO,
-                        v_approval_error = MESSAGE_TEXT;
+                    GET DIAGNOSTICS CONDITION 1 v_approval_error = MESSAGE_TEXT;
 
                 CALL approve_payment_request(p_company_id, p_id, v_new_payment_id);
             END;
+        END IF;
 
-            -- Referencia ya usada en un pago: reintentar nunca funcionaria, por eso la solicitud vuelve a pendiente.
-            IF v_error_number = 1062 THEN
-                SELECT COUNT(*) INTO v_reference_in_use
-                  FROM `payment_request` pr
-                  JOIN `payment_receipt_reference` prr
-                    ON prr.receipt_reference = pr.receipt_reference
-                 WHERE pr.company_id = p_company_id
-                   AND pr.id = p_id;
+        -- Referencia ya usada en otro pago: la solicitud queda pendiente, con o sin aprobacion automatica.
+        SELECT COUNT(*) INTO v_reference_in_use
+          FROM `payment_request` pr
+          JOIN `payment_receipt_reference` prr
+            ON prr.receipt_reference = pr.receipt_reference
+         WHERE pr.company_id = p_company_id
+           AND pr.id = p_id;
 
-                IF v_reference_in_use > 0 THEN
-                    UPDATE `payment_request`
-                       SET is_validated = 0
-                     WHERE company_id = p_company_id
-                       AND id = p_id;
-                END IF;
-            END IF;
+        IF v_reference_in_use > 0 THEN
+            UPDATE `payment_request`
+               SET is_validated = 0
+             WHERE company_id = p_company_id
+               AND id = p_id;
         END IF;
     END IF;
 

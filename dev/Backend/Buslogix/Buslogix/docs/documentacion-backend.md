@@ -360,6 +360,8 @@ stateDiagram-v2
   - Si no se puede registrar el pago porque la **referencia ya está en otro pago**, la solicitud **vuelve a pendiente** y se muestra un error: hay que rechazarla o corregir ese pago.
   - Si falla por **otra causa**, queda validada y se muestra un aviso: se puede aprobar a mano o esperar a la siguiente aprobación automática. En ambos casos la causa queda en el log.
 - **Aprobar** = convertirla en pago oficial. **Solo se puede aprobar una solicitud ya validada.**
+  - Si la **referencia ya está en otro pago**, no se aprueba, se muestra un error y la solicitud **vuelve a pendiente**: hay que rechazarla o corregir ese pago.
+  - En la **aprobación automática periódica** ocurre lo mismo: con la referencia repetida vuelve a pendiente; si falla por otra causa, sigue validada y se reintenta en la siguiente. El log dice qué solicitud falló y por qué.
 - **Rechazar** = eliminarla (ej. comprobante falso o duplicado).
 - Una solicitud **sin referencia** (la IA no pudo leerla) **nunca se concilia sola**: alguien debe revisarla y validarla a mano.
 

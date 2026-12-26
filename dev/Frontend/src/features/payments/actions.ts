@@ -60,6 +60,18 @@ export async function deletePayment(id: unknown): Promise<ActionResult> {
   });
 }
 
+/** The API answers 409 when the reference of the request is already in another payment. */
+function explainReferenceInUse(error: unknown, verb: "validar" | "aprobar", reference: unknown): never {
+  if (error instanceof ApiError && error.status === 409) {
+    const name = typeof reference === "string" ? `la referencia ${reference}` : "la referencia";
+    throw new ApiError(
+      409,
+      `No se pudo ${verb}: ${name} ya está en otro pago. Rechaza la solicitud o corrige ese pago.`,
+    );
+  }
+  throw error;
+}
+
 /** `reference` is only used to name it in the error message. */
 export async function validatePaymentRequest(
   id: unknown,
@@ -76,19 +88,16 @@ export async function validatePaymentRequest(
       revalidatePath("/payments");
       return { approvalFailed };
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) {
-        const name = typeof reference === "string" ? `la referencia ${reference}` : "la referencia";
-        throw new ApiError(
-          409,
-          `No se pudo validar: ${name} ya está en otro pago. Rechaza la solicitud o corrige ese pago.`,
-        );
-      }
-      throw error;
+      explainReferenceInUse(error, "validar", reference);
     }
   });
 }
 
-export async function approvePaymentRequest(id: unknown): Promise<ActionResult<number | null>> {
+/** `reference` is only used to name it in the error message. */
+export async function approvePaymentRequest(
+  id: unknown,
+  reference: unknown,
+): Promise<ActionResult<number | null>> {
   const requestId = parseId(id);
   if (!requestId) return INVALID_ID;
 
@@ -104,7 +113,9 @@ export async function approvePaymentRequest(id: unknown): Promise<ActionResult<n
       if (error instanceof ApiError && error.status === 404) {
         throw new ApiError(404, "La solicitud debe estar validada para aprobarla, o ya no existe.");
       }
-      throw error;
+      // 409: the request went back to pending, so the list must show it.
+      if (error instanceof ApiError && error.status === 409) revalidatePath("/payment-requests");
+      explainReferenceInUse(error, "aprobar", reference);
     }
   });
 }

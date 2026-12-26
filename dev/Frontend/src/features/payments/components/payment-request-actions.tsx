@@ -15,8 +15,10 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
 
   return (
     <>
+      {/* The keys close the dialog when the request changes state, e.g. when it goes back to pending. */}
       {request.isValidated ? (
         <ConfirmDialog
+          key="approve"
           trigger={
             <Button size="sm">
               <CheckCheck aria-hidden />
@@ -26,7 +28,7 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
           title="¿Aprobar esta solicitud?"
           description={`Se registrará el pago (${summary}) y la solicitud dejará de aparecer en esta lista.`}
           confirmLabel="Aprobar y registrar pago"
-          action={() => approvePaymentRequest(request.id)}
+          action={() => approvePaymentRequest(request.id, request.receiptReference)}
           successMessage="Pago registrado."
           successLink={(paymentId) =>
             typeof paymentId === "number" && paymentId > 0 ? { href: `/payments/${paymentId}`, label: "Ver pago" } : null
@@ -34,6 +36,7 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
         />
       ) : (
         <ConfirmDialog
+          key="validate"
           trigger={
             <Button size="sm" variant="outline">
               <BadgeCheck aria-hidden />

@@ -1,4 +1,6 @@
 using System.Data;
+using System.Text.Json;
+using MySqlConnector;
 
 namespace Buslogix.Features.PaymentRequests
 {
@@ -89,8 +91,15 @@ namespace Buslogix.Features.PaymentRequests
                 ["p_new_payment_id"] = DbType.Int64
             };
 
-            (_, IDictionary<string, object?> output) = await dataAccess.ExecuteNonQuery("approve_payment_request", CommandType.StoredProcedure, parameters, outputParameters);
-            return Convert.ToInt64(output["p_new_payment_id"] ?? 0L);
+            try
+            {
+                (_, IDictionary<string, object?> output) = await dataAccess.ExecuteNonQuery("approve_payment_request", CommandType.StoredProcedure, parameters, outputParameters);
+                return Convert.ToInt64(output["p_new_payment_id"] ?? 0L);
+            }
+            catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.DuplicateKeyEntry && ex.Message.Contains("payment_receipt_reference"))
+            {
+                throw new ReceiptReferenceInUseException(ex);
+            }
         }
 
         public async Task<AutoApprovalResult> AutoApprovePaymentRequests()
@@ -100,7 +109,8 @@ namespace Buslogix.Features.PaymentRequests
                 {
                     ProcessedCount = reader.GetInt32OrDefault(0),
                     ApprovedCount = reader.GetInt32OrDefault(1),
-                    FailedCount = reader.GetInt32OrDefault(2)
+                    FailedCount = reader.GetInt32OrDefault(2),
+                    Failures = JsonSerializer.Deserialize<List<AutoApprovalFailure>>(reader.GetString(3), JsonSerializerOptions.Web) ?? []
                 }, null);
 
             return rows.Count > 0 ? rows[0] : new AutoApprovalResult();
