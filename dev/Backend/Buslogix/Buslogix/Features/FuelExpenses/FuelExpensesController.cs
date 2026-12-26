@@ -54,5 +54,19 @@ namespace Buslogix.Features.FuelExpenses
             bool updated = (await fuelExpenseRepository.UpdateFuelExpense(companyId, id, expense)) > 0;
             return updated ? NoContent() : NotFound();
         }
+
+        [Authorize(Policy = $"{Resources.EXPENSE}.{PermissionMode.WRITE}")]
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> DeleteFuelExpense(long id, [FromServices] IUserService userService, [FromServices] ILogHandler logHandler)
+        {
+            int companyId = HttpContext.GetCompanyId();
+            if (!await userService.IsCriticalProcessUser(companyId, HttpContext.GetUserId()))
+            {
+                return Forbid();
+            }
+            await logHandler.WriteLog($"Critical process: deleting FuelExpense {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
+            bool deleted = (await fuelExpenseRepository.DeleteFuelExpense(companyId, id)) > 0;
+            return deleted ? NoContent() : NotFound();
+        }
     }
 }

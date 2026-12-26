@@ -32,7 +32,6 @@ export function updateExpense(kind: ExpenseKind, id: number, input: ExpenseInput
   return apiSend("PUT", `${EXPENSE_KIND_INFO[kind].endpoint}/${id}`, input);
 }
 
-/** Only general expenses expose DELETE. */
-export function deleteGeneralExpense(id: number) {
-  return apiSend("DELETE", `/expenses/${id}`);
+export function deleteExpense(kind: ExpenseKind, id: number) {
+  return apiSend("DELETE", `${EXPENSE_KIND_INFO[kind].endpoint}/${id}`);
 }

@@ -12,16 +12,14 @@ type KindInfo = {
   noun: string;
   /** API base path. */
   endpoint: string;
-  /** Only general expenses can be deleted (DELETE /expenses/{id}). */
-  deletable: boolean;
 };
 
 export const EXPENSE_KIND_INFO: Readonly<Record<ExpenseKind, KindInfo>> = {
-  general: { label: "Generales", noun: "gasto general", endpoint: "/expenses", deletable: true },
-  fuel: { label: "Combustible", noun: "gasto de combustible", endpoint: "/fuel-expenses", deletable: false },
-  maintenance: { label: "Mantenimiento", noun: "gasto de mantenimiento", endpoint: "/maintenance-expenses", deletable: false },
-  salary: { label: "Salarios", noun: "pago de salario", endpoint: "/salary-expenses", deletable: false },
-  incident: { label: "Incidentes", noun: "gasto por incidente", endpoint: "/incident-expenses", deletable: false },
+  general: { label: "Generales", noun: "gasto general", endpoint: "/expenses" },
+  fuel: { label: "Combustible", noun: "gasto de combustible", endpoint: "/fuel-expenses" },
+  maintenance: { label: "Mantenimiento", noun: "gasto de mantenimiento", endpoint: "/maintenance-expenses" },
+  salary: { label: "Salarios", noun: "pago de salario", endpoint: "/salary-expenses" },
+  incident: { label: "Incidentes", noun: "gasto por incidente", endpoint: "/incident-expenses" },
 };
 
 export function toExpenseKind(value: string): ExpenseKind | null {

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
-import { deleteGeneralExpense } from "@/features/expenses/actions";
+import { deleteExpense } from "@/features/expenses/actions";
 import { getExpense } from "@/features/expenses/api";
 import { ExpenseForm } from "@/features/expenses/components/expense-form";
 import { EXPENSE_KIND_INFO, toExpenseKind } from "@/features/expenses/kinds";
@@ -42,9 +42,8 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[kind
         backHref={`/expenses/${kind}`}
         backLabel="Gastos"
         actions={
-          canWrite &&
-          info.deletable && (
-            <DeleteButton action={deleteGeneralExpense.bind(null, id)} entityLabel="este gasto" redirectTo={`/expenses/${kind}`} />
+          canWrite && (
+            <DeleteButton action={deleteExpense.bind(null, kind, id)} entityLabel="este gasto" redirectTo={`/expenses/${kind}`} />
           )
         }
       />

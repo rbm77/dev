@@ -53,5 +53,19 @@ namespace Buslogix.Features.SalaryExpenses
             bool updated = (await salaryExpenseRepository.UpdateSalaryExpense(companyId, id, expense)) > 0;
             return updated ? NoContent() : NotFound();
         }
+
+        [Authorize(Policy = $"{Resources.EXPENSE}.{PermissionMode.WRITE}")]
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> DeleteSalaryExpense(long id, [FromServices] IUserService userService, [FromServices] ILogHandler logHandler)
+        {
+            int companyId = HttpContext.GetCompanyId();
+            if (!await userService.IsCriticalProcessUser(companyId, HttpContext.GetUserId()))
+            {
+                return Forbid();
+            }
+            await logHandler.WriteLog($"Critical process: deleting SalaryExpense {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
+            bool deleted = (await salaryExpenseRepository.DeleteSalaryExpense(companyId, id)) > 0;
+            return deleted ? NoContent() : NotFound();
+        }
     }
 }

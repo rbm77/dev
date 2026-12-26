@@ -17,5 +17,7 @@ namespace Buslogix.Features.FuelExpenses
         Task<long> InsertFuelExpense(int companyId, FuelExpense expense);
 
         Task<int> UpdateFuelExpense(int companyId, long id, FuelExpense expense);
+
+        Task<int> DeleteFuelExpense(int companyId, long id);
     }
 }

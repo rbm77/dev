@@ -91,5 +91,16 @@ namespace Buslogix.Features.MaintenanceExpenses
             object? result = await dataAccess.ExecuteScalar("update_maintenance_expense", CommandType.StoredProcedure, parameters);
             return result != null ? Convert.ToInt32(result) : 0;
         }
+
+        public async Task<int> DeleteMaintenanceExpense(int companyId, long id)
+        {
+            Dictionary<string, object?> parameters = new()
+            {
+                ["p_company_id"] = companyId,
+                ["p_id"] = id
+            };
+
+            return await dataAccess.ExecuteNonQuery("delete_maintenance_expense", CommandType.StoredProcedure, parameters);
+        }
     }
 }

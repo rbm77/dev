@@ -542,9 +542,62 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_expense`(
     IN p_id BIGINT
 )
 BEGIN
-    DELETE FROM `expense`
-     WHERE company_id = p_company_id
-       AND id = p_id;
+    DELETE e
+      FROM `expense` e
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `fuel_expense` f
+              WHERE f.company_id = e.company_id
+                AND f.id = e.id
+       )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `salary_expense` s
+              WHERE s.company_id = e.company_id
+                AND s.id = e.id
+       )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `maintenance_expense` m
+              WHERE m.company_id = e.company_id
+                AND m.id = e.id
+       )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `incident_expense` i
+              WHERE i.company_id = e.company_id
+                AND i.id = e.id
+       );
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `delete_fuel_expense` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_fuel_expense`(
+    IN p_company_id INT,
+    IN p_id BIGINT
+)
+BEGIN
+    DELETE e
+      FROM `expense` e
+      JOIN `fuel_expense` f
+        ON f.company_id = e.company_id
+       AND f.id = e.id
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -599,6 +652,34 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `delete_incident_expense` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_incident_expense`(
+    IN p_company_id INT,
+    IN p_id BIGINT
+)
+BEGIN
+    DELETE e
+      FROM `expense` e
+      JOIN `incident_expense` i
+        ON i.company_id = e.company_id
+       AND i.id = e.id
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `delete_maintenance` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -637,6 +718,34 @@ BEGIN
     COMMIT;
 
     SELECT v_affected AS affected_rows;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `delete_maintenance_expense` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_maintenance_expense`(
+    IN p_company_id INT,
+    IN p_id BIGINT
+)
+BEGIN
+    DELETE e
+      FROM `expense` e
+      JOIN `maintenance_expense` m
+        ON m.company_id = e.company_id
+       AND m.id = e.id
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -803,6 +912,34 @@ BEGIN
      WHERE company_id = p_company_id
        AND employee_id = p_employee_id
        AND id = p_id;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `delete_salary_expense` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_salary_expense`(
+    IN p_company_id INT,
+    IN p_id BIGINT
+)
+BEGIN
+    DELETE e
+      FROM `expense` e
+      JOIN `salary_expense` s
+        ON s.company_id = e.company_id
+       AND s.id = e.id
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -1770,7 +1907,31 @@ BEGIN
         e.`description`
       FROM `expense` e
      WHERE e.company_id = p_company_id
-       AND e.id = p_id;
+       AND e.id = p_id
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `fuel_expense` f
+              WHERE f.company_id = e.company_id
+                AND f.id = e.id
+       )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `salary_expense` s
+              WHERE s.company_id = e.company_id
+                AND s.id = e.id
+       )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `maintenance_expense` m
+              WHERE m.company_id = e.company_id
+                AND m.id = e.id
+       )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `incident_expense` i
+              WHERE i.company_id = e.company_id
+                AND i.id = e.id
+       );
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -6216,12 +6377,36 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `update_expense`(
     IN p_description VARCHAR(130)
 )
 BEGIN
-    UPDATE `expense`
-       SET `date` = p_date,
-           amount = p_amount,
-           `description` = p_description
-     WHERE company_id = p_company_id
-       AND id = p_id;
+    UPDATE `expense` e
+       SET e.`date` = p_date,
+           e.amount = p_amount,
+           e.`description` = p_description
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `fuel_expense` f
+              WHERE f.company_id = e.company_id
+                AND f.id = e.id
+       )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `salary_expense` s
+              WHERE s.company_id = e.company_id
+                AND s.id = e.id
+       )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `maintenance_expense` m
+              WHERE m.company_id = e.company_id
+                AND m.id = e.id
+       )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM `incident_expense` i
+              WHERE i.company_id = e.company_id
+                AND i.id = e.id
+       );
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -6259,12 +6444,15 @@ BEGIN
 
     START TRANSACTION;
 
-    UPDATE `expense`
-       SET `date` = p_date,
-           amount = p_amount,
-           `description` = p_description
-     WHERE company_id = p_company_id
-       AND id = p_id;
+    UPDATE `expense` e
+      JOIN `fuel_expense` f
+        ON f.company_id = e.company_id
+       AND f.id = e.id
+       SET e.`date` = p_date,
+           e.amount = p_amount,
+           e.`description` = p_description
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id;
 
     UPDATE `fuel_expense`
        SET vehicle_id = p_vehicle_id,
@@ -6375,12 +6563,15 @@ BEGIN
 
     START TRANSACTION;
 
-    UPDATE `expense`
-       SET `date` = p_date,
-           amount = p_amount,
-           `description` = p_description
-     WHERE company_id = p_company_id
-       AND id = p_id;
+    UPDATE `expense` e
+      JOIN `incident_expense` i
+        ON i.company_id = e.company_id
+       AND i.id = e.id
+       SET e.`date` = p_date,
+           e.amount = p_amount,
+           e.`description` = p_description
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id;
 
     UPDATE `incident_expense`
        SET incident_id = p_incident_id
@@ -6481,12 +6672,15 @@ BEGIN
 
     START TRANSACTION;
 
-    UPDATE `expense`
-       SET `date` = p_date,
-           amount = p_amount,
-           `description` = p_description
-     WHERE company_id = p_company_id
-       AND id = p_id;
+    UPDATE `expense` e
+      JOIN `maintenance_expense` m
+        ON m.company_id = e.company_id
+       AND m.id = e.id
+       SET e.`date` = p_date,
+           e.amount = p_amount,
+           e.`description` = p_description
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id;
 
     UPDATE `maintenance_expense`
        SET maintenance_id = p_maintenance_id
@@ -6866,12 +7060,15 @@ BEGIN
 
     START TRANSACTION;
 
-    UPDATE `expense`
-       SET `date` = p_date,
-           amount = p_amount,
-           `description` = p_description
-     WHERE company_id = p_company_id
-       AND id = p_id;
+    UPDATE `expense` e
+      JOIN `salary_expense` s
+        ON s.company_id = e.company_id
+       AND s.id = e.id
+       SET e.`date` = p_date,
+           e.amount = p_amount,
+           e.`description` = p_description
+     WHERE e.company_id = p_company_id
+       AND e.id = p_id;
 
     UPDATE `salary_expense`
        SET employee_id = p_employee_id

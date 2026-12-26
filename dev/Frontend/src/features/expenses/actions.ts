@@ -39,13 +39,14 @@ export async function updateExpense(kind: unknown, id: unknown, input: unknown):
   });
 }
 
-export async function deleteGeneralExpense(id: unknown): Promise<ActionResult> {
+export async function deleteExpense(kind: unknown, id: unknown): Promise<ActionResult> {
+  const expenseKind = typeof kind === "string" ? toExpenseKind(kind) : null;
   const expenseId = parseId(id);
-  if (!expenseId) return INVALID;
+  if (!expenseKind || !expenseId) return INVALID;
 
   return runAction(async () => {
     await authorize("EXPENSE", "WRITE");
-    await api.deleteGeneralExpense(expenseId);
-    revalidatePath("/expenses/general");
+    await api.deleteExpense(expenseKind, expenseId);
+    revalidatePath(`/expenses/${expenseKind}`);
   });
 }

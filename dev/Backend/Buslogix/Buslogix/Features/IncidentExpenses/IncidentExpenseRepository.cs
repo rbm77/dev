@@ -91,5 +91,16 @@ namespace Buslogix.Features.IncidentExpenses
             object? result = await dataAccess.ExecuteScalar("update_incident_expense", CommandType.StoredProcedure, parameters);
             return result != null ? Convert.ToInt32(result) : 0;
         }
+
+        public async Task<int> DeleteIncidentExpense(int companyId, long id)
+        {
+            Dictionary<string, object?> parameters = new()
+            {
+                ["p_company_id"] = companyId,
+                ["p_id"] = id
+            };
+
+            return await dataAccess.ExecuteNonQuery("delete_incident_expense", CommandType.StoredProcedure, parameters);
+        }
     }
 }

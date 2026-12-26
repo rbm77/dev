@@ -430,8 +430,8 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
   > Prompt: Con gastos de los 5 tipos, verifica que la lista general **no** muestra los especiales y que cada lista especial solo muestra los suyos.
 - [x] **GAS-07** ❌ · Req: R4 — **Validaciones**
   > Prompt: Monto 0, 3 decimales, fecha vacía, litros 0 o decimales, sin vehículo/chofer/mantenimiento/empleado/incidente según el tipo.
-- [x] **GAS-08** ⚠️ · Req: R3 — **Borrar gasto especial vía endpoint general**
-  > Prompt: Llama `DELETE /expenses/{idDeUnGastoDeCombustible}` (crítico). El CASCADE borra también el `fuel_expense`. Igual `GET /expenses/{id}` y `PUT /expenses/{id}` sobre un id especial. Documentar si debe impedirse.
+- [x] **GAS-08** ⚠️ · Req: R3 — **Gasto accedido desde otra categoría**
+  > Prompt: Con el id de un gasto de combustible llama `GET`, `PUT` y `DELETE /expenses/{id}` (crítico), y al revés con un gasto general en `/fuel-expenses/{id}`. Esperado: 404 y nada cambia; la pantalla muestra "Página no encontrada". Borrado desde su propia categoría (los 5 tipos): 204 y no queda ninguna fila.
 - [x] **GAS-09** ❌ · Req: R3 — **Edición de gasto especial sin ser crítico**
   > Prompt: `PUT /fuel-expenses/{id}` con `operador_a` → 403 (los 5 tipos).
 

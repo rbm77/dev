@@ -16,5 +16,7 @@ namespace Buslogix.Features.IncidentExpenses
         Task<long> InsertIncidentExpense(int companyId, IncidentExpense expense);
 
         Task<int> UpdateIncidentExpense(int companyId, long id, IncidentExpense expense);
+
+        Task<int> DeleteIncidentExpense(int companyId, long id);
     }
 }

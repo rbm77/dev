@@ -53,5 +53,19 @@ namespace Buslogix.Features.IncidentExpenses
             bool updated = (await incidentExpenseRepository.UpdateIncidentExpense(companyId, id, expense)) > 0;
             return updated ? NoContent() : NotFound();
         }
+
+        [Authorize(Policy = $"{Resources.EXPENSE}.{PermissionMode.WRITE}")]
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> DeleteIncidentExpense(long id, [FromServices] IUserService userService, [FromServices] ILogHandler logHandler)
+        {
+            int companyId = HttpContext.GetCompanyId();
+            if (!await userService.IsCriticalProcessUser(companyId, HttpContext.GetUserId()))
+            {
+                return Forbid();
+            }
+            await logHandler.WriteLog($"Critical process: deleting IncidentExpense {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
+            bool deleted = (await incidentExpenseRepository.DeleteIncidentExpense(companyId, id)) > 0;
+            return deleted ? NoContent() : NotFound();
+        }
     }
 }

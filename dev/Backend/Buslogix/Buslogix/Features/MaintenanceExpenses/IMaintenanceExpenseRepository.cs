@@ -16,5 +16,7 @@ namespace Buslogix.Features.MaintenanceExpenses
         Task<long> InsertMaintenanceExpense(int companyId, MaintenanceExpense expense);
 
         Task<int> UpdateMaintenanceExpense(int companyId, long id, MaintenanceExpense expense);
+
+        Task<int> DeleteMaintenanceExpense(int companyId, long id);
     }
 }

@@ -16,5 +16,7 @@ namespace Buslogix.Features.SalaryExpenses
         Task<long> InsertSalaryExpense(int companyId, SalaryExpense expense);
 
         Task<int> UpdateSalaryExpense(int companyId, long id, SalaryExpense expense);
+
+        Task<int> DeleteSalaryExpense(int companyId, long id);
     }
 }

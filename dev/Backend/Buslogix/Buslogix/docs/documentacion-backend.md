@@ -282,7 +282,7 @@ Hay un gasto "general" y cuatro tipos especiales. Todos comparten fecha, monto y
 | Salario | A qué empleado se le pagó |
 | Incidente | A qué incidente corresponde |
 
-Los cuatro tipos especiales se pueden crear, ver y modificar (no tienen opción propia de borrado).
+Todos los tipos se pueden crear, ver, modificar y borrar, pero solo desde su propia categoría: si se busca un gasto en una categoría que no es la suya, la respuesta es "no encontrado" y no se cambia nada.
 
 ### 5.12 Configuración de canales automáticos
 - **Cuentas de correo:** el buzón donde llegan los avisos del banco (dirección, contraseña de aplicación, servidor y puerto IMAP, activo). Al listarlas **nunca** se muestra la contraseña.
@@ -679,7 +679,7 @@ Esto **no** es una auditoría completa; son puntos que saltaron a la vista al le
 | Transportes especiales | Pendientes / completados / ver / crear / completar | `/custom-transports` | 👤 CUSTOM_TRANSPORT |
 | | Modificar / borrar | `PUT`/`DELETE /custom-transports/{id}` | 🔒 |
 | Gastos | Listar, ver, crear | `/expenses`, `/fuel-expenses`, `/maintenance-expenses`, `/salary-expenses`, `/incident-expenses` | 👤 EXPENSE |
-| | Modificar (todos) / borrar (general) | `PUT .../{id}`, `DELETE /expenses/{id}` | 🔒 |
+| | Modificar / borrar (todos) | `PUT`/`DELETE .../{id}` | 🔒 |
 | Reglas de cobro | Listar, ver, crear | `/payment-period-requests` | 👤 PAYMENT_PERIOD |
 | | Modificar / borrar | `PUT`/`DELETE /payment-period-requests/{id}` | 🔒 |
 | Periodos de cobro | Listar | `GET /payment-periods` | 👤 PAYMENT_PERIOD.READ |
