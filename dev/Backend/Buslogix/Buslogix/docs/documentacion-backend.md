@@ -247,7 +247,7 @@ Casi todos los módulos permiten **listar (con filtros y páginas), ver uno, cre
 
 ### 5.8 Mantenimientos
 - Tipos: **Preventivo**, **Correctivo**, **Inspección técnica**.
-- Se registra el vehículo, la descripción y opcionalmente la **fecha programada**.
+- Se registra el vehículo, la descripción y la **fecha programada**, que es obligatoria al crear.
 - Hay dos listas: **pendientes** (programados y sin completar) y **completados**.
 - **Completar** un mantenimiento = indicar la fecha en que se hizo; sale de pendientes.
 
@@ -263,7 +263,7 @@ stateDiagram-v2
 - Se registra vehículo, chofer, fecha, descripción y **acciones correctivas** tomadas.
 
 ### 5.10 Transportes especiales
-- Viajes fuera de la operación normal (ej. una excursión): vehículo, chofer, **monto cobrado**, descripción y fecha programada.
+- Viajes fuera de la operación normal (ej. una excursión): vehículo, chofer, **monto cobrado**, descripción y fecha programada, que es obligatoria al crear.
 - Igual que los mantenimientos: lista de **pendientes** y **completados**, y la acción **completar**.
 
 ### 5.11 Gastos

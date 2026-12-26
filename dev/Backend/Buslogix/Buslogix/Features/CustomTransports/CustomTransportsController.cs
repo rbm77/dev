@@ -48,6 +48,10 @@ namespace Buslogix.Features.CustomTransports
         [HttpPost]
         public async Task<IActionResult> InsertCustomTransport([FromBody] CustomTransport customTransport)
         {
+            if (customTransport.ScheduledDate == null)
+            {
+                return BadRequest(new Error { Message = "Scheduled date is required." });
+            }
             int companyId = HttpContext.GetCompanyId();
             int id = await customTransportRepository.InsertCustomTransport(companyId, customTransport);
             return id > 0 ? CreatedAtAction(nameof(GetCustomTransport), new { id }, null) : BadRequest();

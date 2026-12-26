@@ -48,6 +48,10 @@ namespace Buslogix.Features.Maintenances
         [HttpPost]
         public async Task<IActionResult> InsertMaintenance([FromBody] Maintenance maintenance)
         {
+            if (maintenance.ScheduledDate == null)
+            {
+                return BadRequest(new Error { Message = "Scheduled date is required." });
+            }
             int companyId = HttpContext.GetCompanyId();
             int id = await maintenanceRepository.InsertMaintenance(companyId, maintenance);
             return id > 0 ? CreatedAtAction(nameof(GetMaintenance), new { id }, null) : BadRequest();
