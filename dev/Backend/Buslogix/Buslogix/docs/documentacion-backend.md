@@ -545,7 +545,7 @@ flowchart TD
 | Tarea | Qué hace |
 |---|---|
 | **Reintentar fallidos** (`retry-failures`) | Toma todas las notificaciones bancarias que fallaron al leerse y las vuelve a procesar **una sola vez más**. Si vuelven a fallar, se registran en el log pero **no** se guardan otra vez (para evitar un ciclo infinito). |
-| **Limpieza** (`purge-history`) | Borra las notificaciones fallidas y las notificaciones no conciliadas con **más de 3 días** de antigüedad. |
+| **Limpieza** (`purge-history`) | Borra las notificaciones fallidas y las notificaciones no conciliadas con **más de 3 días** de antigüedad. Si el comprobante llega después de borrarse su aviso bancario, la solicitud no se valida sola: queda pendiente y se revisa a mano. |
 
 ### 7.6 Generación automática de periodos de cobro
 
