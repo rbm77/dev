@@ -551,6 +551,8 @@ flowchart TD
 | **Reintentar fallidos** (`retry-failures`) | Toma todas las notificaciones bancarias que fallaron al leerse y las vuelve a procesar **una sola vez más**. Si vuelven a fallar, se registran en el log pero **no** se guardan otra vez (para evitar un ciclo infinito). |
 | **Limpieza** (`purge-history`) | Borra las notificaciones fallidas y las notificaciones no conciliadas con **más de 3 días** de antigüedad. Si el comprobante llega después de borrarse su aviso bancario, la solicitud no se valida sola: queda pendiente y se revisa a mano. |
 
+Los SMS y correos en espera de leerse están solo en memoria. Si el backend se cae, los que estaban en cola se pierden y `retry-failures` no los recupera; esas solicitudes de pago se revisan a mano. Si la base de datos está caída, la API no acepta el SMS y el teléfono lo reintenta una vez.
+
 ### 7.6 Generación automática de periodos de cobro
 
 Ver la explicación en [6.2](#62-generación-automática-de-periodos). Se dispara con `payment-periods/schedule`.
