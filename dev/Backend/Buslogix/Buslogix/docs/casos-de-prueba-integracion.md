@@ -387,9 +387,9 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **INC-01** ✅ · Req: R3 R4 — **CRUD de incidentes**
   > Prompt: Crea un incidente de cada tipo (1–5) con vehículo, chofer, fecha, descripción y acciones correctivas. Edita uno. Filtra por vehículo, chofer y tipo.
 - [x] **INC-02** ❌ · Req: R4 — **Validaciones**
-  > Prompt: Sin fecha, tipo, vehículo o chofer; descripción/acciones de 151.
-- [x] **INC-03** ⚠️ · Req: R3 — **Incidente sin vehículo/chofer (API)**
-  > Prompt: La BD permite `vehicle_id` y `driver_id` nulos pero el frontend los exige. Crea uno por API sin ellos y verifica cómo lo muestra el frontend (lista y detalle).
+  > Prompt: Sin fecha o tipo; descripción/acciones de 151. (Vehículo y chofer son opcionales: ver INC-03.)
+- [x] **INC-03** ⚠️ · Req: R3 — **Incidente sin vehículo/chofer**
+  > Prompt: Crea uno por API y otro desde la pantalla sin vehículo ni chofer. Esperado: 201 con `vehicle_id` y `driver_id` nulos; la lista muestra "—" y el detalle "Sin vehículo" / "Sin conductor". Edítalo para asignar un vehículo y luego quitarlo.
 - [x] **INC-04** ❌ · Req: R3 — **Chofer que no es chofer**
   > Prompt: Usa como `driverId` un empleado sin fila en `driver`. FK → 500.
 - [x] **INC-05** ❌ · Req: R3 R4 — **Borrar incidente con gasto**

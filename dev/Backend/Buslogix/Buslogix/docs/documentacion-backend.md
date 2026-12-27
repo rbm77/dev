@@ -265,7 +265,7 @@ stateDiagram-v2
 
 ### 5.9 Incidentes
 - Tipos: **Accidente**, **Avería**, **Retraso**, **Infracción de tránsito**, **Evento de seguridad**.
-- Se registra vehículo, chofer, fecha, descripción y **acciones correctivas** tomadas.
+- Se registra fecha, tipo, vehículo, chofer, descripción y **acciones correctivas** tomadas. El vehículo y el chofer son opcionales (ej. un robo en el parqueo).
 
 ### 5.10 Transportes especiales
 - Viajes fuera de la operación normal (ej. una excursión): vehículo, chofer, **monto cobrado**, descripción y fecha programada, que es obligatoria al crear.

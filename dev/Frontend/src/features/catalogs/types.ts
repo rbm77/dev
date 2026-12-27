@@ -74,8 +74,8 @@ export type Maintenance = {
   completedDate?: string;
 };
 
-/** GET /incidents — 0 in vehicleId/driverId means "not assigned" (nullable columns). */
-export type IncidentListItem = { id: number; vehicleId: number; driverId: number; date?: string; type: number };
+/** GET /incidents — vehicleId/driverId are omitted when the incident has none. */
+export type IncidentListItem = { id: number; vehicleId?: number; driverId?: number; date?: string; type: number };
 
 /** GET /incidents/{id} */
 export type Incident = IncidentListItem & { description?: string; correctiveActions?: string };

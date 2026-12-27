@@ -122,6 +122,14 @@ export function entityId() {
   );
 }
 
+/** Value of the "none" option in an optional select (a select item cannot have an empty value). */
+export const NO_ENTITY = "0";
+
+/** Optional reference to another entity (nullable column). No selection is sent as null. */
+export function optionalEntityId() {
+  return z.preprocess((value) => (value === NO_ENTITY ? null : (emptyToUndefined(value) ?? null)), entityId().nullable());
+}
+
 /** Numeric enum chosen in a select (MaintenanceType 1–3, IncidentType 1–5). */
 export function enumValue(max: number) {
   return z.preprocess(

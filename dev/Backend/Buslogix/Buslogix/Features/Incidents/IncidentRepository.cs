@@ -18,8 +18,8 @@ namespace Buslogix.Features.Incidents
                 static reader => new Incident
                 {
                     Id = reader.GetInt32OrDefault(0),
-                    VehicleId = reader.GetInt32OrDefault(1),
-                    DriverId = reader.GetInt32OrDefault(2),
+                    VehicleId = reader.IsDBNull(1) ? null : reader.GetInt32(1),
+                    DriverId = reader.IsDBNull(2) ? null : reader.GetInt32(2),
                     Date = reader.GetDateTimeOrDefault(3),
                     Description = reader.GetStringOrDefault(4),
                     Type = (IncidentType)reader.GetInt32OrDefault(5),
@@ -52,8 +52,8 @@ namespace Buslogix.Features.Incidents
                 static reader => new Incident
                 {
                     Id = reader.GetInt32OrDefault(0),
-                    VehicleId = reader.GetInt32OrDefault(1),
-                    DriverId = reader.GetInt32OrDefault(2),
+                    VehicleId = reader.IsDBNull(1) ? null : reader.GetInt32(1),
+                    DriverId = reader.IsDBNull(2) ? null : reader.GetInt32(2),
                     Date = reader.GetDateTimeOrDefault(3),
                     Type = (IncidentType)reader.GetInt32OrDefault(4)
                 }, parameters);

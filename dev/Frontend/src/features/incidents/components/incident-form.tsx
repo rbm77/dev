@@ -8,6 +8,7 @@ import { FormActions } from "@/components/shared/form-actions";
 import type { Incident } from "@/features/catalogs/types";
 import { LIMITS } from "@/lib/db-limits";
 import { INCIDENT_TYPES } from "@/lib/enums";
+import { NO_ENTITY } from "@/lib/validation";
 import { createIncident, updateIncident } from "../actions";
 import { incidentSchema, type IncidentFormValues } from "../schema";
 
@@ -18,8 +19,7 @@ type IncidentFormProps = {
   readOnly?: boolean;
 };
 
-// 0 means "not assigned" in the API (nullable columns), shown as an empty select.
-const idValue = (id: number | undefined) => (id ? String(id) : "");
+const idValue = (id: number | undefined) => (id ? String(id) : NO_ENTITY);
 
 export function IncidentForm({ incident, vehicleOptions, driverOptions, readOnly = false }: IncidentFormProps) {
   const router = useRouter();
@@ -46,8 +46,8 @@ export function IncidentForm({ incident, vehicleOptions, driverOptions, readOnly
         <FormSection title="Incidente">
           <DateField control={control} name="date" label="Fecha" required />
           <SelectField control={control} name="type" label="Tipo" required options={INCIDENT_TYPES} />
-          <SelectField control={control} name="vehicleId" label="Vehículo" required options={vehicleOptions} />
-          <SelectField control={control} name="driverId" label="Conductor" required options={driverOptions} />
+          <SelectField control={control} name="vehicleId" label="Vehículo" options={[{ value: NO_ENTITY, label: "Sin vehículo" }, ...vehicleOptions]} />
+          <SelectField control={control} name="driverId" label="Conductor" options={[{ value: NO_ENTITY, label: "Sin conductor" }, ...driverOptions]} />
           <TextareaField
             control={control}
             name="description"
