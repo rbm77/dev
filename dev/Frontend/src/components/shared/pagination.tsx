@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { hrefWith, type SearchParams } from "@/lib/search-params";
@@ -12,9 +13,12 @@ type PaginationProps = {
   searchParams: SearchParams;
 };
 
-/** "Anterior · Página X de Y · Siguiente". Links keep the current filters. */
+/** "Anterior · Página X de Y · Siguiente". Links keep the current filters. A page past the end goes to the last one. */
 export function Pagination({ page, pageSize, totalCount, pathname, searchParams }: PaginationProps) {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  if (totalCount > 0 && page > totalPages) {
+    redirect(hrefWith(pathname, searchParams, { page: totalPages === 1 ? undefined : totalPages }));
+  }
   if (totalCount === 0 || (totalPages === 1 && page === 1)) {
     return totalCount > 0 ? <ResultCount count={totalCount} className="mt-4" /> : null;
   }
@@ -28,7 +32,7 @@ export function Pagination({ page, pageSize, totalCount, pathname, searchParams 
       <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
         <PageLink href={previous} label="Anterior" direction="previous" />
         <span className="text-sm text-muted-foreground tabular-nums">
-          Página {Math.min(page, totalPages)} de {totalPages}
+          Página {page} de {totalPages}
         </span>
         <PageLink href={next} label="Siguiente" direction="next" />
       </div>
