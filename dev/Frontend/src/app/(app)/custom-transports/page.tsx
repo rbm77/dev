@@ -4,7 +4,7 @@ import { Route } from "lucide-react";
 import { CreateButton } from "@/components/shared/create-button";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
-import { DateText } from "@/components/shared/formatted";
+import { DateText, Money } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
 import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
@@ -86,6 +86,7 @@ async function CustomTransportsResults({ params, completed }: { params: SearchPa
           { key: "date", header: completed ? "Realizado" : "Programado", primary: true, cell: (item) => <DateText value={item.date} /> },
           { key: "vehicle", header: "Vehículo", cell: (item) => labelOf(plates, item.vehicleId) },
           { key: "driver", header: "Conductor", cell: (item) => labelOf(drivers, item.driverId) },
+          { key: "amount", header: "Monto", className: "text-right", cell: (item) => <Money value={item.amount} /> },
         ]}
         empty={
           <ListEmpty

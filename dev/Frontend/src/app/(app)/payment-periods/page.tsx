@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { CalendarDays } from "lucide-react";
 import { CreateButton } from "@/components/shared/create-button";
 import { EntityList } from "@/components/shared/entity-list";
-import { DateText } from "@/components/shared/formatted";
+import { DateText, Money } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
 import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
@@ -55,6 +55,8 @@ async function PaymentPeriodRequestsResults({ params }: { params: SearchParams }
         columns={[
           { key: "name", header: "Configuración", primary: true, cell: (request) => `Configuración #${request.id}` },
           { key: "start", header: "Inicio", cell: (request) => <DateText value={request.startDate} /> },
+          { key: "days", header: "Días", className: "text-right", cell: (request) => request.daysToNextPayment },
+          { key: "amount", header: "Monto", className: "text-right", cell: (request) => <Money value={request.amount} /> },
         ]}
         empty={<ListEmpty filtered={false} icon={CalendarDays} noun="configuraciones de cobro" />}
       />

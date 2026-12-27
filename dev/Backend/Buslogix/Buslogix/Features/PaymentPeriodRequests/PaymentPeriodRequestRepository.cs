@@ -39,6 +39,8 @@ namespace Buslogix.Features.PaymentPeriodRequests
                 {
                     Id = reader.GetInt32OrDefault(0),
                     StartDate = reader.GetDateTimeOrDefault(1),
+                    Amount = reader.GetDecimalOrDefault(2),
+                    DaysToNextPayment = reader.GetInt32OrDefault(3)
                 }, parameters);
 
             return new PagedResult<PaymentPeriodRequest>

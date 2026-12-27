@@ -1244,7 +1244,8 @@ BEGIN
         m.id,
         m.vehicle_id,
         m.driver_id,
-        m.completed_date
+        m.completed_date,
+        m.amount
       FROM `custom_transport` m
      WHERE m.company_id = p_company_id
        AND m.completed_date IS NOT NULL
@@ -1255,7 +1256,8 @@ BEGIN
         id,
         vehicle_id,
         driver_id,
-        completed_date
+        completed_date,
+        amount
       FROM tmp_completed_custom_transports
   ORDER BY completed_date ASC, id ASC
      LIMIT v_offset, v_limit;
@@ -2739,7 +2741,9 @@ BEGIN
     CREATE TEMPORARY TABLE tmp_payment_period_requests AS
     SELECT
         ppr.id,
-        ppr.start_date
+        ppr.start_date,
+        ppr.amount,
+        ppr.days_to_next_payment
       FROM `payment_period_request` ppr
      WHERE ppr.company_id = p_company_id;
 
@@ -2877,6 +2881,7 @@ BEGIN
         m.vehicle_id,
         m.driver_id,
         s.scheduled_date,
+        m.amount,
         s.custom_transport_id
       FROM scheduled_custom_transport s
       INNER JOIN `custom_transport` m
@@ -2891,7 +2896,8 @@ BEGIN
         id,
         vehicle_id,
         driver_id,
-        scheduled_date
+        scheduled_date,
+        amount
       FROM tmp_pending_custom_transports
   ORDER BY scheduled_date ASC, custom_transport_id ASC
      LIMIT v_offset, v_limit;

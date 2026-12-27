@@ -51,7 +51,8 @@ namespace Buslogix.Features.CustomTransports
                     Id = reader.GetInt32OrDefault(0),
                     VehicleId = reader.GetInt32OrDefault(1),
                     DriverId = reader.GetInt32OrDefault(2),
-                    ScheduledDate = reader.GetDateTimeOrDefault(3)
+                    ScheduledDate = reader.GetDateTimeOrDefault(3),
+                    Amount = reader.GetDecimalOrDefault(4)
                 }, parameters);
 
             return new PagedResult<CustomTransport>
@@ -86,7 +87,8 @@ namespace Buslogix.Features.CustomTransports
                     Id = reader.GetInt32OrDefault(0),
                     VehicleId = reader.GetInt32OrDefault(1),
                     DriverId = reader.GetInt32OrDefault(2),
-                    CompletedDate = reader.GetDateTimeOrDefault(3)
+                    CompletedDate = reader.GetDateTimeOrDefault(3),
+                    Amount = reader.GetDecimalOrDefault(4)
                 }, parameters);
 
             return new PagedResult<CustomTransport>
