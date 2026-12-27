@@ -16,9 +16,13 @@ Crea un archivo `.env.local`. No lo subas al repositorio.
 
 ```
 API_BASE_URL=http://localhost:5192
+API_TIMEOUT_SECONDS=30
 ```
 
 `API_BASE_URL` solo se lee en el servidor. En producción debe ser una URL HTTPS.
+
+`API_TIMEOUT_SECONDS` son los segundos máximos de espera de la API (30 si no se indica).
+Debe ser igual a `TimeoutSeconds` en el `appsettings.json` de la API.
 
 ## Scripts
 

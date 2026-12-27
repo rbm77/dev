@@ -621,6 +621,7 @@ sequenceDiagram
 | Configuración | Para qué sirve |
 |---|---|
 | Conexión a MySQL | Base de datos |
+| `TimeoutSeconds` | Segundos máximos de espera de cada solicitud y de la base de datos (30 si no se indica). Debe ser igual a `API_TIMEOUT_SECONDS` del frontend |
 | JWT (clave, emisor, audiencia) | Firmar los pases de acceso de los usuarios |
 | `ServiceApiKeys` | Las claves de los 7 servicios automáticos. Son obligatorias y distintas entre sí: si alguna está vacía, falta o se repite, el sistema deja el error en el log y no arranca |
 | `LlmFallback:ApiKey` | Clave de Anthropic para usar la IA (obligatoria: sin ella el sistema no arranca) |

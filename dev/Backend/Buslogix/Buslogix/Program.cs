@@ -12,7 +12,9 @@ using Buslogix.Common.Logging;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.IdentityModel.Tokens;
+using MySqlConnector;
 using Serilog;
 using Serilog.Events;
 using static Buslogix.Common.Shared.Enums;
@@ -59,8 +61,19 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<ILogHandler, LogHandler>();
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
 
-string connectionString = builder.Configuration.GetConnectionString("MySqlConnection") ?? "";
-builder.Services.AddScoped<IDataAccess>(provider => new MySqlDataAccess(connectionString));
+// Same limit for each API request and for the database. The frontend uses the same value (API_TIMEOUT_SECONDS).
+int timeoutSeconds = builder.Configuration.GetValue("TimeoutSeconds", 30);
+builder.Services.AddRequestTimeouts(options =>
+    options.DefaultPolicy = new RequestTimeoutPolicy { Timeout = TimeSpan.FromSeconds(timeoutSeconds) });
+
+string connectionString = new MySqlConnectionStringBuilder(builder.Configuration.GetConnectionString("MySqlConnection") ?? "")
+{
+    ConnectionTimeout = (uint)timeoutSeconds,
+    DefaultCommandTimeout = (uint)timeoutSeconds
+}.ConnectionString;
+builder.Services.AddScoped<IDataAccess>(provider => new MySqlDataAccess(
+    connectionString,
+    provider.GetRequiredService<IHttpContextAccessor>().HttpContext?.Features.Get<IHttpRequestTimeoutFeature>()?.RequestTimeoutToken ?? default));
 builder.Services.AddCompanies();
 builder.Services.AddUsers();
 builder.Services.AddRoles();
@@ -222,6 +235,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestTimeouts();
 app.UseAuthentication();
 app.UseMiddleware<CompanyMiddleware>();
 app.UseAuthorization();

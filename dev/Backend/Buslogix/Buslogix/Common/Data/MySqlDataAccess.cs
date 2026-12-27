@@ -3,13 +3,13 @@ using MySqlConnector;
 
 namespace Buslogix.Common.Data
 {
-    public class MySqlDataAccess(string connectionString) : IDataAccess
+    public class MySqlDataAccess(string connectionString, CancellationToken timeoutToken = default) : IDataAccess
     {
 
         public async Task<int> ExecuteNonQuery(string commandText, CommandType commandType, IDictionary<string, object?>? parameters)
         {
             await using MySqlConnection connection = new(connectionString);
-            await connection.OpenAsync();
+            await connection.OpenAsync(timeoutToken);
 
             await using MySqlCommand command = new(commandText, connection)
             {
@@ -21,13 +21,13 @@ namespace Buslogix.Common.Data
                 command.Parameters.AddRange(parameters.Select(static p => new MySqlParameter(p.Key, p.Value ?? DBNull.Value)).ToArray());
             }
 
-            return await command.ExecuteNonQueryAsync();
+            return await command.ExecuteNonQueryAsync(timeoutToken);
         }
 
         public async Task<(int AffectedRows, IDictionary<string, object?> OutputValues)> ExecuteNonQuery(string commandText, CommandType commandType, IDictionary<string, object?>? parameters, IDictionary<string, DbType> outputParameters)
         {
             await using MySqlConnection connection = new(connectionString);
-            await connection.OpenAsync();
+            await connection.OpenAsync(timeoutToken);
 
             await using MySqlCommand command = new(commandText, connection)
             {
@@ -48,7 +48,7 @@ namespace Buslogix.Common.Data
                 });
             }
 
-            int affected = await command.ExecuteNonQueryAsync();
+            int affected = await command.ExecuteNonQueryAsync(timeoutToken);
 
             Dictionary<string, object?> outputValues = new();
             foreach (string name in outputParameters.Keys)
@@ -65,7 +65,7 @@ namespace Buslogix.Common.Data
             List<T> results = [];
 
             await using MySqlConnection connection = new(connectionString);
-            await connection.OpenAsync();
+            await connection.OpenAsync(timeoutToken);
 
             await using MySqlCommand command = new(commandText, connection)
             {
@@ -77,8 +77,8 @@ namespace Buslogix.Common.Data
                 command.Parameters.AddRange(parameters.Select(static p => new MySqlParameter(p.Key, p.Value ?? DBNull.Value)).ToArray());
             }
 
-            await using MySqlDataReader reader = await command.ExecuteReaderAsync();
-            while (await reader.ReadAsync())
+            await using MySqlDataReader reader = await command.ExecuteReaderAsync(timeoutToken);
+            while (await reader.ReadAsync(timeoutToken))
             {
                 results.Add(map(reader));
             }
@@ -92,7 +92,7 @@ namespace Buslogix.Common.Data
             long totalCount = 0;
 
             await using MySqlConnection connection = new(connectionString);
-            await connection.OpenAsync();
+            await connection.OpenAsync(timeoutToken);
 
             await using MySqlCommand command = new(commandText, connection)
             {
@@ -104,13 +104,13 @@ namespace Buslogix.Common.Data
                 command.Parameters.AddRange(parameters.Select(static p => new MySqlParameter(p.Key, p.Value ?? DBNull.Value)).ToArray());
             }
 
-            await using MySqlDataReader reader = await command.ExecuteReaderAsync();
-            while (await reader.ReadAsync())
+            await using MySqlDataReader reader = await command.ExecuteReaderAsync(timeoutToken);
+            while (await reader.ReadAsync(timeoutToken))
             {
                 results.Add(map(reader));
             }
 
-            if (await reader.NextResultAsync() && await reader.ReadAsync())
+            if (await reader.NextResultAsync(timeoutToken) && await reader.ReadAsync(timeoutToken))
             {
                 totalCount = reader.GetInt64OrDefault(0);
             }
@@ -121,7 +121,7 @@ namespace Buslogix.Common.Data
         public async Task<object?> ExecuteScalar(string commandText, CommandType commandType, IDictionary<string, object?>? parameters)
         {
             await using MySqlConnection connection = new(connectionString);
-            await connection.OpenAsync();
+            await connection.OpenAsync(timeoutToken);
 
             await using MySqlCommand command = new(commandText, connection)
             {
@@ -133,7 +133,7 @@ namespace Buslogix.Common.Data
                 command.Parameters.AddRange(parameters.Select(static p => new MySqlParameter(p.Key, p.Value ?? DBNull.Value)).ToArray());
             }
 
-            return await command.ExecuteScalarAsync();
+            return await command.ExecuteScalarAsync(timeoutToken);
         }
     }
 }

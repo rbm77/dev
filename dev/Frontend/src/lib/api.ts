@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { messageForStatus } from "@/lib/errors";
 import { getAccessToken } from "@/lib/session";
 
-const REQUEST_TIMEOUT_MS = 15_000;
+// Must match `TimeoutSeconds` in the API settings.
+const REQUEST_TIMEOUT_MS = (Number(process.env.API_TIMEOUT_SECONDS) || 30) * 1000;
 
 // Only plain path segments are allowed: ids must be validated before they are
 // interpolated, and this guard blocks traversal or host injection regardless.
