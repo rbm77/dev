@@ -230,7 +230,7 @@ Casi todos los módulos permiten **listar (con filtros y páginas), ver uno, cre
 
 ### 5.4 Empleados y choferes
 - Datos: fecha de contratación, activo y datos personales.
-- **Si se le indica número de licencia y fecha de vencimiento, el empleado queda registrado también como chofer.** Si luego se quitan esos datos, deja de ser chofer.
+- **Si se le indica número de licencia y fecha de vencimiento, el empleado queda registrado también como chofer.** Si luego se quitan esos datos, deja de ser chofer, salvo que tenga incidentes, gastos de combustible o transportes especiales registrados: en ese caso la API responde 409 y no guarda nada.
 - **Salarios:** historial de salarios de cada empleado (monto y fecha desde la que rige). Se pueden agregar y borrar.
 
 ### 5.5 Vehículos

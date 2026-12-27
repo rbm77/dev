@@ -270,7 +270,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **EMPL-04** ✅ · Req: R3 R4 — **Convertir a chofer y dejar de serlo**
   > Prompt: Edita un empleado para agregarle licencia (debe crear `driver`), cambia la licencia (actualiza), luego quítale "Es chofer" (borra `driver`).
 - [x] **EMPL-05** ⚠️ · Req: R3 R4 — **Quitar chofer con historial**
-  > Prompt: A un chofer con incidentes, gastos de combustible o transportes especiales asociados, quítale "Es chofer". El DELETE en `driver` falla por FK → 500 y rollback de **toda** la edición (también los datos personales). Confirma el mensaje y reporta.
+  > Prompt: A un chofer con incidentes, gastos de combustible o transportes especiales asociados, quítale "Es chofer". Esperado: 409, no se guarda nada (tampoco los datos personales) y la pantalla explica la causa. Sin historial, deja de ser chofer (204).
 - [x] **EMPL-06** ❌ · Req: R3 R4 — **Empleado con cédula de otro empleado**
   > Prompt: Crea un empleado con la cédula de un empleado existente. Choca PK en `employee` → 500; verifica rollback (el `personal_data` no debe quedar sobrescrito).
 - [x] **EMPL-07** ✅ · Req: R3 R4 — **Empleado con cédula de un usuario**

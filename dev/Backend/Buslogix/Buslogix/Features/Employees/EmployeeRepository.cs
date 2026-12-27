@@ -158,6 +158,10 @@ namespace Buslogix.Features.Employees
             {
                 throw new IdentityDocumentInUseException(ex);
             }
+            catch (MySqlException ex) when (DriverInUseException.IsCauseOf(ex))
+            {
+                throw new DriverInUseException(ex);
+            }
         }
 
         public async Task<int> DeleteEmployee(int companyId, int id)

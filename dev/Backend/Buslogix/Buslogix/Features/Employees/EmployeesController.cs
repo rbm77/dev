@@ -64,6 +64,10 @@ namespace Buslogix.Features.Employees
             {
                 return Conflict(new Error { Message = ex.Message });
             }
+            catch (DriverInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.EMPLOYEE}.{PermissionMode.WRITE}")]
