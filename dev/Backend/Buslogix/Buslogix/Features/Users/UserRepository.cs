@@ -89,6 +89,10 @@ namespace Buslogix.Features.Users
             {
                 throw new IdentityDocumentInUseException(ex);
             }
+            catch (MySqlException ex) when (UsernameInUseException.IsCauseOf(ex))
+            {
+                throw new UsernameInUseException(ex);
+            }
         }
 
         public async Task<int> UpdatePassword(int companyId, int id, string password)
@@ -128,6 +132,10 @@ namespace Buslogix.Features.Users
             {
                 throw new IdentityDocumentInUseException(ex);
             }
+            catch (MySqlException ex) when (UsernameInUseException.IsCauseOf(ex))
+            {
+                throw new UsernameInUseException(ex);
+            }
         }
 
         public async Task<int> UpdateUser(int companyId, int id, User user)
@@ -157,6 +165,10 @@ namespace Buslogix.Features.Users
             catch (MySqlException ex) when (IdentityDocumentInUseException.IsCauseOf(ex))
             {
                 throw new IdentityDocumentInUseException(ex);
+            }
+            catch (MySqlException ex) when (UsernameInUseException.IsCauseOf(ex))
+            {
+                throw new UsernameInUseException(ex);
             }
         }
 

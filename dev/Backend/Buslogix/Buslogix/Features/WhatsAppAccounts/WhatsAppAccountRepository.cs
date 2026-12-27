@@ -1,4 +1,5 @@
 using System.Data;
+using MySqlConnector;
 
 namespace Buslogix.Features.WhatsAppAccounts
 {
@@ -49,8 +50,15 @@ namespace Buslogix.Features.WhatsAppAccounts
                 ["p_is_active"] = whatsAppAccount.IsActive
             };
 
-            object? result = await dataAccess.ExecuteScalar("insert_whatsapp_account", CommandType.StoredProcedure, parameters);
-            return result != null ? (int)result : 0;
+            try
+            {
+                object? result = await dataAccess.ExecuteScalar("insert_whatsapp_account", CommandType.StoredProcedure, parameters);
+                return result != null ? (int)result : 0;
+            }
+            catch (MySqlException ex) when (PhoneNumberIdInUseException.IsCauseOf(ex))
+            {
+                throw new PhoneNumberIdInUseException(ex);
+            }
         }
 
         public async Task<int> UpdateWhatsAppAccount(int companyId, int id, WhatsAppAccount whatsAppAccount)
@@ -64,7 +72,14 @@ namespace Buslogix.Features.WhatsAppAccounts
                 ["p_is_active"] = whatsAppAccount.IsActive
             };
 
-            return await dataAccess.ExecuteNonQuery("update_whatsapp_account", CommandType.StoredProcedure, parameters);
+            try
+            {
+                return await dataAccess.ExecuteNonQuery("update_whatsapp_account", CommandType.StoredProcedure, parameters);
+            }
+            catch (MySqlException ex) when (PhoneNumberIdInUseException.IsCauseOf(ex))
+            {
+                throw new PhoneNumberIdInUseException(ex);
+            }
         }
 
         public async Task<int> DeleteWhatsAppAccount(int companyId, int id)

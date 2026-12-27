@@ -6,6 +6,10 @@ import type { ActionResult } from "@/lib/action-result";
 import { ApiError } from "@/lib/api";
 import { ERROR_MESSAGES } from "@/lib/errors";
 
+/** Backend text of the 409 when deleting a record that others depend on (ExceptionMiddleware.cs). */
+const RECORD_IN_USE_DETAIL = "The record has associated records.";
+const RECORD_IN_USE = "No se puede eliminar porque tiene registros asociados.";
+
 /**
  * Runs the body of a Server Action and turns failures into an ActionResult.
  * Next.js control-flow errors (redirect, notFound) are rethrown untouched.
@@ -16,6 +20,7 @@ export async function runAction<T>(body: () => Promise<T>): Promise<ActionResult
   } catch (error) {
     unstable_rethrow(error);
     if (error instanceof ApiError) {
+      if (error.status === 409 && error.detail === RECORD_IN_USE_DETAIL) return { ok: false, error: RECORD_IN_USE };
       return { ok: false, error: error.message, fieldErrors: error.fieldErrors };
     }
     console.error("[action] unexpected error:", error);

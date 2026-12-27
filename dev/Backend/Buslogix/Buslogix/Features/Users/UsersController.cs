@@ -80,6 +80,10 @@ namespace Buslogix.Features.Users
             {
                 return Conflict(new Error { Message = ex.Message });
             }
+            catch (UsernameInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.USER}.{PermissionMode.WRITE}")]
@@ -98,6 +102,10 @@ namespace Buslogix.Features.Users
                 return updated ? NoContent() : NotFound();
             }
             catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
+            catch (UsernameInUseException ex)
             {
                 return Conflict(new Error { Message = ex.Message });
             }
@@ -145,6 +153,10 @@ namespace Buslogix.Features.Users
                 return updated ? NoContent() : NotFound();
             }
             catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
+            catch (UsernameInUseException ex)
             {
                 return Conflict(new Error { Message = ex.Message });
             }

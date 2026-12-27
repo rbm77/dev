@@ -190,6 +190,8 @@ Acciones protegidas con este doble candado:
 | **Modificar** | Usuarios, permisos de un rol, pagos, gastos (todos los tipos), vacaciones, exoneraciones, reglas de cobro, transportes especiales |
 | **Cambiar la lista de usuarios críticos** | Solo un usuario crítico. *Excepción:* si la empresa todavía no tiene ninguno, cualquier usuario con permiso de escritura sobre usuarios puede nombrar a los primeros. La lista puede quedar vacía. |
 
+**Borrar algo que está en uso:** si el registro tiene otros asociados (ej. una ruta con estudiantes o un vehículo con mantenimientos), la API responde 409 y no borra nada.
+
 ### 4.4 Servicios automáticos (clave de servicio)
 
 Algunas direcciones no las usan personas, sino **programas** (la app de SMS o el programador de tareas). Estos se identifican con una **clave secreta de servicio** (`X-Api-Key`). Cada clave tiene un nombre y **solo sirve para su tarea**:
@@ -223,6 +225,7 @@ Casi todos los módulos permiten **listar (con filtros y páginas), ver uno, cre
 - **Olvidé mi contraseña:** con el nombre de usuario, el sistema genera una contraseña nueva.
 - **Datos personales compartidos:** si una persona ya existe como empleado (misma cédula), al hacerla usuario se reutilizan sus datos personales. Si se borra el usuario pero sigue siendo empleado, sus datos personales se conservan (y viceversa).
 - **Cédula única por empresa:** en una misma empresa no puede haber dos personas (usuarios o empleados) con la misma cédula. Al crear o editar un usuario o empleado, o al editar el perfil propio, la API responde 409 y no guarda nada. La misma cédula sí puede existir en otra empresa.
+- **Nombre de usuario único en todo el sistema:** no se puede repetir, ni siquiera entre empresas. Al crear o editar un usuario, o al editar el perfil propio, la API responde 409 y no guarda nada.
 
 ### 5.3 Roles y permisos
 - Crear roles con un nombre (ej. "Secretaria").
@@ -290,7 +293,7 @@ Todos los tipos se pueden crear, ver, modificar y borrar, pero solo desde su pro
 ### 5.12 Configuración de canales automáticos
 - **Cuentas de correo:** el buzón donde llegan los avisos del banco (dirección, contraseña de aplicación, servidor y puerto IMAP, activo). Al listarlas **nunca** se muestra la contraseña.
 - **Remitentes de correo:** las direcciones del banco de las que se aceptan correos (ej. `notificaciones@banco.com`). Correos de otros remitentes se ignoran.
-- **Cuentas de WhatsApp:** el número de WhatsApp Business de la empresa (identificador de Meta + token de acceso, activo). Al listarlas **nunca** se muestra el token.
+- **Cuentas de WhatsApp:** el número de WhatsApp Business de la empresa (identificador de Meta + token de acceso, activo). Al listarlas **nunca** se muestra el token. El identificador no se puede repetir, ni siquiera entre empresas: la API responde 409 y no guarda nada.
 
 ---
 

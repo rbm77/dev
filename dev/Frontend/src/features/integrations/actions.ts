@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import { invalidInput, runAction } from "@/lib/actions";
+import { ApiError } from "@/lib/api";
 import { authorize } from "@/lib/authorize";
 import { parseId } from "@/lib/validation";
 import * as api from "./api";
@@ -10,6 +11,7 @@ import { emailAccountSchema, emailSenderSchema, whatsAppAccountSchema } from "./
 
 const INVALID_ID: ActionResult<never> = { ok: false, error: "Registro no válido." };
 const PATH = "/settings/integrations";
+const PHONE_NUMBER_IN_USE = "Ese número de WhatsApp ya está registrado.";
 
 // Secrets received here are forwarded to the API only; they are never logged or returned.
 
@@ -77,10 +79,18 @@ export async function saveWhatsAppAccount(id: unknown, input: unknown): Promise<
 
   return runAction(async () => {
     await authorize("WHATSAPP_ACCOUNT", "WRITE");
-    if (accountId) {
-      await api.updateWhatsAppAccount(accountId, parsed.data);
-    } else {
-      await api.createWhatsAppAccount(parsed.data);
+    try {
+      if (accountId) {
+        await api.updateWhatsAppAccount(accountId, parsed.data);
+      } else {
+        await api.createWhatsAppAccount(parsed.data);
+      }
+    } catch (error) {
+      // The API answers 409 when the phone number id already belongs to another account.
+      if (error instanceof ApiError && error.status === 409) {
+        throw new ApiError(409, PHONE_NUMBER_IN_USE, error.detail, { phoneNumberId: [PHONE_NUMBER_IN_USE] });
+      }
+      throw error;
     }
     revalidatePath(PATH);
   });

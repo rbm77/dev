@@ -11,13 +11,25 @@ import { changePasswordSchema, criticalUsersSchema, ownUserSchema, userSchema } 
 
 const INVALID_ID: ActionResult<never> = { ok: false, error: "Registro no válido." };
 
+/** Backend text of the 409 for a username that already exists (UsernameInUseException.cs). */
+const USERNAME_IN_USE_DETAIL = "The username is already registered.";
+const USERNAME_IN_USE = "Ese nombre de usuario ya está en uso.";
+
+/** Saving a user answers 409 for two reasons: the username or the identity document is already in use. */
+function explainUserConflict(error: unknown): never {
+  if (error instanceof ApiError && error.status === 409 && error.detail === USERNAME_IN_USE_DETAIL) {
+    throw new ApiError(409, USERNAME_IN_USE, error.detail, { username: [USERNAME_IN_USE] });
+  }
+  return explainIdentityInUse(error);
+}
+
 export async function createUser(input: unknown): Promise<ActionResult<number | null>> {
   const parsed = userSchema.safeParse(input);
   if (!parsed.success) return invalidInput(parsed.error);
 
   return runAction(async () => {
     await authorize("USER", "WRITE");
-    const id = await api.createUser(parsed.data).catch(explainIdentityInUse);
+    const id = await api.createUser(parsed.data).catch(explainUserConflict);
     revalidatePath("/settings/users");
     return id;
   });
@@ -31,7 +43,7 @@ export async function updateUser(id: unknown, input: unknown): Promise<ActionRes
 
   return runAction(async () => {
     await authorize("USER", "WRITE");
-    await api.updateUser(userId, parsed.data).catch(explainIdentityInUse);
+    await api.updateUser(userId, parsed.data).catch(explainUserConflict);
     revalidatePath("/settings/users");
   });
 }
@@ -54,7 +66,7 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
 
   return runAction(async () => {
     const session = await authorize("OWN_USER", "WRITE");
-    await api.updateOwnUser(session.userId, parsed.data).catch(explainIdentityInUse);
+    await api.updateOwnUser(session.userId, parsed.data).catch(explainUserConflict);
     revalidatePath("/profile");
   });
 }

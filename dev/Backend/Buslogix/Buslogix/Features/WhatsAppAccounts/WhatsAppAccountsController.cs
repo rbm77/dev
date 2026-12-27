@@ -32,8 +32,15 @@ namespace Buslogix.Features.WhatsAppAccounts
         public async Task<IActionResult> InsertWhatsAppAccount([FromBody] WhatsAppAccount whatsAppAccount)
         {
             int companyId = HttpContext.GetCompanyId();
-            int id = await whatsAppAccountRepository.InsertWhatsAppAccount(companyId, whatsAppAccount);
-            return id > 0 ? CreatedAtAction(nameof(GetWhatsAppAccounts), null, null) : BadRequest();
+            try
+            {
+                int id = await whatsAppAccountRepository.InsertWhatsAppAccount(companyId, whatsAppAccount);
+                return id > 0 ? CreatedAtAction(nameof(GetWhatsAppAccounts), null, null) : BadRequest();
+            }
+            catch (PhoneNumberIdInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.WHATSAPP_ACCOUNT}.{PermissionMode.WRITE}")]
@@ -41,8 +48,15 @@ namespace Buslogix.Features.WhatsAppAccounts
         public async Task<IActionResult> UpdateWhatsAppAccount(int id, [FromBody] WhatsAppAccount whatsAppAccount)
         {
             int companyId = HttpContext.GetCompanyId();
-            bool updated = (await whatsAppAccountRepository.UpdateWhatsAppAccount(companyId, id, whatsAppAccount)) > 0;
-            return updated ? NoContent() : NotFound();
+            try
+            {
+                bool updated = (await whatsAppAccountRepository.UpdateWhatsAppAccount(companyId, id, whatsAppAccount)) > 0;
+                return updated ? NoContent() : NotFound();
+            }
+            catch (PhoneNumberIdInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.WHATSAPP_ACCOUNT}.{PermissionMode.WRITE}")]

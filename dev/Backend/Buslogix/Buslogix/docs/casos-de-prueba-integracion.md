@@ -183,7 +183,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **USR-04** ❌ · Req: R3 R4 — **Cédula de un usuario ya existente**
   > Prompt: Crea un usuario con la cédula de `lector_a`. El procedimiento reutiliza el id y el INSERT en `user` choca por PK → 500 genérico. Verifica el mensaje que muestra la UI y que no quedaron datos a medias (rollback; ojo: el UPDATE previo de `personal_data` debe revertirse).
 - [x] **USR-05** ❌ · Req: R3 R4 — **Username duplicado (global)**
-  > Prompt: Crea un usuario con el username de un usuario de **Empresa B**. `username` es UNIQUE global → 500. Verifica mensaje en UI y anota que revela que el nombre existe en otra empresa.
+  > Prompt: Crea un usuario con el username de un usuario de **Empresa B**. `username` es UNIQUE global → 409. Verifica mensaje en UI y anota que revela que el nombre existe en otra empresa.
 - [x] **USR-06** ❌ · Req: R4 — **Validaciones del formulario**
   > Prompt: Sin rol, cédula >12, nombre vacío, correo inválido, teléfono con letras. Esperado: errores de campo.
 - [x] **USR-07** ✅ · Req: R3 R4 — **Listar y filtrar usuarios**
@@ -203,7 +203,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **USR-14** ❌ · Req: R3 — **Editar perfil ajeno**
   > Prompt: Con `lector_a` llama `PUT /users/{idDeOtro}/own` y `GET /users/{idDeOtro}/own`. Esperado: 403.
 - [x] **USR-15** ❌ · Req: R3 R4 — **Mi perfil con username ya usado**
-  > Prompt: Cambia tu username al de otro usuario. Esperado: 500 por UNIQUE; mensaje genérico, sin cambios en BD.
+  > Prompt: Cambia tu username al de otro usuario. Esperado: 409 por UNIQUE; la pantalla dice que el nombre de usuario ya está en uso, sin cambios en BD.
 - [x] **USR-16** ✅ · Req: R3 R4 — **Cambiar mi contraseña**
   > Prompt: Cambia la contraseña desde el perfil (confirmación igual). Verifica BD y login con la nueva.
 - [x] **USR-17** ❌ · Req: R3 R4 — **Cambio de contraseña inválido**
@@ -280,7 +280,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **EMPL-09** ✅ · Req: R3 R4 — **Borrar empleado sin dependencias**
   > Prompt: Con `admin_a` borra un empleado sin salarios ni historial. Verifica que se borró `driver`, `employee` y `personal_data` (si no es usuario).
 - [x] **EMPL-10** ❌ · Req: R3 R4 — **Borrar empleado con salarios / gastos / incidentes**
-  > Prompt: Intenta borrar un empleado con salarios o con `salary_expense`, y un chofer con incidentes. FK → 500, rollback. Verifica mensaje.
+  > Prompt: Intenta borrar un empleado con salarios o con `salary_expense`, y un chofer con incidentes. FK → 409, rollback. Verifica mensaje.
 - [x] **EMPL-11** ✅ · Req: R3 R4 — **Agregar salarios**
   > Prompt: En el panel de salarios agrega dos montos. Verifica `salary` con ids consecutivos por empleado y `start_date` = hoy (asignado por BD, no editable).
 - [x] **EMPL-12** ❌ · Req: R4 — **Salario inválido**
@@ -301,7 +301,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **VEH-03** ⚠️ · Req: R3 R4 — **Placas duplicadas**
   > Prompt: Crea dos vehículos con la misma placa. No hay restricción única → se permite. Reportar si debe impedirse.
 - [x] **VEH-04** ❌ · Req: R3 R4 — **Borrar vehículo con historial**
-  > Prompt: Borra un vehículo con mantenimientos, incidentes, combustible o transportes. FK → 500. Verifica mensaje.
+  > Prompt: Borra un vehículo con mantenimientos, incidentes, combustible o transportes. FK → 409. Verifica mensaje.
 - [x] **VEH-05** ✅ · Req: R3 R4 — **Borrar vehículo sin historial**
   > Prompt: Con `admin_a`, 204 y fila eliminada.
 
@@ -314,13 +314,13 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **RUT-02** ❌ · Req: R4 — **Validaciones de ruta**
   > Prompt: Nombre vacío / 31 caracteres, descripción de 71.
 - [x] **RUT-03** ❌ · Req: R3 R4 — **Borrar ruta con estudiantes**
-  > Prompt: FK → 500; verificar mensaje y que la ruta sigue.
+  > Prompt: FK → 409; verificar mensaje y que la ruta sigue.
 - [x] **RUT-04** ⚠️ · Req: R3 R4 — **Ruta inactiva con estudiantes**
   > Prompt: Desactiva una ruta con estudiantes. Esperado: ya no se ofrece ni se puede asignar a otros estudiantes (409, no se guarda nada); los que ya estaban en ella la conservan y se pueden editar.
 - [x] **GRD-01** ✅ · Req: R3 R4 — **CRUD de grados**
   > Prompt: Crea, edita y filtra grados en `/grades`. Verifica `grade`.
 - [x] **GRD-02** ❌ · Req: R3 R4 — **Validaciones y borrado con estudiantes**
-  > Prompt: Descripción vacía/31 caracteres; borrar grado con estudiantes → 500.
+  > Prompt: Descripción vacía/31 caracteres; borrar grado con estudiantes → 409.
 
 ---
 
@@ -339,7 +339,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **EST-06** ✅ · Req: R3 R4 — **Listar y filtrar**
   > Prompt: Filtra por activo, cédula (exacta), nombre y apellido (parcial), ruta y grado. Verifica orden por nombre y paginación.
 - [x] **EST-07** ❌ · Req: R3 R4 — **Borrar estudiante con dependencias**
-  > Prompt: Borra un estudiante con contactos, pagos, solicitudes de pago o exoneraciones. FK → 500. Verifica mensaje.
+  > Prompt: Borra un estudiante con contactos, pagos, solicitudes de pago o exoneraciones. FK → 409. Verifica mensaje.
 - [x] **EST-08** ✅ · Req: R3 R4 — **Borrar estudiante sin dependencias**
   > Prompt: Con `admin_a` → 204.
 - [x] **EST-09** ✅ · Req: R3 R4 — **Contactos CRUD**
@@ -376,7 +376,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **MANT-08** ✅ · Req: R3 R4 — **Filtros**
   > Prompt: Filtra pendientes y completados por vehículo y tipo.
 - [x] **MANT-09** ❌ · Req: R3 R4 — **Borrar mantenimiento con gasto asociado**
-  > Prompt: Crea un gasto de mantenimiento y borra el mantenimiento. FK RESTRICT → 500 y rollback (el `scheduled_maintenance` no debe perderse).
+  > Prompt: Crea un gasto de mantenimiento y borra el mantenimiento. FK RESTRICT → 409 y rollback (el `scheduled_maintenance` no debe perderse).
 - [x] **MANT-10** ✅ · Req: R3 R4 — **Borrar mantenimiento sin gastos**
   > Prompt: Con `admin_a`: borra fila programada y mantenimiento.
 
@@ -393,7 +393,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **INC-04** ❌ · Req: R3 — **Chofer que no es chofer**
   > Prompt: Usa como `driverId` un empleado sin fila en `driver`. FK → 500.
 - [x] **INC-05** ❌ · Req: R3 R4 — **Borrar incidente con gasto**
-  > Prompt: FK RESTRICT → 500. Sin gasto → 204 con `admin_a`.
+  > Prompt: FK RESTRICT → 409. Sin gasto → 204 con `admin_a`.
 
 ---
 
@@ -608,7 +608,7 @@ Escenario: cuota 1.500; estudiante X ingresado antes del primer periodo. Ajusta 
 - [x] **INT-04** ✅ · Req: R3 R4 — **Cuenta de WhatsApp CRUD**
   > Prompt: Crea una cuenta con `phone_number_id` numérico y token; verifica que el token nunca se lista. Edita y borra (crítico).
 - [x] **INT-05** ❌ · Req: R3 R4 — **phone_number_id duplicado entre empresas**
-  > Prompt: Con `admin_b` registra el mismo `phone_number_id` que Empresa A. UNIQUE global → 500. Verifica mensaje.
+  > Prompt: Con `admin_b` registra el mismo `phone_number_id` que Empresa A. UNIQUE global → 409. Verifica mensaje.
 - [x] **INT-06** ❌ · Req: R4 — **Validaciones WhatsApp**
   > Prompt: `phone_number_id` con letras o 33 dígitos, token vacío o de 513.
 - [x] **INT-07** ❌ · Req: R3 R4 — **Permisos por sección**
