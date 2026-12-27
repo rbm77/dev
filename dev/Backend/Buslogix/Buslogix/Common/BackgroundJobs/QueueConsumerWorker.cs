@@ -32,7 +32,7 @@ namespace Buslogix.Common.BackgroundJobs
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    await logHandler.WriteLog(DescribeError(item, ex), LogType.Error);
+                    await logHandler.WriteLog(DescribeError(item, ex), LogType.Error, ex);
                 }
             }
         }

@@ -21,7 +21,7 @@ namespace Buslogix.Common.BackgroundJobs
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    await logHandler.WriteLog($"Trigger worker error: {ex.Message}", LogType.Error);
+                    await logHandler.WriteLog($"Trigger worker error: {ex.Message}", LogType.Error, ex);
                 }
             }
         }

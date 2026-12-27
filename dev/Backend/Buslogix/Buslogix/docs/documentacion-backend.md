@@ -612,7 +612,7 @@ sequenceDiagram
 - Cada línea incluye un **código de solicitud** (para seguir una operación de principio a fin) y la **empresa** involucrada.
 - Se registran: errores, advertencias (ej. montos que no coinciden, firmas inválidas de WhatsApp, acciones de procesos críticos) y resúmenes de cada tarea automática (ej. "Revisión de correo: 2 cuentas, 5 mensajes encontrados, 5 enviados a extracción").
 - Los **montos** de salarios, pagos, gastos y transportes especiales deben ser mayores a 0, de hasta 99,999,999.99 y con 2 decimales como máximo. Si un monto u otro dato obligatorio no es válido, la API responde 400, indica cuál es y no guarda nada. Lo mismo ocurre con las cuentas de correo, los remitentes y las cuentas de WhatsApp.
-- Si ocurre un error inesperado, el usuario recibe un mensaje genérico ("An unexpected error occurred.") y el detalle queda **solo en el log**, para no exponer información interna.
+- Si ocurre un error inesperado, el usuario recibe un mensaje genérico ("An unexpected error occurred.") y el detalle queda **solo en el log**, para no exponer información interna. Debajo de la línea del error se escribe en qué parte del código ocurrió (stack trace).
 
 ---
 

@@ -58,7 +58,7 @@ namespace Buslogix.Features.EmailIngestion.Imap
                 {
                     await logHandler.WriteLog(
                         $"Email ingestion: error processing message {uid} for account {account.EmailAddress} (company {account.CompanyId}): {ex.Message}",
-                        LogType.Error);
+                        LogType.Error, ex);
                 }
             }
 

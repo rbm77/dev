@@ -51,7 +51,7 @@ namespace Buslogix.Features.EmailIngestion
                 {
                     await logHandler.WriteLog(
                         $"Email ingestion: error processing account {account.EmailAddress} (company {account.CompanyId}): {ex.Message}",
-                        LogType.Error);
+                        LogType.Error, ex);
                 }
             }
 
@@ -72,7 +72,7 @@ namespace Buslogix.Features.EmailIngestion
             {
                 await logHandler.WriteLog(
                     $"Email ingestion: error queueing message for company {account.CompanyId}, account {account.EmailAddress}: {ex.Message}",
-                    LogType.Error);
+                    LogType.Error, ex);
                 return false;
             }
         }

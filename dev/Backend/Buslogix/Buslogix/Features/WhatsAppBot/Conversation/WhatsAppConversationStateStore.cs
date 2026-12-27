@@ -54,7 +54,7 @@ namespace Buslogix.Features.WhatsAppBot.Conversation
             {
                 using IDisposable logScope = LogScope.Push(LogScope.NewId(), state.CompanyId);
                 ILogHandler logHandler = scope.ServiceProvider.GetRequiredService<ILogHandler>();
-                await logHandler.WriteLog($"WhatsApp conversation expiration: failed to notify {state.WaId}: {ex.Message}", LogType.Error);
+                await logHandler.WriteLog($"WhatsApp conversation expiration: failed to notify {state.WaId}: {ex.Message}", LogType.Error, ex);
             }
         }
     }

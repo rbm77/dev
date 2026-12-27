@@ -100,7 +100,7 @@ namespace Buslogix.Common.Llm
             {
                 await logHandler.WriteLog(
                     $"Claude chat completion blocked: billing_error (likely out of API credit - recharge at console.anthropic.com/settings/billing). Details: {ex.Message}",
-                    LogType.Error);
+                    LogType.Error, ex);
                 return null;
             }
             catch (AnthropicApiException ex)

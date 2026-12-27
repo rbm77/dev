@@ -4,6 +4,6 @@ namespace Buslogix.Common.Logging
 {
     public interface ILogHandler
     {
-        Task WriteLog(string log, LogType logType);
+        Task WriteLog(string log, LogType logType, Exception? exception = null);
     }
 }

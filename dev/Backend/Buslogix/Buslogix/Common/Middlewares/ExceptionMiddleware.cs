@@ -20,12 +20,7 @@ namespace Buslogix.Common.Middlewares
             }
             catch (Exception ex)
             {
-                string log = ex.Message;
-                if (ex.InnerException != null)
-                {
-                    log = string.Concat(log, " | ", ex.InnerException.Message);
-                }
-                await logHandler.WriteLog(log, LogType.Error);
+                await logHandler.WriteLog(ex.Message, LogType.Error, ex);
                 await WriteResponse(context, StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
         }
