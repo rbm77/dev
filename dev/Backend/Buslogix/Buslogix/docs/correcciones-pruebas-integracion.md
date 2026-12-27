@@ -127,7 +127,7 @@ Estados: **Pendiente** · **En entrevista** · **Aprobado** · **Corregido** · 
 | C2 | La API no valida lo que sí valida la UI: salarios 0, negativos o con 3 decimales (EMPL); contraseña de 11 caracteres → 500 (USR-17; también en el login, `POST /users/authenticate`, visto al verificar B1.4); integraciones (INT-02, INT-06); pago sin fecha → 500 (PAG-10). | Corregido: la API aplica las reglas de la pantalla y responde 400 indicando el dato; se incluyeron también pagos, gastos, transportes especiales y exoneraciones |
 | C3 | Listas con `amount: 0`: `/custom-transports/pending` y `completed`; `/payment-period-requests` (también `daysToNextPayment: 0`). | Corregido: las listas traen el monto y los días reales, y la pantalla los muestra |
 | C4 | PAG-12: sin STUDENT.READ el buscador muestra "Sin resultados." en vez de avisar del permiso. | Corregido: el buscador avisa si falta el permiso o si la búsqueda falló |
-| C5 | MANT-07: el formulario de un mantenimiento completado no muestra la fecha. | Pendiente |
+| C5 | MANT-07: el formulario de un mantenimiento completado no muestra la fecha. | Ya corregido con el commit `54f0b57`: al completar se conserva la fecha programada y el formulario la muestra (comprobado también en transportes especiales). Los registros completados antes de ese cambio no la tienen, y en ellos el campo no aparece |
 | C6 | Buscador de QR: un término con dígitos se trata como cédula y no busca por nombre. | Pendiente |
 | C7 | UI-02: `page=99` muestra "Aún no hay vehículos registrados" y "Página 2 de 2". | Pendiente |
 | C8 | UI-04: la página no encontrada responde HTTP 200 (`loading.tsx` inicia el streaming antes de `notFound()`). | Pendiente |
