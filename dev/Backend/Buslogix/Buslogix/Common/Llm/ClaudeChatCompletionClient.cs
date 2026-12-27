@@ -40,7 +40,7 @@ namespace Buslogix.Common.Llm
 
         public Task<string?> Complete(string prompt, CancellationToken ct)
         {
-            MessageParam message = new() { Role = Anthropic.Models.Messages.Role.User, Content = prompt };
+            UserMessageParam message = new() { Content = prompt };
             return CompleteInternal(message, ct);
         }
 
@@ -58,11 +58,11 @@ namespace Buslogix.Common.Llm
                 new ContentBlockParam(new TextBlockParam(prompt))
             ];
 
-            MessageParam message = new() { Role = Anthropic.Models.Messages.Role.User, Content = content };
+            UserMessageParam message = new() { Content = content };
             return CompleteInternal(message, ct);
         }
 
-        private async Task<string?> CompleteInternal(MessageParam message, CancellationToken ct)
+        private async Task<string?> CompleteInternal(UserMessageParam message, CancellationToken ct)
         {
             string model = optionsMonitor.CurrentValue.Model;
 
@@ -96,7 +96,7 @@ namespace Buslogix.Common.Llm
                 await logHandler.WriteLog($"Claude chat completion failed with a server error: {ex.Message}", LogType.Warning);
                 return null;
             }
-            catch (AnthropicForbiddenException ex) when (ex.ErrorType == Anthropic.Models.ErrorType.BillingError)
+            catch (AnthropicForbiddenException ex) when (ex.Type == Anthropic.Models.ErrorType.BillingError)
             {
                 await logHandler.WriteLog(
                     $"Claude chat completion blocked: billing_error (likely out of API credit - recharge at console.anthropic.com/settings/billing). Details: {ex.Message}",
