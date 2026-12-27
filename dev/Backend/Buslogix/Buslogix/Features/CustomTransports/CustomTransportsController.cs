@@ -52,6 +52,10 @@ namespace Buslogix.Features.CustomTransports
             {
                 return BadRequest(new Error { Message = "Scheduled date is required." });
             }
+            if (InvalidDataMessage(customTransport) is { } message)
+            {
+                return BadRequest(new Error { Message = message });
+            }
             int companyId = HttpContext.GetCompanyId();
             if (await vehicleRepository.IsVehicleInactive(companyId, customTransport.VehicleId))
             {
@@ -73,6 +77,10 @@ namespace Buslogix.Features.CustomTransports
             if (!await userService.IsCriticalProcessUser(companyId, HttpContext.GetUserId()))
             {
                 return Forbid();
+            }
+            if (InvalidDataMessage(customTransport) is { } message)
+            {
+                return BadRequest(new Error { Message = message });
             }
             if (await vehicleRepository.IsVehicleInactive(companyId, customTransport.VehicleId)
                 && await customTransportRepository.GetCustomTransport(companyId, id) is { } current
@@ -121,5 +129,11 @@ namespace Buslogix.Features.CustomTransports
             bool completed = (await customTransportRepository.CompleteCustomTransport(companyId, id, customTransport)) > 0;
             return completed ? NoContent() : NotFound();
         }
+
+        // Checked here and not with attributes on the model: completing a transport sends the same model without an amount.
+        private static string? InvalidDataMessage(CustomTransport customTransport) =>
+            !MoneyAttribute.IsValidAmount(customTransport.Amount) ? MoneyAttribute.InvalidAmountMessage
+            : customTransport.Description?.Length > 150 ? "The description cannot be longer than 150 characters."
+            : null;
     }
 }

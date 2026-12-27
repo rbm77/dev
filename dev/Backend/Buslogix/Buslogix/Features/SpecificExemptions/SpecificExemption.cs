@@ -6,6 +6,7 @@
         public int StudentId { get; set; }
         public int PaymentPeriodId { get; set; }
         public string? Description { get; set; }
+        [Percentage]
         public decimal Percentage { get; set; }
 
         public SpecificExemption() { }

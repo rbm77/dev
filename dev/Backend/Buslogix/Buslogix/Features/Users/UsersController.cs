@@ -131,6 +131,10 @@ namespace Buslogix.Features.Users
         {
             if (id != HttpContext.GetUserId()) return Forbid();
             if (string.IsNullOrEmpty(credentials.Password)) return BadRequest();
+            if (credentials.Password.Length > Credentials.PasswordMaxLength)
+            {
+                return BadRequest(new Error { Message = $"The password cannot be longer than {Credentials.PasswordMaxLength} characters." });
+            }
 
             int companyId = HttpContext.GetCompanyId();
             bool updated = await userService.UpdatePassword(companyId, id, credentials.Password);

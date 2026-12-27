@@ -207,7 +207,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **USR-16** ✅ · Req: R3 R4 — **Cambiar mi contraseña**
   > Prompt: Cambia la contraseña desde el perfil (confirmación igual). Verifica BD y login con la nueva.
 - [x] **USR-17** ❌ · Req: R3 R4 — **Cambio de contraseña inválido**
-  > Prompt: Confirmación distinta, contraseña vacía, 11 caracteres; y por API `PUT /users/{otroId}/password` → 403, cuerpo sin contraseña → 400.
+  > Prompt: Confirmación distinta, contraseña vacía, 11 caracteres; y por API `PUT /users/{otroId}/password` → 403, cuerpo sin contraseña o con una de 11 caracteres → 400.
 
 ---
 
@@ -284,7 +284,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **EMPL-11** ✅ · Req: R3 R4 — **Agregar salarios**
   > Prompt: En el panel de salarios agrega dos montos. Verifica `salary` con ids consecutivos por empleado y `start_date` = hoy (asignado por BD, no editable).
 - [x] **EMPL-12** ❌ · Req: R4 — **Salario inválido**
-  > Prompt: Monto 0, negativo, con 3 decimales, mayor a 99,999,999.99.
+  > Prompt: Monto 0, negativo, con 3 decimales, mayor a 99,999,999.99. Esperado: error de campo en la pantalla y 400 por API.
 - [x] **EMPL-13** ✅ · Req: R3 R4 — **Borrar salario (crítico)**
   > Prompt: Borra un salario con `admin_a` (204) y con `operador_a` (403).
 - [x] **EMPL-14** ❌ · Req: R3 — **Salario de empleado inexistente**
@@ -498,7 +498,7 @@ Escenario base: Empresa A sin reglas. Usa una fecha de inicio conocida (ej. hoy 
 - [x] **EXO-02** ✅ · Req: R3 R4 — **Exoneración periódica CRUD**
   > Prompt: Crea una de 25 % con rango de fechas; edítala y bórrala. Filtra por estudiante.
 - [x] **EXO-03** ❌ · Req: R4 — **Validaciones**
-  > Prompt: Porcentaje 0, 100.01, 3 decimales; sin estudiante/periodo; fecha final < inicial; descripción vacía/51.
+  > Prompt: Porcentaje 0, 100.01, 3 decimales; sin estudiante/periodo; fecha final < inicial; descripción vacía/51. Por API, el porcentaje inválido → 400.
 - [x] **EXO-04** ❌ · Req: R3 — **Periodo de otra empresa o inexistente**
   > Prompt: Por API crea una específica con `paymentPeriodId` inexistente. FK → 500.
 - [x] **EXO-05** ⚠️ · Req: R3 — **Rango invertido por API**
@@ -529,7 +529,7 @@ Escenario base: Empresa A sin reglas. Usa una fecha de inicio conocida (ej. hoy 
 - [x] **PAG-09** ✅ · Req: R3 R4 — **Borrar pago libera la referencia**
   > Prompt: Borra (crítico) el pago con `REF001`; verifica cascada en `payment_receipt_reference` y que ahora se puede reutilizar `REF001`.
 - [x] **PAG-10** ❌ · Req: R3 — **Pago sin fecha por API**
-  > Prompt: `POST /payments` sin `date`. La columna es NOT NULL → 500. Documentar (falta validación en API).
+  > Prompt: `POST /payments` sin `date` → 400 y no se guarda nada.
 - [x] **PAG-11** ⚠️ · Req: R3 R4 — **Pago a estudiante inactivo / monto superior a la deuda**
   > Prompt: Registra un pago a un estudiante inactivo y uno que supere la deuda. Ambos se aceptan; verifica cómo queda en morosos (no aparece con saldo negativo).
 - [x] **PAG-12** ❌ · Req: R3 R4 — **Selector de estudiante sin permiso STUDENT**
@@ -602,7 +602,7 @@ Escenario: cuota 1.500; estudiante X ingresado antes del primer periodo. Ajusta 
 - [x] **INT-01** ✅ · Req: R3 R4 — **Cuenta de correo CRUD**
   > Prompt: En `/settings/integrations` crea una cuenta (correo, contraseña de aplicación, host `imap.gmail.com`, puerto 993, activa). Verifica `email_account`. Comprueba que el listado y la API **nunca** devuelven la contraseña. Edita (debe exigir la contraseña de nuevo) y borra (crítico).
 - [x] **INT-02** ❌ · Req: R4 — **Validaciones de cuenta**
-  > Prompt: Correo inválido, contraseña vacía o de 31, puerto 0 o 65536, host vacío.
+  > Prompt: Correo inválido, contraseña vacía o de 31, puerto 0 o 65536, host vacío. Esperado: error de campo en la pantalla y 400 por API.
 - [x] **INT-03** ✅ · Req: R3 R4 — **Remitentes CRUD**
   > Prompt: Crea, edita, desactiva y borra remitentes. Verifica `email_sender`.
 - [x] **INT-04** ✅ · Req: R3 R4 — **Cuenta de WhatsApp CRUD**
@@ -610,7 +610,7 @@ Escenario: cuota 1.500; estudiante X ingresado antes del primer periodo. Ajusta 
 - [x] **INT-05** ❌ · Req: R3 R4 — **phone_number_id duplicado entre empresas**
   > Prompt: Con `admin_b` registra el mismo `phone_number_id` que Empresa A. UNIQUE global → 409. Verifica mensaje.
 - [x] **INT-06** ❌ · Req: R4 — **Validaciones WhatsApp**
-  > Prompt: `phone_number_id` con letras o 33 dígitos, token vacío o de 513.
+  > Prompt: `phone_number_id` con letras o 33 dígitos, token vacío o de 513. Esperado: error de campo en la pantalla y 400 por API.
 - [x] **INT-07** ❌ · Req: R3 R4 — **Permisos por sección**
   > Prompt: Con un rol que solo tenga EMAIL_SENDER.READ, verifica que la pantalla de integraciones muestra solo esa sección y que las demás APIs dan 403.
 

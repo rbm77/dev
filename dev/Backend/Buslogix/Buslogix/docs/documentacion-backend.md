@@ -131,6 +131,7 @@ sequenceDiagram
 
 - El **pase (token)** dura **1 hora**; después hay que volver a iniciar sesión.
 - Si el usuario está **inactivo**, no puede entrar.
+- La contraseña tiene **10 caracteres como máximo**. Una más larga se rechaza al cambiarla (400); al iniciar sesión, la respuesta es "credenciales inválidas".
 - El pase incluye la **empresa** del usuario. El sistema usa ese dato para que **nunca** se vea información de otra empresa, aunque alguien lo intente.
 
 ### 4.2 Permisos (roles)
@@ -345,7 +346,7 @@ Rangos de fechas (con descripción) en que la empresa **no cobra**. Si un period
 ### 6.4 Exoneraciones (descuentos)
 - **Periódica:** un % de descuento para un estudiante durante un rango de fechas (ej. "Hermano 2", 25 %, todo el año). La fecha final tampoco puede ser anterior a la inicial.
 - **Específica:** un % de descuento para un estudiante en **un periodo concreto** (ej. "Enfermedad en abril", 100 %).
-- Si se juntan varias, los porcentajes **se suman**, con un **tope de 100 %** (nunca se le "debe" dinero al estudiante).
+- Si se juntan varias, los porcentajes **se suman**, con un **tope de 100 %** (nunca se le "debe" dinero al estudiante). Cada porcentaje debe estar entre 0.01 y 100, con 2 decimales como máximo; si no, la API responde 400.
 
 ### 6.5 Pagos
 - Registro oficial de dinero recibido: fecha, monto, estudiante y referencia (opcional).
@@ -610,6 +611,7 @@ sequenceDiagram
 - Todo queda escrito en archivos de texto en la carpeta `Logs/` (un archivo por día, se guardan **30 días**).
 - Cada línea incluye un **código de solicitud** (para seguir una operación de principio a fin) y la **empresa** involucrada.
 - Se registran: errores, advertencias (ej. montos que no coinciden, firmas inválidas de WhatsApp, acciones de procesos críticos) y resúmenes de cada tarea automática (ej. "Revisión de correo: 2 cuentas, 5 mensajes encontrados, 5 enviados a extracción").
+- Los **montos** de salarios, pagos, gastos y transportes especiales deben ser mayores a 0, de hasta 99,999,999.99 y con 2 decimales como máximo. Si un monto u otro dato obligatorio no es válido, la API responde 400, indica cuál es y no guarda nada. Lo mismo ocurre con las cuentas de correo, los remitentes y las cuentas de WhatsApp.
 - Si ocurre un error inesperado, el usuario recibe un mensaje genérico ("An unexpected error occurred.") y el detalle queda **solo en el log**, para no exponer información interna.
 
 ---

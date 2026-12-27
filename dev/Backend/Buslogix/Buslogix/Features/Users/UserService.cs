@@ -7,6 +7,11 @@ namespace Buslogix.Features.Users
 
         public async Task<UserIdentity?> Authenticate(Credentials credentials)
         {
+            // Longer than the columns allow: they cannot match any user.
+            if (credentials.Username?.Length > Credentials.UsernameMaxLength || credentials.Password?.Length > Credentials.PasswordMaxLength)
+            {
+                return null;
+            }
             return await userRepository.Authenticate(credentials);
         }
 

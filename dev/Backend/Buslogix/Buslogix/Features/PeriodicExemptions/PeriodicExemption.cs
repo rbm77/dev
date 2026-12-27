@@ -7,6 +7,7 @@
         public string? Description { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
+        [Percentage]
         public decimal Percentage { get; set; }
 
         public PeriodicExemption() { }
