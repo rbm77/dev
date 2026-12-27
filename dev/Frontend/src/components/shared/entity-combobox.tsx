@@ -28,6 +28,8 @@ type EntityComboboxProps = {
 
 const MIN_QUERY = 2;
 const DEBOUNCE_MS = 300;
+const FORBIDDEN_TEXT = "No tienes permiso para hacer esta búsqueda.";
+const FAILED_TEXT = "No se pudo buscar. Intenta de nuevo.";
 
 /** Searchable select backed by the server (used for students and users). */
 export function EntityCombobox({
@@ -47,6 +49,7 @@ export function EntityCombobox({
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<ComboboxItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -58,6 +61,7 @@ export function EntityCombobox({
       const term = query.trim();
       if (term.length < MIN_QUERY) {
         setItems([]);
+        setError(null);
         setLoading(false);
         return;
       }
@@ -72,11 +76,18 @@ export function EntityCombobox({
           router.replace("/session-expired");
           return;
         }
-        const data = response.ok ? ((await response.json()) as { items: ComboboxItem[] }) : { items: [] };
+        if (!response.ok) {
+          setItems([]);
+          setError(response.status === 403 ? FORBIDDEN_TEXT : FAILED_TEXT);
+          return;
+        }
+        const data = (await response.json()) as { items: ComboboxItem[] };
         setItems(data.items);
+        setError(null);
       } catch {
         if (!controller.signal.aborted) {
           setItems([]);
+          setError(FAILED_TEXT);
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -136,6 +147,10 @@ export function EntityCombobox({
                 <Loader2 className="size-4 animate-spin" aria-hidden />
                 Buscando…
               </div>
+            ) : error ? (
+              <p role="alert" className="px-4 py-6 text-center text-sm">
+                {error}
+              </p>
             ) : (
               <CommandEmpty>{emptyText}</CommandEmpty>
             )}
