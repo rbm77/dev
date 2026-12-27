@@ -6,7 +6,7 @@ namespace Buslogix.Features.CustomTransports
 {
     [Route("custom-transports")]
     [ApiController]
-    public class CustomTransportsController(ICustomTransportRepository customTransportRepository) : ControllerBase
+    public class CustomTransportsController(ICustomTransportRepository customTransportRepository, IVehicleRepository vehicleRepository, IEmployeeRepository employeeRepository) : ControllerBase
     {
 
         [Authorize(Policy = $"{Resources.CUSTOM_TRANSPORT}.{PermissionMode.READ}")]
@@ -53,6 +53,14 @@ namespace Buslogix.Features.CustomTransports
                 return BadRequest(new Error { Message = "Scheduled date is required." });
             }
             int companyId = HttpContext.GetCompanyId();
+            if (await vehicleRepository.IsVehicleInactive(companyId, customTransport.VehicleId))
+            {
+                return Conflict(new Error { Message = VehicleRepositoryExtensions.InactiveVehicleMessage });
+            }
+            if (await employeeRepository.IsEmployeeInactive(companyId, customTransport.DriverId))
+            {
+                return Conflict(new Error { Message = EmployeeRepositoryExtensions.InactiveDriverMessage });
+            }
             int id = await customTransportRepository.InsertCustomTransport(companyId, customTransport);
             return id > 0 ? CreatedAtAction(nameof(GetCustomTransport), new { id }, null) : BadRequest();
         }
@@ -65,6 +73,18 @@ namespace Buslogix.Features.CustomTransports
             if (!await userService.IsCriticalProcessUser(companyId, HttpContext.GetUserId()))
             {
                 return Forbid();
+            }
+            if (await vehicleRepository.IsVehicleInactive(companyId, customTransport.VehicleId)
+                && await customTransportRepository.GetCustomTransport(companyId, id) is { } current
+                && current.VehicleId != customTransport.VehicleId)
+            {
+                return Conflict(new Error { Message = VehicleRepositoryExtensions.InactiveVehicleMessage });
+            }
+            if (await employeeRepository.IsEmployeeInactive(companyId, customTransport.DriverId)
+                && await customTransportRepository.GetCustomTransport(companyId, id) is { } currentRecord
+                && currentRecord.DriverId != customTransport.DriverId)
+            {
+                return Conflict(new Error { Message = EmployeeRepositoryExtensions.InactiveDriverMessage });
             }
             await logHandler.WriteLog($"Critical process: updating CustomTransport {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
             bool updated = (await customTransportRepository.UpdateCustomTransport(companyId, id, customTransport)) > 0;

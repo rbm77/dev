@@ -6,7 +6,7 @@ namespace Buslogix.Features.Maintenances
 {
     [Route("[controller]")]
     [ApiController]
-    public class MaintenancesController(IMaintenanceRepository maintenanceRepository) : ControllerBase
+    public class MaintenancesController(IMaintenanceRepository maintenanceRepository, IVehicleRepository vehicleRepository) : ControllerBase
     {
 
         [Authorize(Policy = $"{Resources.MAINTENANCE}.{PermissionMode.READ}")]
@@ -53,6 +53,10 @@ namespace Buslogix.Features.Maintenances
                 return BadRequest(new Error { Message = "Scheduled date is required." });
             }
             int companyId = HttpContext.GetCompanyId();
+            if (await vehicleRepository.IsVehicleInactive(companyId, maintenance.VehicleId))
+            {
+                return Conflict(new Error { Message = VehicleRepositoryExtensions.InactiveVehicleMessage });
+            }
             int id = await maintenanceRepository.InsertMaintenance(companyId, maintenance);
             return id > 0 ? CreatedAtAction(nameof(GetMaintenance), new { id }, null) : BadRequest();
         }
@@ -62,6 +66,12 @@ namespace Buslogix.Features.Maintenances
         public async Task<IActionResult> UpdateMaintenance(int id, [FromBody] Maintenance maintenance)
         {
             int companyId = HttpContext.GetCompanyId();
+            if (await vehicleRepository.IsVehicleInactive(companyId, maintenance.VehicleId)
+                && await maintenanceRepository.GetMaintenance(companyId, id) is { } current
+                && current.VehicleId != maintenance.VehicleId)
+            {
+                return Conflict(new Error { Message = VehicleRepositoryExtensions.InactiveVehicleMessage });
+            }
             bool updated = (await maintenanceRepository.UpdateMaintenance(companyId, id, maintenance)) > 0;
             return updated ? NoContent() : NotFound();
         }

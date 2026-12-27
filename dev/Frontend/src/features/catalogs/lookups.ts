@@ -61,12 +61,19 @@ export function labelOf(map: Map<string, string>, id: number | null | undefined)
 
 const inactive = (isActive: boolean) => (isActive ? "" : " (inactivo)");
 
-export const getRouteOptions = cache(async (): Promise<Option[]> =>
-  (await fetchAll<Route>("ROUTE", "/routes")).map((route) => ({
-    value: String(route.id),
-    label: `${route.name ?? `Ruta #${route.id}`}${inactive(route.isActive)}`,
-  })),
-);
+const getRoutes = cache(() => fetchAll<Route>("ROUTE", "/routes"));
+
+const toRouteOption = (route: Route): Option => ({
+  value: String(route.id),
+  label: `${route.name ?? `Ruta #${route.id}`}${inactive(route.isActive)}`,
+});
+
+export const getRouteOptions = cache(async (): Promise<Option[]> => (await getRoutes()).map(toRouteOption));
+
+/** Routes a student can be assigned to: the active ones, plus the student's current route even if inactive. */
+export async function getAssignableRouteOptions(currentRouteId?: number): Promise<Option[]> {
+  return (await getRoutes()).filter((route) => route.isActive || route.id === currentRouteId).map(toRouteOption);
+}
 
 export const getGradeOptions = cache(async (): Promise<Option[]> =>
   (await fetchAll<Grade>("GRADE", "/grades")).map((grade) => ({
@@ -84,12 +91,17 @@ export const getRoleOptions = cache(async (): Promise<Option[]> =>
 
 const getVehicles = cache(() => fetchAll<VehicleListItem>("VEHICLE", "/vehicles"));
 
-export const getVehicleOptions = cache(async (): Promise<Option[]> =>
-  (await getVehicles()).map((vehicle) => ({
-    value: String(vehicle.id),
-    label: `${vehicle.licensePlate ?? `#${vehicle.id}`} · ${[vehicle.make, vehicle.model].filter(Boolean).join(" ")}${inactive(vehicle.isActive)}`,
-  })),
-);
+const toVehicleOption = (vehicle: VehicleListItem): Option => ({
+  value: String(vehicle.id),
+  label: `${vehicle.licensePlate ?? `#${vehicle.id}`} · ${[vehicle.make, vehicle.model].filter(Boolean).join(" ")}${inactive(vehicle.isActive)}`,
+});
+
+export const getVehicleOptions = cache(async (): Promise<Option[]> => (await getVehicles()).map(toVehicleOption));
+
+/** Vehicles a record can be assigned to: the active ones, plus the record's current vehicle even if inactive. */
+export async function getAssignableVehicleOptions(currentVehicleId?: number): Promise<Option[]> {
+  return (await getVehicles()).filter((vehicle) => vehicle.isActive || vehicle.id === currentVehicleId).map(toVehicleOption);
+}
 
 /** id → license plate, for compact labels in lists. */
 export const getVehiclePlates = cache(async (): Promise<Map<string, string>> =>
@@ -98,22 +110,29 @@ export const getVehiclePlates = cache(async (): Promise<Map<string, string>> =>
 
 const getEmployees = cache(() => fetchAll<EmployeeListItem>("EMPLOYEE", "/employees"));
 
-export const getEmployeeOptions = cache(async (): Promise<Option[]> =>
-  (await getEmployees()).map((employee) => ({
-    value: String(employee.id),
-    label: `${fullName(employee.name, employee.lastName)}${inactive(employee.isActive)}`,
-  })),
-);
+const toEmployeeOption = (employee: EmployeeListItem): Option => ({
+  value: String(employee.id),
+  label: `${fullName(employee.name, employee.lastName)}${inactive(employee.isActive)}`,
+});
+
+export const getEmployeeOptions = cache(async (): Promise<Option[]> => (await getEmployees()).map(toEmployeeOption));
+
+/** Employees a record can be assigned to: the active ones, plus the record's current employee even if inactive. */
+export async function getAssignableEmployeeOptions(currentEmployeeId?: number): Promise<Option[]> {
+  return (await getEmployees())
+    .filter((employee) => employee.isActive || employee.id === currentEmployeeId)
+    .map(toEmployeeOption);
+}
 
 /** Drivers are the employees that have driver details (license). */
-export const getDriverOptions = cache(async (): Promise<Option[]> =>
-  (await getEmployees())
-    .filter((employee) => employee.driverDetails?.licenseNumber)
-    .map((employee) => ({
-      value: String(employee.id),
-      label: `${fullName(employee.name, employee.lastName)}${inactive(employee.isActive)}`,
-    })),
-);
+const getDrivers = async () => (await getEmployees()).filter((employee) => employee.driverDetails?.licenseNumber);
+
+export const getDriverOptions = cache(async (): Promise<Option[]> => (await getDrivers()).map(toEmployeeOption));
+
+/** Drivers a record can be assigned to: the active ones, plus the record's current driver even if inactive. */
+export async function getAssignableDriverOptions(currentDriverId?: number): Promise<Option[]> {
+  return (await getDrivers()).filter((driver) => driver.isActive || driver.id === currentDriverId).map(toEmployeeOption);
+}
 
 export const getMaintenanceOptions = cache(async (): Promise<Option[]> => {
   const [pending, completed, plates] = await Promise.all([

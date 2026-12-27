@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { invalidInput, runAction } from "@/lib/actions";
+import { explainInactiveReference, invalidInput, runAction } from "@/lib/actions";
 import { authorize } from "@/lib/authorize";
 import { parseId } from "@/lib/validation";
 import * as api from "./api";
@@ -19,7 +19,7 @@ export async function createExpense(kind: unknown, input: unknown): Promise<Acti
 
   return runAction(async () => {
     await authorize("EXPENSE", "WRITE");
-    await api.createExpense(expenseKind, parsed.data);
+    await api.createExpense(expenseKind, parsed.data).catch(explainInactiveReference);
     revalidatePath(`/expenses/${expenseKind}`);
   });
 }
@@ -33,7 +33,7 @@ export async function updateExpense(kind: unknown, id: unknown, input: unknown):
 
   return runAction(async () => {
     await authorize("EXPENSE", "WRITE");
-    await api.updateExpense(expenseKind, expenseId, parsed.data);
+    await api.updateExpense(expenseKind, expenseId, parsed.data).catch(explainInactiveReference);
     revalidatePath(`/expenses/${expenseKind}`);
     revalidatePath(`/expenses/${expenseKind}/${expenseId}`);
   });

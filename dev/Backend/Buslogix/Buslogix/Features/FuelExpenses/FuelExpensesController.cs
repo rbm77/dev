@@ -6,7 +6,7 @@ namespace Buslogix.Features.FuelExpenses
 {
     [Route("fuel-expenses")]
     [ApiController]
-    public class FuelExpensesController(IFuelExpenseRepository fuelExpenseRepository) : ControllerBase
+    public class FuelExpensesController(IFuelExpenseRepository fuelExpenseRepository, IVehicleRepository vehicleRepository, IEmployeeRepository employeeRepository) : ControllerBase
     {
 
         [Authorize(Policy = $"{Resources.EXPENSE}.{PermissionMode.READ}")]
@@ -37,6 +37,14 @@ namespace Buslogix.Features.FuelExpenses
         public async Task<IActionResult> InsertFuelExpense([FromBody] FuelExpense expense)
         {
             int companyId = HttpContext.GetCompanyId();
+            if (await vehicleRepository.IsVehicleInactive(companyId, expense.VehicleId))
+            {
+                return Conflict(new Error { Message = VehicleRepositoryExtensions.InactiveVehicleMessage });
+            }
+            if (await employeeRepository.IsEmployeeInactive(companyId, expense.DriverId))
+            {
+                return Conflict(new Error { Message = EmployeeRepositoryExtensions.InactiveDriverMessage });
+            }
             long id = await fuelExpenseRepository.InsertFuelExpense(companyId, expense);
             return id > 0 ? CreatedAtAction(nameof(GetFuelExpense), new { id }, null) : BadRequest();
         }
@@ -49,6 +57,18 @@ namespace Buslogix.Features.FuelExpenses
             if (!await userService.IsCriticalProcessUser(companyId, HttpContext.GetUserId()))
             {
                 return Forbid();
+            }
+            if (await vehicleRepository.IsVehicleInactive(companyId, expense.VehicleId)
+                && await fuelExpenseRepository.GetFuelExpense(companyId, id) is { } current
+                && current.VehicleId != expense.VehicleId)
+            {
+                return Conflict(new Error { Message = VehicleRepositoryExtensions.InactiveVehicleMessage });
+            }
+            if (await employeeRepository.IsEmployeeInactive(companyId, expense.DriverId)
+                && await fuelExpenseRepository.GetFuelExpense(companyId, id) is { } currentRecord
+                && currentRecord.DriverId != expense.DriverId)
+            {
+                return Conflict(new Error { Message = EmployeeRepositoryExtensions.InactiveDriverMessage });
             }
             await logHandler.WriteLog($"Critical process: updating FuelExpense {id} by user {HttpContext.GetUserId()} (company {companyId}).", LogType.Warning);
             bool updated = (await fuelExpenseRepository.UpdateFuelExpense(companyId, id, expense)) > 0;

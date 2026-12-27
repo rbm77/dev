@@ -231,11 +231,13 @@ Casi todos los módulos permiten **listar (con filtros y páginas), ver uno, cre
 ### 5.4 Empleados y choferes
 - Datos: fecha de contratación, activo y datos personales.
 - **Si se le indica número de licencia y fecha de vencimiento, el empleado queda registrado también como chofer.** Si luego se quitan esos datos, deja de ser chofer, salvo que tenga incidentes, gastos de combustible o transportes especiales registrados: en ese caso la API responde 409 y no guarda nada.
+- **Empleados y choferes inactivos:** un chofer inactivo no se puede asignar a incidentes, transportes especiales ni gastos de combustible, y a un empleado inactivo no se le pueden registrar gastos de salario; la API responde 409 y no guarda nada, y la pantalla no los ofrece. Los registros que ya los tenían los conservan y se pueden editar o completar.
 - **Salarios:** historial de salarios de cada empleado (monto y fecha desde la que rige). Se pueden agregar y borrar.
 
 ### 5.5 Vehículos
 - Placa, marca, modelo, año, capacidad, kilometraje, fecha de adquisición, activo. Búsqueda por placa, marca o modelo.
 - **Placa única por empresa:** en una misma empresa no puede haber dos vehículos con la misma placa, sin distinguir mayúsculas de minúsculas y contando los inactivos. Al crear o editar, la API responde 409 y no guarda nada. La misma placa sí puede existir en otra empresa.
+- **Vehículos inactivos:** no se pueden asignar a incidentes, mantenimientos, transportes especiales ni gastos de combustible; la API responde 409 y no guarda nada, y la pantalla no los ofrece. Los registros que ya tenían el vehículo lo conservan y se pueden editar o completar.
 
 ### 5.6 Rutas y grados
 - **Rutas:** nombre, descripción, activa.
@@ -245,6 +247,7 @@ Casi todos los módulos permiten **listar (con filtros y páginas), ver uno, cre
 ### 5.7 Estudiantes y contactos
 - Datos del estudiante: nombre, apellido, dirección, cédula, ruta, grado, activo. La **fecha de ingreso** se guarda sola (el día en que se registra) y es importante para el cálculo de deudas: **solo se le cobran periodos desde esa fecha**.
 - **Cédula única por empresa:** la cédula del estudiante es opcional, pero en una misma empresa no puede haber dos estudiantes con la misma, contando los inactivos. Al crear o editar, la API responde 409 y no guarda nada. La misma cédula sí puede existir en otra empresa. Una cédula en blanco se guarda como "sin cédula".
+- **Rutas inactivas:** un estudiante no se puede asignar a una ruta inactiva; la API responde 409 y no guarda nada, y la pantalla no la ofrece. Los estudiantes que ya estaban en la ruta cuando se desactivó siguen en ella y se pueden editar sin cambiarla.
 - **Códigos QR:** se pueden generar códigos QR para hasta **20 estudiantes a la vez**. Cada QR contiene el número interno del estudiante y lleva su nombre como descripción (útil, por ejemplo, para carnés).
 - **Contactos:** teléfonos de cada estudiante (padre, madre, encargado) con descripción y estado activo.
 

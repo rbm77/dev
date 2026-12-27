@@ -7,7 +7,7 @@ import { deleteExpense } from "@/features/expenses/actions";
 import { getExpense } from "@/features/expenses/api";
 import { ExpenseForm } from "@/features/expenses/components/expense-form";
 import { EXPENSE_KIND_INFO, toExpenseKind } from "@/features/expenses/kinds";
-import { getExpenseOptions } from "@/features/expenses/options";
+import { getExpenseFormOptions } from "@/features/expenses/options";
 import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -27,10 +27,11 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[kind
   if (!kind || !id) {
     notFound();
   }
-  const [expense, options] = await Promise.all([getExpense(kind, id), getExpenseOptions(kind)]);
+  const expense = await getExpense(kind, id);
   if (!expense) {
     notFound();
   }
+  const options = await getExpenseFormOptions(kind, expense);
   const canWrite = can(session.permissions, "EXPENSE", "WRITE");
   const info = EXPENSE_KIND_INFO[kind];
 

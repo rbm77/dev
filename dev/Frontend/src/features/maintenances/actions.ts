@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { invalidInput, runAction } from "@/lib/actions";
+import { explainInactiveReference, invalidInput, runAction } from "@/lib/actions";
 import { authorize } from "@/lib/authorize";
 import { completeSchema } from "@/lib/schemas";
 import { parseId } from "@/lib/validation";
@@ -17,7 +17,7 @@ export async function createMaintenance(input: unknown): Promise<ActionResult<nu
 
   return runAction(async () => {
     await authorize("MAINTENANCE", "WRITE");
-    const id = await api.createMaintenance(parsed.data);
+    const id = await api.createMaintenance(parsed.data).catch(explainInactiveReference);
     revalidatePath("/maintenances");
     return id;
   });
@@ -45,7 +45,7 @@ export async function updateUnscheduledMaintenance(id: unknown, input: unknown):
 function saveChanges(id: number, input: api.MaintenanceUpdate): Promise<ActionResult> {
   return runAction(async () => {
     await authorize("MAINTENANCE", "WRITE");
-    await api.updateMaintenance(id, input);
+    await api.updateMaintenance(id, input).catch(explainInactiveReference);
     revalidatePath("/maintenances");
     revalidatePath(`/maintenances/${id}`);
   });

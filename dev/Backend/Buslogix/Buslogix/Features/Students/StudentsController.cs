@@ -58,6 +58,10 @@ namespace Buslogix.Features.Students
             {
                 return Conflict(new Error { Message = ex.Message });
             }
+            catch (InactiveRouteException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
         }
 
         [Authorize(Policy = $"{Resources.STUDENT}.{PermissionMode.WRITE}")]
@@ -71,6 +75,10 @@ namespace Buslogix.Features.Students
                 return updated ? NoContent() : NotFound();
             }
             catch (IdentityDocumentInUseException ex)
+            {
+                return Conflict(new Error { Message = ex.Message });
+            }
+            catch (InactiveRouteException ex)
             {
                 return Conflict(new Error { Message = ex.Message });
             }

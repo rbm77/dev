@@ -8,7 +8,7 @@ import { DeleteButton } from "@/components/shared/delete-button";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getVehicleOptions, getVehiclePlates, labelOf } from "@/features/catalogs/lookups";
+import { getAssignableVehicleOptions, getVehiclePlates, labelOf } from "@/features/catalogs/lookups";
 import { completeMaintenance, deleteMaintenance } from "@/features/maintenances/actions";
 import { getMaintenance } from "@/features/maintenances/api";
 import { MaintenanceForm } from "@/features/maintenances/components/maintenance-form";
@@ -30,10 +30,11 @@ export default async function MaintenancePage({ params }: PageProps<"/maintenanc
   if (!id) {
     notFound();
   }
-  const [maintenance, vehicleOptions, plates] = await Promise.all([getMaintenance(id), getVehicleOptions(), getVehiclePlates()]);
+  const [maintenance, plates] = await Promise.all([getMaintenance(id), getVehiclePlates()]);
   if (!maintenance) {
     notFound();
   }
+  const vehicleOptions = await getAssignableVehicleOptions(maintenance.vehicleId);
   const canWrite = can(permissions, "MAINTENANCE", "WRITE");
   const completed = Boolean(maintenance.completedDate);
   const title = `${maintenanceTypeLabel(maintenance.type)} · ${labelOf(plates, maintenance.vehicleId)}`;

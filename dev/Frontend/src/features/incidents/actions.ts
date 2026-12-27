@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { invalidInput, runAction } from "@/lib/actions";
+import { explainInactiveReference, invalidInput, runAction } from "@/lib/actions";
 import { authorize } from "@/lib/authorize";
 import { parseId } from "@/lib/validation";
 import * as api from "./api";
@@ -16,7 +16,7 @@ export async function createIncident(input: unknown): Promise<ActionResult<numbe
 
   return runAction(async () => {
     await authorize("INCIDENT", "WRITE");
-    const id = await api.createIncident(parsed.data);
+    const id = await api.createIncident(parsed.data).catch(explainInactiveReference);
     revalidatePath("/incidents");
     return id;
   });
@@ -30,7 +30,7 @@ export async function updateIncident(id: unknown, input: unknown): Promise<Actio
 
   return runAction(async () => {
     await authorize("INCIDENT", "WRITE");
-    await api.updateIncident(incidentId, parsed.data);
+    await api.updateIncident(incidentId, parsed.data).catch(explainInactiveReference);
     revalidatePath("/incidents");
     revalidatePath(`/incidents/${incidentId}`);
   });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
-import { getDriverOptions, getVehicleOptions } from "@/features/catalogs/lookups";
+import { getAssignableDriverOptions, getAssignableVehicleOptions } from "@/features/catalogs/lookups";
 import { CustomTransportForm } from "@/features/custom-transports/components/custom-transport-form";
 import { can } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
@@ -13,7 +13,10 @@ export default async function NewCustomTransportPage() {
   if (!can(session.permissions, "CUSTOM_TRANSPORT", "WRITE")) {
     return <NoAccess />;
   }
-  const [vehicleOptions, driverOptions] = await Promise.all([getVehicleOptions(), getDriverOptions()]);
+  const [vehicleOptions, driverOptions] = await Promise.all([
+    getAssignableVehicleOptions(),
+    getAssignableDriverOptions(),
+  ]);
 
   return (
     <>

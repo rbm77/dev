@@ -6,7 +6,7 @@ namespace Buslogix.Features.Incidents
 {
     [Route("[controller]")]
     [ApiController]
-    public class IncidentsController(IIncidentRepository incidentRepository) : ControllerBase
+    public class IncidentsController(IIncidentRepository incidentRepository, IVehicleRepository vehicleRepository, IEmployeeRepository employeeRepository) : ControllerBase
     {
 
         [Authorize(Policy = $"{Resources.INCIDENT}.{PermissionMode.READ}")]
@@ -37,6 +37,14 @@ namespace Buslogix.Features.Incidents
         public async Task<IActionResult> InsertIncident([FromBody] Incident incident)
         {
             int companyId = HttpContext.GetCompanyId();
+            if (await vehicleRepository.IsVehicleInactive(companyId, incident.VehicleId))
+            {
+                return Conflict(new Error { Message = VehicleRepositoryExtensions.InactiveVehicleMessage });
+            }
+            if (await employeeRepository.IsEmployeeInactive(companyId, incident.DriverId))
+            {
+                return Conflict(new Error { Message = EmployeeRepositoryExtensions.InactiveDriverMessage });
+            }
             int id = await incidentRepository.InsertIncident(companyId, incident);
             return id > 0 ? CreatedAtAction(nameof(GetIncident), new { id }, null) : BadRequest();
         }
@@ -46,6 +54,18 @@ namespace Buslogix.Features.Incidents
         public async Task<IActionResult> UpdateIncident(int id, [FromBody] Incident incident)
         {
             int companyId = HttpContext.GetCompanyId();
+            if (await vehicleRepository.IsVehicleInactive(companyId, incident.VehicleId)
+                && await incidentRepository.GetIncident(companyId, id) is { } current
+                && current.VehicleId != incident.VehicleId)
+            {
+                return Conflict(new Error { Message = VehicleRepositoryExtensions.InactiveVehicleMessage });
+            }
+            if (await employeeRepository.IsEmployeeInactive(companyId, incident.DriverId)
+                && await incidentRepository.GetIncident(companyId, id) is { } currentRecord
+                && currentRecord.DriverId != incident.DriverId)
+            {
+                return Conflict(new Error { Message = EmployeeRepositoryExtensions.InactiveDriverMessage });
+            }
             bool updated = (await incidentRepository.UpdateIncident(companyId, id, incident)) > 0;
             return updated ? NoContent() : NotFound();
         }

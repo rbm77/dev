@@ -4,7 +4,7 @@ import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { ExpenseForm } from "@/features/expenses/components/expense-form";
 import { EXPENSE_KIND_INFO, toExpenseKind } from "@/features/expenses/kinds";
-import { getExpenseOptions } from "@/features/expenses/options";
+import { getExpenseFormOptions } from "@/features/expenses/options";
 import { can } from "@/lib/permissions";
 import { getIdParam } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -33,7 +33,7 @@ export default async function NewExpensePage({ params, searchParams }: PageProps
       />
       <ExpenseForm
         kind={kind}
-        options={await getExpenseOptions(kind)}
+        options={await getExpenseFormOptions(kind)}
         presetReference={{
           maintenanceId: asText(getIdParam(query, "maintenanceId")),
           employeeId: asText(getIdParam(query, "employeeId")),

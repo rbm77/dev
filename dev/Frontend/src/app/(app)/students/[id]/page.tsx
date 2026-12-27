@@ -7,7 +7,7 @@ import { DeleteButton } from "@/components/shared/delete-button";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { TabLinks, type TabLink } from "@/components/shared/tab-links";
-import { getGradeOptions, getRouteOptions, labelOf, toLabelMap } from "@/features/catalogs/lookups";
+import { getAssignableRouteOptions, getGradeOptions, getRouteOptions, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { deleteStudent } from "@/features/students/actions";
 import { getStudent, listContacts } from "@/features/students/api";
 import { ContactsPanel } from "@/features/students/components/contacts-panel";
@@ -83,7 +83,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
       ) : (
         <StudentForm
           student={student}
-          routeOptions={routeOptions}
+          routeOptions={await getAssignableRouteOptions(student.routeId)}
           gradeOptions={gradeOptions}
           readOnly={!can(permissions, "STUDENT", "WRITE")}
         />

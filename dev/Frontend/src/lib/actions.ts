@@ -33,6 +33,24 @@ export function explainIdentityInUse(error: unknown): never {
   throw error;
 }
 
+/** Backend texts of the 409 for an inactive reference (VehicleRepositoryExtensions.cs, EmployeeRepositoryExtensions.cs). */
+const INACTIVE_REFERENCES = [
+  { detail: "The vehicle is inactive.", field: "vehicleId", message: "Ese vehículo está inactivo. Elige otro." },
+  { detail: "The driver is inactive.", field: "driverId", message: "Ese conductor está inactivo. Elige otro." },
+  { detail: "The employee is inactive.", field: "employeeId", message: "Ese empleado está inactivo. Elige otro." },
+];
+
+/** The API answers 409 when a record is assigned to an inactive vehicle, driver or employee. */
+export function explainInactiveReference(error: unknown): never {
+  if (error instanceof ApiError && error.status === 409) {
+    const reference = INACTIVE_REFERENCES.find(({ detail }) => detail === error.detail);
+    if (reference) {
+      throw new ApiError(409, reference.message, error.detail, { [reference.field]: [reference.message] });
+    }
+  }
+  throw error;
+}
+
 /** Result for input that failed server-side validation. */
 export function invalidInput(error: z.ZodError): ActionResult<never> {
   return {

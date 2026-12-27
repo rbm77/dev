@@ -5,7 +5,7 @@ import { DeleteButton } from "@/components/shared/delete-button";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getDriverOptions, getVehicleOptions } from "@/features/catalogs/lookups";
+import { getAssignableDriverOptions, getAssignableVehicleOptions } from "@/features/catalogs/lookups";
 import { completeCustomTransport, deleteCustomTransport } from "@/features/custom-transports/actions";
 import { getCustomTransport } from "@/features/custom-transports/api";
 import { CustomTransportForm } from "@/features/custom-transports/components/custom-transport-form";
@@ -25,14 +25,14 @@ export default async function CustomTransportPage({ params }: PageProps<"/custom
   if (!id) {
     notFound();
   }
-  const [transport, vehicleOptions, driverOptions] = await Promise.all([
-    getCustomTransport(id),
-    getVehicleOptions(),
-    getDriverOptions(),
-  ]);
+  const transport = await getCustomTransport(id);
   if (!transport) {
     notFound();
   }
+  const [vehicleOptions, driverOptions] = await Promise.all([
+    getAssignableVehicleOptions(transport.vehicleId),
+    getAssignableDriverOptions(transport.driverId),
+  ]);
   const canWrite = can(session.permissions, "CUSTOM_TRANSPORT", "WRITE");
   const completed = Boolean(transport.completedDate);
 

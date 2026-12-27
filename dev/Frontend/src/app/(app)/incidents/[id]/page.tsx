@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
-import { getDriverOptions, getVehicleOptions } from "@/features/catalogs/lookups";
+import { getAssignableDriverOptions, getAssignableVehicleOptions } from "@/features/catalogs/lookups";
 import { deleteIncident } from "@/features/incidents/actions";
 import { getIncident } from "@/features/incidents/api";
 import { IncidentForm } from "@/features/incidents/components/incident-form";
@@ -28,10 +28,14 @@ export default async function IncidentPage({ params }: PageProps<"/incidents/[id
   if (!id) {
     notFound();
   }
-  const [incident, vehicleOptions, driverOptions] = await Promise.all([getIncident(id), getVehicleOptions(), getDriverOptions()]);
+  const incident = await getIncident(id);
   if (!incident) {
     notFound();
   }
+  const [vehicleOptions, driverOptions] = await Promise.all([
+    getAssignableVehicleOptions(incident.vehicleId),
+    getAssignableDriverOptions(incident.driverId),
+  ]);
   const canWrite = can(permissions, "INCIDENT", "WRITE");
 
   return (

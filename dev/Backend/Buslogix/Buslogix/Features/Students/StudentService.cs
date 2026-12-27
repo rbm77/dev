@@ -2,7 +2,7 @@
 
 namespace Buslogix.Features.Students
 {
-    public class StudentService(IStudentRepository studentRepository, IQrCodeService qrCodeService) : IStudentService
+    public class StudentService(IStudentRepository studentRepository, IRouteRepository routeRepository, IQrCodeService qrCodeService) : IStudentService
     {
 
         public async Task<Student?> GetStudent(int companyId, int id)
@@ -45,11 +45,26 @@ namespace Buslogix.Features.Students
 
         public async Task<int> InsertStudent(int companyId, Student student)
         {
+            if (await IsRouteInactive(companyId, student.RouteId))
+            {
+                throw new InactiveRouteException();
+            }
+
             return await studentRepository.InsertStudent(companyId, student);
         }
 
         public async Task<bool> UpdateStudent(int companyId, int id, Student student)
         {
+            // A student already on the route can stay on it after it is deactivated.
+            if (await IsRouteInactive(companyId, student.RouteId))
+            {
+                Student? current = await studentRepository.GetStudent(companyId, id);
+                if (current != null && current.RouteId != student.RouteId)
+                {
+                    throw new InactiveRouteException();
+                }
+            }
+
             int affected = await studentRepository.UpdateStudent(companyId, id, student);
             return affected > 0;
         }
@@ -58,6 +73,11 @@ namespace Buslogix.Features.Students
         {
             int affected = await studentRepository.DeleteStudent(companyId, id);
             return affected > 0;
+        }
+
+        private async Task<bool> IsRouteInactive(int companyId, int routeId)
+        {
+            return await routeRepository.GetRoute(companyId, routeId) is { IsActive: false };
         }
     }
 }

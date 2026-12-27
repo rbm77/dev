@@ -316,7 +316,7 @@ Cada caso indica en `Req:` qué necesita. Habilita y marca estos primero:
 - [x] **RUT-03** ❌ · Req: R3 R4 — **Borrar ruta con estudiantes**
   > Prompt: FK → 500; verificar mensaje y que la ruta sigue.
 - [x] **RUT-04** ⚠️ · Req: R3 R4 — **Ruta inactiva con estudiantes**
-  > Prompt: Desactiva una ruta con estudiantes y verifica si se puede seguir asignando a nuevos estudiantes (no hay validación). Documentar.
+  > Prompt: Desactiva una ruta con estudiantes. Esperado: ya no se ofrece ni se puede asignar a otros estudiantes (409, no se guarda nada); los que ya estaban en ella la conservan y se pueden editar.
 - [x] **GRD-01** ✅ · Req: R3 R4 — **CRUD de grados**
   > Prompt: Crea, edita y filtra grados en `/grades`. Verifica `grade`.
 - [x] **GRD-02** ❌ · Req: R3 R4 — **Validaciones y borrado con estudiantes**

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { invalidInput, runAction } from "@/lib/actions";
+import { explainInactiveReference, invalidInput, runAction } from "@/lib/actions";
 import { authorize } from "@/lib/authorize";
 import { completeSchema } from "@/lib/schemas";
 import { parseId } from "@/lib/validation";
@@ -18,7 +18,7 @@ export async function createCustomTransport(input: unknown): Promise<ActionResul
 
   return runAction(async () => {
     await authorize("CUSTOM_TRANSPORT", "WRITE");
-    const id = await api.createCustomTransport(parsed.data);
+    const id = await api.createCustomTransport(parsed.data).catch(explainInactiveReference);
     revalidatePath(PATH);
     return id;
   });
@@ -46,7 +46,7 @@ export async function updateUnscheduledCustomTransport(id: unknown, input: unkno
 function saveChanges(id: number, input: api.CustomTransportUpdate): Promise<ActionResult> {
   return runAction(async () => {
     await authorize("CUSTOM_TRANSPORT", "WRITE");
-    await api.updateCustomTransport(id, input);
+    await api.updateCustomTransport(id, input).catch(explainInactiveReference);
     revalidatePath(PATH);
     revalidatePath(`${PATH}/${id}`);
   });

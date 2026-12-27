@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
-import { getGradeOptions, getRouteOptions } from "@/features/catalogs/lookups";
+import { getAssignableRouteOptions, getGradeOptions } from "@/features/catalogs/lookups";
 import { StudentForm } from "@/features/students/components/student-form";
 import { can } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
@@ -13,7 +13,7 @@ export default async function NewStudentPage() {
   if (!can(session.permissions, "STUDENT", "WRITE")) {
     return <NoAccess />;
   }
-  const [routeOptions, gradeOptions] = await Promise.all([getRouteOptions(), getGradeOptions()]);
+  const [routeOptions, gradeOptions] = await Promise.all([getAssignableRouteOptions(), getGradeOptions()]);
 
   return (
     <>
