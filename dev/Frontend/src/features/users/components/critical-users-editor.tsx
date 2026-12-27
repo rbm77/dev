@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EntityCombobox } from "@/components/shared/entity-combobox";
+import { DEFAULT_SEARCH_BY } from "@/lib/enums";
 import { fullName } from "@/lib/format";
 import { saveCriticalProcessUsers } from "../actions";
 import type { CriticalProcessUser } from "../types";
@@ -60,7 +61,7 @@ export function CriticalUsersEditor({ initial, readOnly }: { initial: CriticalPr
               label="Agregar usuario"
               value=""
               placeholder="Agregar usuario…"
-              searchPlaceholder="Nombre, apellido o identificación"
+              defaultSearchBy={DEFAULT_SEARCH_BY.users}
               onSelect={(item) => item && add(Number(item.value), item.label)}
             />
           )}

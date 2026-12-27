@@ -1,3 +1,4 @@
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.Employees
 {
@@ -8,9 +9,8 @@ namespace Buslogix.Features.Employees
         Task<PagedResult<Employee>> GetEmployees(
             int companyId,
             bool? isActive = null,
-            string? identityDocument = null,
-            string? name = null,
-            string? lastName = null,
+            string? search = null,
+            PersonSearchField? searchBy = null,
             int page = 1,
             int pageSize = 20
         );

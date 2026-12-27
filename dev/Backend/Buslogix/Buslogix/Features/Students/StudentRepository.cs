@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using MySqlConnector;
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.Students
 {
@@ -56,8 +57,8 @@ namespace Buslogix.Features.Students
             int companyId,
             bool? isActive,
             string? identityDocument,
-            string? name,
-            string? lastName,
+            string? search,
+            PersonSearchField? searchBy,
             int? routeId,
             int? gradeId,
             int page,
@@ -69,8 +70,8 @@ namespace Buslogix.Features.Students
                 ["p_company_id"] = companyId,
                 ["p_is_active"] = isActive,
                 ["p_identity_document"] = identityDocument,
-                ["p_name"] = name,
-                ["p_lastname"] = lastName,
+                ["p_search"] = search,
+                ["p_search_by"] = (int?)searchBy,
                 ["p_route_id"] = routeId,
                 ["p_grade_id"] = gradeId,
                 ["p_page"] = page,

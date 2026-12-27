@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using MySqlConnector;
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.Employees
 {
@@ -50,9 +51,8 @@ namespace Buslogix.Features.Employees
         public async Task<PagedResult<Employee>> GetEmployees(
             int companyId,
             bool? isActive = null,
-            string? identityDocument = null,
-            string? name = null,
-            string? lastName = null,
+            string? search = null,
+            PersonSearchField? searchBy = null,
             int page = 1,
             int pageSize = 20
         )
@@ -61,9 +61,8 @@ namespace Buslogix.Features.Employees
             {
                 ["p_company_id"] = companyId,
                 ["p_is_active"] = isActive,
-                ["p_identity_document"] = identityDocument,
-                ["p_name"] = name,
-                ["p_lastname"] = lastName,
+                ["p_search"] = search,
+                ["p_search_by"] = (int?)searchBy,
                 ["p_page"] = page,
                 ["p_page_size"] = pageSize
             };

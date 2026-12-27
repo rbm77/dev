@@ -6,9 +6,8 @@ import { apiCreate, apiGet, apiGetOptional, apiSend, type Paged } from "@/lib/ap
 import type { vehicleSchema } from "./schema";
 
 export type VehicleFilters = {
-  licensePlate?: string;
-  make?: string;
-  model?: string;
+  search?: string;
+  searchBy?: string;
   isActive?: boolean;
   page: number;
   pageSize: number;

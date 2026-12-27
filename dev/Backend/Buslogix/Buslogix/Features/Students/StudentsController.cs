@@ -13,16 +13,15 @@ namespace Buslogix.Features.Students
         [HttpGet]
         public async Task<IActionResult> GetStudents(
             [FromQuery] bool? isActive = null,
-            [FromQuery] string? identityDocument = null,
-            [FromQuery] string? name = null,
-            [FromQuery] string? lastName = null,
+            [FromQuery] string? search = null,
+            [FromQuery] PersonSearchField? searchBy = null,
             [FromQuery] int? routeId = null,
             [FromQuery] int? gradeId = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20)
         {
             int companyId = HttpContext.GetCompanyId();
-            PagedResult<Student> students = await studentService.GetStudents(companyId, isActive, identityDocument, name, lastName, routeId, gradeId, page, pageSize);
+            PagedResult<Student> students = await studentService.GetStudents(companyId, isActive, null, search, searchBy, routeId, gradeId, page, pageSize);
             return Ok(students);
         }
 

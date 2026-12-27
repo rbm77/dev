@@ -1,3 +1,4 @@
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.Students
 {
@@ -12,8 +13,8 @@ namespace Buslogix.Features.Students
             int companyId,
             bool? isActive,
             string? identityDocument,
-            string? name,
-            string? lastName,
+            string? search,
+            PersonSearchField? searchBy,
             int? routeId,
             int? gradeId,
             int page,

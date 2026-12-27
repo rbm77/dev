@@ -1,3 +1,4 @@
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.Vehicles
 {
@@ -9,9 +10,8 @@ namespace Buslogix.Features.Vehicles
         Task<PagedResult<Vehicle>> GetVehicles(
             int companyId,
             bool? isActive,
-            string? licensePlate,
-            string? make,
-            string? model,
+            string? search,
+            VehicleSearchField? searchBy,
             int page,
             int pageSize
         );

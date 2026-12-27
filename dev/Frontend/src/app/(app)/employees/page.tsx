@@ -13,16 +13,16 @@ import { Pagination } from "@/components/shared/pagination";
 import { ActiveBadge, StatusBadge } from "@/components/shared/status-badge";
 import { listEmployees } from "@/features/employees/api";
 import { LIMITS } from "@/lib/db-limits";
-import { ACTIVE_FILTER_OPTIONS } from "@/lib/enums";
+import { ACTIVE_FILTER_OPTIONS, DEFAULT_SEARCH_BY, PERSON_SEARCH_FIELDS } from "@/lib/enums";
 import { fullName } from "@/lib/format";
 import { can } from "@/lib/permissions";
-import { getBoolParam, getPage, getParam, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getBoolParam, getPage, getParam, getSearchBy, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Empleados" };
 
 const PATH = "/employees";
-const FILTERS = ["name", "lastName", "identityDocument", "isActive"];
+const FILTERS = ["search", "isActive"];
 
 export default async function EmployeesPage({ searchParams }: PageProps<"/employees">) {
   const session = await verifySession();
@@ -40,9 +40,13 @@ export default async function EmployeesPage({ searchParams }: PageProps<"/employ
       />
       <FilterBar
         fields={[
-          { type: "search", name: "name", label: "Buscar por nombre", maxLength: LIMITS.personalData.name },
-          { type: "text", name: "lastName", label: "Apellidos", maxLength: LIMITS.personalData.lastName },
-          { type: "text", name: "identityDocument", label: "Identificación exacta", maxLength: LIMITS.personalData.identityDocument },
+          {
+            type: "search",
+            name: "search",
+            label: "Buscar empleado",
+            maxLength: LIMITS.search.text,
+            by: { name: "searchBy", options: PERSON_SEARCH_FIELDS, defaultValue: DEFAULT_SEARCH_BY.employees },
+          },
           { type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS },
         ]}
       />
@@ -56,9 +60,8 @@ export default async function EmployeesPage({ searchParams }: PageProps<"/employ
 async function EmployeesResults({ params }: { params: SearchParams }) {
   const page = getPage(params);
   const data = await listEmployees({
-    name: getParam(params, "name", LIMITS.personalData.name),
-    lastName: getParam(params, "lastName", LIMITS.personalData.lastName),
-    identityDocument: getParam(params, "identityDocument", LIMITS.personalData.identityDocument),
+    search: getParam(params, "search", LIMITS.search.text),
+    searchBy: getSearchBy(params, PERSON_SEARCH_FIELDS, DEFAULT_SEARCH_BY.employees),
     isActive: getBoolParam(params, "isActive"),
     page,
     pageSize: PAGE_SIZE,

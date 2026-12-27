@@ -13,14 +13,13 @@ namespace Buslogix.Features.Vehicles
         [HttpGet]
         public async Task<IActionResult> GetVehicles(
             [FromQuery] bool? isActive = null,
-            [FromQuery] string? licensePlate = null,
-            [FromQuery] string? make = null,
-            [FromQuery] string? model = null,
+            [FromQuery] string? search = null,
+            [FromQuery] VehicleSearchField? searchBy = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20)
         {
             int companyId = HttpContext.GetCompanyId();
-            PagedResult<Vehicle> vehicles = await vehicleRepository.GetVehicles(companyId, isActive, licensePlate, make, model, page, pageSize);
+            PagedResult<Vehicle> vehicles = await vehicleRepository.GetVehicles(companyId, isActive, search, searchBy, page, pageSize);
             return Ok(vehicles);
         }
 

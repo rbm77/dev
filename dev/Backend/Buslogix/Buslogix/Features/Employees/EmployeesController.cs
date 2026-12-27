@@ -13,15 +13,14 @@ namespace Buslogix.Features.Employees
         [HttpGet]
         public async Task<IActionResult> GetEmployees(
             [FromQuery] bool? isActive = null,
-            [FromQuery] string? identityDocument = null,
-            [FromQuery] string? name = null,
-            [FromQuery] string? lastName = null,
+            [FromQuery] string? search = null,
+            [FromQuery] PersonSearchField? searchBy = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20)
         {
             int companyId = HttpContext.GetCompanyId();
             PagedResult<Employee> employees = await employeeRepository.GetEmployees(
-                companyId, isActive, identityDocument, name, lastName, page, pageSize);
+                companyId, isActive, search, searchBy, page, pageSize);
             return Ok(employees);
         }
 

@@ -7,9 +7,8 @@ import type { contactSchema, qrCodesSchema, studentSchema } from "./schema";
 import type { Contact, QrCode } from "./types";
 
 export type StudentFilters = {
-  name?: string;
-  lastName?: string;
-  identityDocument?: string;
+  search?: string;
+  searchBy?: string;
   routeId?: number;
   gradeId?: number;
   isActive?: boolean;

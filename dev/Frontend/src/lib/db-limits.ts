@@ -3,6 +3,7 @@
 // so these are the real limits the API enforces. Single source for zod + inputs.
 export const LIMITS = {
   user: { username: 50, password: 10 },
+  search: { text: 50 },
   personalData: { identityDocument: 12, name: 50, lastName: 50, address: 130, phoneNumber: 12, email: 50 },
   company: { name: 50, phoneNumber: 12, email: 50 },
   role: { description: 30 },

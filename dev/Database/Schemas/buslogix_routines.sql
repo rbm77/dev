@@ -1827,9 +1827,8 @@ DELIMITER ;;
 CREATE DEFINER=`root`@`localhost` PROCEDURE `get_employees`(
     IN p_company_id INT,
     IN p_is_active TINYINT(1),
-    IN p_identity_document VARCHAR(12),
-    IN p_name VARCHAR(50),
-    IN p_lastname VARCHAR(50),
+    IN p_search VARCHAR(50),
+    IN p_search_by INT,
     IN p_page       INT,
     IN p_page_size  INT
 )
@@ -1868,9 +1867,12 @@ INNER JOIN personal_data p
        AND d.id = e.id
      WHERE e.company_id = p_company_id
        AND (p_is_active IS NULL OR e.is_active = p_is_active)
-       AND (p_identity_document IS NULL OR p.identity_document = p_identity_document)
-       AND (p_name IS NULL OR p.name LIKE CONCAT('%', p_name, '%'))
-       AND (p_lastname IS NULL OR p.last_name LIKE CONCAT('%', p_lastname, '%'));
+       AND (p_search IS NULL OR
+            CASE p_search_by
+                WHEN 1 THEN p.name
+                WHEN 2 THEN p.last_name
+                WHEN 3 THEN p.identity_document
+            END LIKE CONCAT('%', p_search, '%'));
 
     SELECT *
       FROM tmp_employees
@@ -3589,8 +3591,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `get_students`(
     IN p_company_id INT,
     IN p_is_active TINYINT(1),
     IN p_identity_document VARCHAR(12),
-    IN p_name VARCHAR(50),
-    IN p_lastname VARCHAR(50),
+    IN p_search VARCHAR(50),
+    IN p_search_by INT,
     IN p_route_id INT,
     IN p_grade_id INT,
     IN p_page       INT,
@@ -3626,8 +3628,12 @@ BEGIN
      WHERE s.company_id = p_company_id
        AND (p_is_active IS NULL OR s.is_active = p_is_active)
        AND (p_identity_document IS NULL OR s.identity_document = p_identity_document)
-       AND (p_name IS NULL OR s.name LIKE CONCAT('%', p_name, '%'))
-       AND (p_lastname IS NULL OR s.last_name LIKE CONCAT('%', p_lastname, '%'))
+       AND (p_search IS NULL OR
+            CASE p_search_by
+                WHEN 1 THEN s.name
+                WHEN 2 THEN s.last_name
+                WHEN 3 THEN s.identity_document
+            END LIKE CONCAT('%', p_search, '%'))
        AND (p_route_id IS NULL OR s.route_id = p_route_id)
        AND (p_grade_id IS NULL OR s.grade_id = p_grade_id);
 
@@ -3748,9 +3754,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `get_users`(
     IN p_company_id INT,
     IN p_role_id INT,
     IN p_is_active TINYINT(1),
-    IN p_identity_document VARCHAR(12),
-    IN p_name VARCHAR(50),
-    IN p_lastname VARCHAR(50),
+    IN p_search VARCHAR(50),
+    IN p_search_by INT,
     IN p_page       INT,
     IN p_page_size  INT
 )
@@ -3787,9 +3792,12 @@ BEGIN
     WHERE u.company_id = p_company_id
       AND (p_role_id IS NULL OR u.role_id = p_role_id)
       AND (p_is_active IS NULL OR u.is_active = p_is_active)
-      AND (p_identity_document IS NULL OR p.identity_document = p_identity_document)
-      AND (p_name IS NULL OR p.name LIKE CONCAT('%', p_name, '%'))
-      AND (p_lastname IS NULL OR p.last_name LIKE CONCAT('%', p_lastname, '%'));
+      AND (p_search IS NULL OR
+           CASE p_search_by
+               WHEN 1 THEN p.name
+               WHEN 2 THEN p.last_name
+               WHEN 3 THEN p.identity_document
+           END LIKE CONCAT('%', p_search, '%'));
 
     SELECT *
     FROM tmp_users
@@ -3882,9 +3890,8 @@ DELIMITER ;;
 CREATE DEFINER=`root`@`localhost` PROCEDURE `get_vehicles`(
     IN p_company_id INT,
     IN p_is_active TINYINT(1),
-    IN p_license_plate VARCHAR(10),
-    IN p_make VARCHAR(15),
-    IN p_model VARCHAR(15),
+    IN p_search VARCHAR(50),
+    IN p_search_by INT,
     IN p_page       INT,
     IN p_page_size  INT
 )
@@ -3915,9 +3922,12 @@ BEGIN
       FROM `vehicle` v
      WHERE v.company_id = p_company_id
        AND (p_is_active IS NULL OR v.is_active = p_is_active)
-       AND (p_license_plate IS NULL OR v.license_plate = p_license_plate)
-       AND (p_make IS NULL OR v.make LIKE CONCAT('%', p_make, '%'))
-       AND (p_model IS NULL OR v.model LIKE CONCAT('%', p_model, '%'));
+       AND (p_search IS NULL OR
+            CASE p_search_by
+                WHEN 1 THEN v.license_plate
+                WHEN 2 THEN v.make
+                WHEN 3 THEN v.model
+            END LIKE CONCAT('%', p_search, '%'));
 
     SELECT *
       FROM tmp_vehicles

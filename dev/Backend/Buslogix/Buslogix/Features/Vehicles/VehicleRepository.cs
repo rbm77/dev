@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using MySqlConnector;
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.Vehicles
 {
@@ -34,9 +35,8 @@ namespace Buslogix.Features.Vehicles
         public async Task<PagedResult<Vehicle>> GetVehicles(
             int companyId,
             bool? isActive,
-            string? licensePlate,
-            string? make,
-            string? model,
+            string? search,
+            VehicleSearchField? searchBy,
             int page,
             int pageSize
         )
@@ -45,9 +45,8 @@ namespace Buslogix.Features.Vehicles
             {
                 ["p_company_id"] = companyId,
                 ["p_is_active"] = isActive,
-                ["p_license_plate"] = licensePlate,
-                ["p_make"] = make,
-                ["p_model"] = model,
+                ["p_search"] = search,
+                ["p_search_by"] = (int?)searchBy,
                 ["p_page"] = page,
                 ["p_page_size"] = pageSize
             };

@@ -7,6 +7,7 @@ import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
+import { DEFAULT_SEARCH_BY } from "@/lib/enums";
 import { createPeriodicExemption, createSpecificExemption, updatePeriodicExemption, updateSpecificExemption } from "../actions";
 import {
   periodicExemptionSchema,
@@ -58,7 +59,7 @@ export function SpecificExemptionForm({ exemption, studentLabel, presetStudent, 
             endpoint="/api/lookups/students"
             initialLabel={studentLabel ?? presetStudent?.label}
             placeholder="Buscar estudiante…"
-            searchPlaceholder="Nombre, apellido o identificación"
+            defaultSearchBy={DEFAULT_SEARCH_BY.students}
             disabled={readOnly}
             className="md:col-span-2"
           />
@@ -118,7 +119,7 @@ export function PeriodicExemptionForm({ exemption, studentLabel, presetStudent, 
             endpoint="/api/lookups/students"
             initialLabel={studentLabel ?? presetStudent?.label}
             placeholder="Buscar estudiante…"
-            searchPlaceholder="Nombre, apellido o identificación"
+            defaultSearchBy={DEFAULT_SEARCH_BY.students}
             disabled={readOnly}
             className="md:col-span-2"
           />

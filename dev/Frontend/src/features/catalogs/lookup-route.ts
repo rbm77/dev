@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import type { ComboboxItem } from "@/components/shared/entity-combobox";
 import { ApiError } from "@/lib/api";
+import { PERSON_SEARCH_FIELDS } from "@/lib/enums";
 import { can, type Resource } from "@/lib/permissions";
 import { getSession } from "@/lib/session";
 
@@ -18,7 +19,7 @@ function json(items: ComboboxItem[], status = 200) {
 export async function handleLookup(
   request: NextRequest,
   resource: Resource,
-  search: (term: string) => Promise<ComboboxItem[]>,
+  search: (term: string, by: string) => Promise<ComboboxItem[]>,
 ): Promise<NextResponse> {
   const session = await getSession();
   if (!session) {
@@ -29,12 +30,13 @@ export async function handleLookup(
   }
 
   const term = (request.nextUrl.searchParams.get("q") ?? "").trim().slice(0, MAX_QUERY);
-  if (term.length < 2) {
+  const by = request.nextUrl.searchParams.get("by") ?? "";
+  if (term.length < 2 || !PERSON_SEARCH_FIELDS.some((field) => field.value === by)) {
     return json([]);
   }
 
   try {
-    return json(await search(term));
+    return json(await search(term, by));
   } catch (error) {
     unstable_rethrow(error);
     return json([], error instanceof ApiError && error.status > 0 ? error.status : 502);

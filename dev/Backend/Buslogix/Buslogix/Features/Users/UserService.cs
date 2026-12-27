@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.Users
 {
@@ -54,14 +55,13 @@ namespace Buslogix.Features.Users
             int companyId,
             int? roleId = null,
             bool? isActive = null,
-            string? identityDocument = null,
-            string? name = null,
-            string? lastName = null,
+            string? search = null,
+            PersonSearchField? searchBy = null,
             int page = 1,
             int pageSize = 20
         )
         {
-            return await userRepository.GetUsers(companyId, roleId, isActive, identityDocument, name, lastName, page, pageSize);
+            return await userRepository.GetUsers(companyId, roleId, isActive, search, searchBy, page, pageSize);
         }
 
         public async Task ResetPassword(Credentials credentials)

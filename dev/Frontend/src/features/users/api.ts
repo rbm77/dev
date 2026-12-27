@@ -6,9 +6,8 @@ import type { CriticalProcessUser, User, UserListItem } from "./types";
 import type { ownUserSchema, userSchema } from "./schema";
 
 export type UserFilters = {
-  name?: string;
-  lastName?: string;
-  identityDocument?: string;
+  search?: string;
+  searchBy?: string;
   roleId?: number;
   isActive?: boolean;
   page: number;

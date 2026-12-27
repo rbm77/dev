@@ -6,18 +6,21 @@ import { Check, ChevronsUpDown, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PERSON_SEARCH_FIELDS } from "@/lib/enums";
 import { cn } from "@/lib/utils";
 
 export type ComboboxItem = { value: string; label: string; detail?: string };
 
 type EntityComboboxProps = {
-  /** Route Handler that answers `?q=` with `{ items: ComboboxItem[] }`. */
+  /** Route Handler that answers `?q=&by=` with `{ items: ComboboxItem[] }`. */
   endpoint: string;
   value: string;
   selectedLabel?: string;
   onSelect: (item: ComboboxItem | null) => void;
   placeholder?: string;
-  searchPlaceholder?: string;
+  /** Column (PERSON_SEARCH_FIELDS) selected when the search opens. */
+  defaultSearchBy: string;
   allowClear?: boolean;
   disabled?: boolean;
   invalid?: boolean;
@@ -38,7 +41,7 @@ export function EntityCombobox({
   selectedLabel,
   onSelect,
   placeholder = "Buscar…",
-  searchPlaceholder = "Escribe para buscar",
+  defaultSearchBy,
   allowClear = false,
   disabled,
   invalid,
@@ -47,6 +50,7 @@ export function EntityCombobox({
 }: EntityComboboxProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [by, setBy] = useState(defaultSearchBy);
   const [items, setItems] = useState<ComboboxItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +71,7 @@ export function EntityCombobox({
       }
       setLoading(true);
       try {
-        const response = await fetch(`${endpoint}?q=${encodeURIComponent(term)}`, {
+        const response = await fetch(`${endpoint}?q=${encodeURIComponent(term)}&by=${by}`, {
           headers: { Accept: "application/json" },
           signal: controller.signal,
         });
@@ -100,7 +104,7 @@ export function EntityCombobox({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [open, query, endpoint, router]);
+  }, [open, query, by, endpoint, router]);
 
   const choose = (item: ComboboxItem | null) => {
     onSelect(item);
@@ -132,15 +136,34 @@ export function EntityCombobox({
           <ChevronsUpDown className="opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 p-0" align="start">
+      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-80 p-0" align="start">
         <Command shouldFilter={false}>
-          <CommandInput
-            value={query}
-            onValueChange={setQuery}
-            placeholder={searchPlaceholder}
-            maxLength={50}
-            className="text-base md:text-sm"
-          />
+          <div className="flex items-center">
+            <div className="min-w-0 flex-1">
+              <CommandInput
+                value={query}
+                onValueChange={setQuery}
+                placeholder="Escribe para buscar"
+                maxLength={50}
+                className="text-base md:text-sm"
+              />
+            </div>
+            {/* Keep the select's keys away from the results list. */}
+            <div className="pt-1 pr-1" onKeyDown={(event) => event.stopPropagation()}>
+              <Select value={by} onValueChange={setBy}>
+                <SelectTrigger aria-label="Buscar por" className="w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PERSON_SEARCH_FIELDS.map((field) => (
+                    <SelectItem key={field.value} value={field.value}>
+                      {field.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
           <CommandList>
             {loading ? (
               <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">

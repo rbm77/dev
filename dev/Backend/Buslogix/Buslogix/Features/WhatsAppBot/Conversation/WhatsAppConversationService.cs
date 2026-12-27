@@ -149,7 +149,7 @@ namespace Buslogix.Features.WhatsAppBot.Conversation
                 true,
                 isIdentityDocument ? query : null,
                 isIdentityDocument ? null : query,
-                null,
+                PersonSearchField.Name,
                 null,
                 null,
                 1,

@@ -1,3 +1,4 @@
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.Users
 {
@@ -15,9 +16,8 @@ namespace Buslogix.Features.Users
             int companyId,
             int? roleId = null,
             bool? isActive = null,
-            string? identityDocument = null,
-            string? name = null,
-            string? lastName = null,
+            string? search = null,
+            PersonSearchField? searchBy = null,
             int page = 1,
             int pageSize = 20
         );

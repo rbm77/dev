@@ -7,9 +7,8 @@ import type { employeeSchema, salarySchema } from "./schema";
 import type { Salary } from "./types";
 
 export type EmployeeFilters = {
-  name?: string;
-  lastName?: string;
-  identityDocument?: string;
+  search?: string;
+  searchBy?: string;
   isActive?: boolean;
   page: number;
   pageSize: number;

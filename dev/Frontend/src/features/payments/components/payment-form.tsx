@@ -7,6 +7,7 @@ import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
+import { DEFAULT_SEARCH_BY } from "@/lib/enums";
 import { createPayment, updatePayment } from "../actions";
 import { paymentSchema, type PaymentFormValues } from "../schema";
 import type { Payment } from "../types";
@@ -48,7 +49,7 @@ export function PaymentForm({ payment, studentLabel, presetStudent, readOnly = f
             endpoint="/api/lookups/students"
             initialLabel={studentLabel ?? presetStudent?.label}
             placeholder="Buscar estudiante…"
-            searchPlaceholder="Nombre, apellido o identificación"
+            defaultSearchBy={DEFAULT_SEARCH_BY.students}
             disabled={readOnly}
             className="md:col-span-2"
           />

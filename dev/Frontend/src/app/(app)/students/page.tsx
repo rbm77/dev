@@ -15,7 +15,7 @@ import { ActiveBadge } from "@/components/shared/status-badge";
 import { getGradeOptions, getRouteOptions, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { listStudents } from "@/features/students/api";
 import { LIMITS } from "@/lib/db-limits";
-import { ACTIVE_FILTER_OPTIONS } from "@/lib/enums";
+import { ACTIVE_FILTER_OPTIONS, DEFAULT_SEARCH_BY, PERSON_SEARCH_FIELDS } from "@/lib/enums";
 import { fullName } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import {
@@ -23,6 +23,7 @@ import {
   getIdParam,
   getPage,
   getParam,
+  getSearchBy,
   hasFilters,
   PAGE_SIZE,
   paramsKey,
@@ -33,7 +34,7 @@ import { verifySession } from "@/lib/session";
 export const metadata: Metadata = { title: "Estudiantes" };
 
 const PATH = "/students";
-const FILTERS = ["name", "lastName", "identityDocument", "routeId", "gradeId", "isActive"];
+const FILTERS = ["search", "routeId", "gradeId", "isActive"];
 
 export default async function StudentsPage({ searchParams }: PageProps<"/students">) {
   const session = await verifySession();
@@ -62,9 +63,13 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
       />
       <FilterBar
         fields={[
-          { type: "search", name: "name", label: "Buscar por nombre", maxLength: LIMITS.student.name },
-          { type: "text", name: "lastName", label: "Apellidos", maxLength: LIMITS.student.lastName },
-          { type: "text", name: "identityDocument", label: "Identificación exacta", maxLength: LIMITS.student.identityDocument },
+          {
+            type: "search",
+            name: "search",
+            label: "Buscar estudiante",
+            maxLength: LIMITS.search.text,
+            by: { name: "searchBy", options: PERSON_SEARCH_FIELDS, defaultValue: DEFAULT_SEARCH_BY.students },
+          },
           { type: "select", name: "routeId", label: "Ruta", options: routeOptions },
           { type: "select", name: "gradeId", label: "Grado", options: gradeOptions },
           { type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS },
@@ -81,9 +86,8 @@ async function StudentsResults({ params }: { params: SearchParams }) {
   const page = getPage(params);
   const [data, routes, grades] = await Promise.all([
     listStudents({
-      name: getParam(params, "name", LIMITS.student.name),
-      lastName: getParam(params, "lastName", LIMITS.student.lastName),
-      identityDocument: getParam(params, "identityDocument", LIMITS.student.identityDocument),
+      search: getParam(params, "search", LIMITS.search.text),
+      searchBy: getSearchBy(params, PERSON_SEARCH_FIELDS, DEFAULT_SEARCH_BY.students),
       routeId: getIdParam(params, "routeId"),
       gradeId: getIdParam(params, "gradeId"),
       isActive: getBoolParam(params, "isActive"),

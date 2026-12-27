@@ -34,6 +34,12 @@ export function getDateParam(params: SearchParams, key: string): string | undefi
   return value && isIsoDate(value) ? value : undefined;
 }
 
+/** Column chosen for the text search, or the default one of that search. */
+export function getSearchBy(params: SearchParams, options: readonly { value: string }[], defaultValue: string): string {
+  const value = getParam(params, "searchBy");
+  return options.some((option) => option.value === value) ? value! : defaultValue;
+}
+
 /** Allowed value of an enum-like param (e.g. tabs). */
 export function getOptionParam<T extends string>(params: SearchParams, key: string, options: readonly T[]): T | undefined {
   const value = getParam(params, key);

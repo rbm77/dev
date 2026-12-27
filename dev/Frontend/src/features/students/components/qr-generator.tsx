@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EmptyState } from "@/components/shared/empty-state";
 import { EntityCombobox } from "@/components/shared/entity-combobox";
 import { NUMBER_LIMITS } from "@/lib/db-limits";
+import { DEFAULT_SEARCH_BY } from "@/lib/enums";
 import { generateQrCodes } from "../actions";
 import type { QrCode } from "../types";
 
@@ -56,7 +57,7 @@ export function QrGenerator() {
             label="Agregar estudiante"
             value=""
             placeholder={selected.length >= MAX ? "Límite alcanzado" : "Agregar estudiante…"}
-            searchPlaceholder="Nombre, apellido o identificación"
+            defaultSearchBy={DEFAULT_SEARCH_BY.students}
             disabled={selected.length >= MAX}
             onSelect={(item) => item && add(Number(item.value), item.label)}
           />

@@ -12,15 +12,15 @@ import { Pagination } from "@/components/shared/pagination";
 import { ActiveBadge } from "@/components/shared/status-badge";
 import { listVehicles } from "@/features/vehicles/api";
 import { LIMITS } from "@/lib/db-limits";
-import { ACTIVE_FILTER_OPTIONS } from "@/lib/enums";
+import { ACTIVE_FILTER_OPTIONS, DEFAULT_SEARCH_BY, VEHICLE_SEARCH_FIELDS } from "@/lib/enums";
 import { can } from "@/lib/permissions";
-import { getBoolParam, getPage, getParam, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getBoolParam, getPage, getParam, getSearchBy, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Vehículos" };
 
 const PATH = "/vehicles";
-const FILTERS = ["licensePlate", "make", "model", "isActive"];
+const FILTERS = ["search", "isActive"];
 
 export default async function VehiclesPage({ searchParams }: PageProps<"/vehicles">) {
   const session = await verifySession();
@@ -38,9 +38,13 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/vehicle
       />
       <FilterBar
         fields={[
-          { type: "search", name: "licensePlate", label: "Placa exacta", maxLength: LIMITS.vehicle.licensePlate },
-          { type: "text", name: "make", label: "Marca", maxLength: LIMITS.vehicle.make },
-          { type: "text", name: "model", label: "Modelo", maxLength: LIMITS.vehicle.model },
+          {
+            type: "search",
+            name: "search",
+            label: "Buscar vehículo",
+            maxLength: LIMITS.search.text,
+            by: { name: "searchBy", options: VEHICLE_SEARCH_FIELDS, defaultValue: DEFAULT_SEARCH_BY.vehicles },
+          },
           { type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS },
         ]}
       />
@@ -54,9 +58,8 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/vehicle
 async function VehiclesResults({ params }: { params: SearchParams }) {
   const page = getPage(params);
   const data = await listVehicles({
-    licensePlate: getParam(params, "licensePlate", LIMITS.vehicle.licensePlate)?.toUpperCase(),
-    make: getParam(params, "make", LIMITS.vehicle.make),
-    model: getParam(params, "model", LIMITS.vehicle.model),
+    search: getParam(params, "search", LIMITS.search.text),
+    searchBy: getSearchBy(params, VEHICLE_SEARCH_FIELDS, DEFAULT_SEARCH_BY.vehicles),
     isActive: getBoolParam(params, "isActive"),
     page,
     pageSize: PAGE_SIZE,

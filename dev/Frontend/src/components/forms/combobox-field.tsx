@@ -14,7 +14,7 @@ type ComboboxFieldProps<T extends FieldValues> = {
   /** Label of the value the form starts with (edit forms). */
   initialLabel?: string;
   placeholder?: string;
-  searchPlaceholder?: string;
+  defaultSearchBy: string;
   description?: string;
   required?: boolean;
   disabled?: boolean;
@@ -29,7 +29,7 @@ export function ComboboxField<T extends FieldValues>({
   endpoint,
   initialLabel,
   placeholder,
-  searchPlaceholder,
+  defaultSearchBy,
   description,
   required,
   disabled,
@@ -55,7 +55,7 @@ export function ComboboxField<T extends FieldValues>({
         value={field.value ? String(field.value) : ""}
         selectedLabel={selectedLabel}
         placeholder={placeholder}
-        searchPlaceholder={searchPlaceholder}
+        defaultSearchBy={defaultSearchBy}
         disabled={disabled}
         invalid={fieldState.invalid}
         onSelect={(item) => {

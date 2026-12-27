@@ -14,6 +14,23 @@ export const INCIDENT_TYPES = [
   { value: "5", label: "Evento de seguridad" },
 ] as const;
 
+/** Column where the API looks for the search text (PersonSearchField). */
+export const PERSON_SEARCH_FIELDS = [
+  { value: "1", label: "Nombre" },
+  { value: "2", label: "Apellidos" },
+  { value: "3", label: "Identificación" },
+] as const;
+
+/** Column where the API looks for the search text (VehicleSearchField). */
+export const VEHICLE_SEARCH_FIELDS = [
+  { value: "1", label: "Placa" },
+  { value: "2", label: "Marca" },
+  { value: "3", label: "Modelo" },
+] as const;
+
+/** Column selected by default in each search; a frontend-only convenience. */
+export const DEFAULT_SEARCH_BY = { students: "2", employees: "2", users: "2", vehicles: "1" } as const;
+
 /** "Estado" filter; the adjective agrees with "estado" for every module. */
 export const ACTIVE_FILTER_OPTIONS = [
   { value: "true", label: "Activo" },

@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using static Buslogix.Common.Shared.Enums;
 
 namespace Buslogix.Features.Students
 {
@@ -32,15 +33,15 @@ namespace Buslogix.Features.Students
             int companyId,
             bool? isActive,
             string? identityDocument,
-            string? name,
-            string? lastName,
+            string? search,
+            PersonSearchField? searchBy,
             int? routeId,
             int? gradeId,
             int page,
             int pageSize
         )
         {
-            return await studentRepository.GetStudents(companyId, isActive, identityDocument, name, lastName, routeId, gradeId, page, pageSize);
+            return await studentRepository.GetStudents(companyId, isActive, identityDocument, search, searchBy, routeId, gradeId, page, pageSize);
         }
 
         public async Task<int> InsertStudent(int companyId, Student student)

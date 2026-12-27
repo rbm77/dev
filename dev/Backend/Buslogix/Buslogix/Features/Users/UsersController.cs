@@ -45,15 +45,14 @@ namespace Buslogix.Features.Users
         public async Task<IActionResult> GetUsers(
             [FromQuery] int? roleId = null,
             [FromQuery] bool? isActive = null,
-            [FromQuery] string? identityDocument = null,
-            [FromQuery] string? name = null,
-            [FromQuery] string? lastName = null,
+            [FromQuery] string? search = null,
+            [FromQuery] PersonSearchField? searchBy = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20)
         {
             int companyId = HttpContext.GetCompanyId();
             PagedResult<User> users = await userService.GetUsers(
-                companyId, roleId, isActive, identityDocument, name, lastName, page, pageSize);
+                companyId, roleId, isActive, search, searchBy, page, pageSize);
             return Ok(users);
         }
 

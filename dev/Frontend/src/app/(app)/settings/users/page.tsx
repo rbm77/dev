@@ -13,7 +13,7 @@ import { ActiveBadge } from "@/components/shared/status-badge";
 import { getRoleOptions, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { listUsers } from "@/features/users/api";
 import { LIMITS } from "@/lib/db-limits";
-import { ACTIVE_FILTER_OPTIONS } from "@/lib/enums";
+import { ACTIVE_FILTER_OPTIONS, DEFAULT_SEARCH_BY, PERSON_SEARCH_FIELDS } from "@/lib/enums";
 import { fullName } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import {
@@ -21,6 +21,7 @@ import {
   getIdParam,
   getPage,
   getParam,
+  getSearchBy,
   hasFilters,
   PAGE_SIZE,
   paramsKey,
@@ -31,7 +32,7 @@ import { verifySession } from "@/lib/session";
 export const metadata: Metadata = { title: "Usuarios" };
 
 const PATH = "/settings/users";
-const FILTERS = ["name", "lastName", "identityDocument", "roleId", "isActive"];
+const FILTERS = ["search", "roleId", "isActive"];
 
 export default async function UsersPage({ searchParams }: PageProps<"/settings/users">) {
   const session = await verifySession();
@@ -50,13 +51,12 @@ export default async function UsersPage({ searchParams }: PageProps<"/settings/u
       />
       <FilterBar
         fields={[
-          { type: "search", name: "name", label: "Buscar por nombre", maxLength: LIMITS.personalData.name },
-          { type: "text", name: "lastName", label: "Apellidos", maxLength: LIMITS.personalData.lastName },
           {
-            type: "text",
-            name: "identityDocument",
-            label: "Identificación exacta",
-            maxLength: LIMITS.personalData.identityDocument,
+            type: "search",
+            name: "search",
+            label: "Buscar usuario",
+            maxLength: LIMITS.search.text,
+            by: { name: "searchBy", options: PERSON_SEARCH_FIELDS, defaultValue: DEFAULT_SEARCH_BY.users },
           },
           { type: "select", name: "roleId", label: "Rol", options: roleOptions },
           { type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS },
@@ -73,9 +73,8 @@ async function UsersResults({ params }: { params: SearchParams }) {
   const page = getPage(params);
   const [data, roles] = await Promise.all([
     listUsers({
-      name: getParam(params, "name", LIMITS.personalData.name),
-      lastName: getParam(params, "lastName", LIMITS.personalData.lastName),
-      identityDocument: getParam(params, "identityDocument", LIMITS.personalData.identityDocument),
+      search: getParam(params, "search", LIMITS.search.text),
+      searchBy: getSearchBy(params, PERSON_SEARCH_FIELDS, DEFAULT_SEARCH_BY.users),
       roleId: getIdParam(params, "roleId"),
       isActive: getBoolParam(params, "isActive"),
       page,

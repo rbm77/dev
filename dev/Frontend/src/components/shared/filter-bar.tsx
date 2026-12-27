@@ -13,9 +13,11 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 
 export type FilterOption = { value: string; label: string };
 
+/** Select next to the search text that tells which column to search in. */
+type SearchByOption = { name: string; options: readonly FilterOption[]; defaultValue: string };
+
 export type FilterField =
-  | { type: "search"; name: string; label: string; placeholder?: string; maxLength: number }
-  | { type: "text"; name: string; label: string; placeholder?: string; maxLength: number }
+  | { type: "search"; name: string; label: string; placeholder?: string; maxLength: number; by?: SearchByOption }
   | { type: "select"; name: string; label: string; options: readonly FilterOption[]; allLabel?: string }
   | { type: "date"; name: string; label: string };
 
@@ -76,12 +78,16 @@ export function FilterBar({ fields }: FilterBarProps) {
   const activeFilters = filters.filter((field) => searchParams.get(field.name)).length;
   const anyActive = activeFilters > 0 || (search !== undefined && Boolean(searchParams.get(search.name)));
 
-  const clearAll = () => updateParams(Object.fromEntries(fields.map((field) => [field.name, ""])));
+  const clearAll = () =>
+    updateParams({
+      ...Object.fromEntries(fields.map((field) => [field.name, ""])),
+      ...(search?.by && { [search.by.name]: "" }),
+    });
 
   return (
     <div className="mb-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
       <div className="flex gap-2 md:contents">
-        {search && <DebouncedTextFilter field={search} updateParams={updateParams} className="flex-1 md:w-72 md:flex-none" />}
+        {search && <SearchFilter field={search} updateParams={updateParams} />}
         {filters.length > 0 && (
           <MobileFilters fields={filters} activeCount={activeFilters} updateParams={updateParams} />
         )}
@@ -89,11 +95,7 @@ export function FilterBar({ fields }: FilterBarProps) {
 
       {filters.map((field) => (
         <div key={field.name} className="hidden md:block">
-          {field.type === "text" ? (
-            <DebouncedTextFilter field={field} updateParams={updateParams} className="w-56" />
-          ) : (
-            <ImmediateFilter field={field} updateParams={updateParams} />
-          )}
+          <ImmediateFilter field={field} updateParams={updateParams} />
         </div>
       ))}
 
@@ -110,16 +112,29 @@ export function FilterBar({ fields }: FilterBarProps) {
 type FieldControlProps<F extends FilterField> = {
   field: F;
   updateParams: (changes: Record<string, string>) => void;
-  className?: string;
 };
 
-function DebouncedTextFilter({
-  field,
-  updateParams,
-  className,
-}: FieldControlProps<Extract<FilterField, { type: "search" | "text" }>>) {
+function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterField, { type: "search" }>>) {
   const { value, setValue, applied, markApplied } = useParamValue(field.name);
-  const isSearch = field.type === "search";
+  const urlBy = useSearchParams().get(field.by?.name ?? "") ?? "";
+  const [lastUrlBy, setLastUrlBy] = useState(urlBy);
+  const [by, setBy] = useState(urlBy || field.by?.defaultValue || "");
+  const byName = field.by?.name;
+
+  // Follow changes made elsewhere (clear, back button).
+  if (urlBy !== lastUrlBy) {
+    setLastUrlBy(urlBy);
+    setBy(urlBy || field.by?.defaultValue || "");
+  }
+
+  const changeBy = (next: string) => {
+    setBy(next);
+    const text = value.trim();
+    // Without text there is nothing to search yet; the column travels with the text.
+    if (text && byName) {
+      updateParams({ [field.name]: text, [byName]: next });
+    }
+  };
 
   useEffect(() => {
     const trimmed = value.trim();
@@ -128,18 +143,16 @@ function DebouncedTextFilter({
     }
     const timer = setTimeout(() => {
       markApplied(trimmed);
-      updateParams({ [field.name]: trimmed });
+      updateParams({ [field.name]: trimmed, ...(byName && { [byName]: by }) });
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [value, applied, markApplied, updateParams, field.name]);
+  }, [value, applied, markApplied, updateParams, field.name, byName, by]);
 
   const input = (
-    <InputGroup className={isSearch ? className : undefined}>
-      {isSearch && (
-        <InputGroupAddon>
-          <Search aria-hidden />
-        </InputGroupAddon>
-      )}
+    <InputGroup className="flex-1 md:w-72 md:flex-none">
+      <InputGroupAddon>
+        <Search aria-hidden />
+      </InputGroupAddon>
       <InputGroupInput
         type="search"
         enterKeyHint="search"
@@ -159,15 +172,26 @@ function DebouncedTextFilter({
     </InputGroup>
   );
 
-  if (isSearch) {
+  if (!field.by) {
     return input;
   }
 
   return (
-    <Field className={className}>
-      <FieldLabel className="text-xs text-muted-foreground">{field.label}</FieldLabel>
+    <div className="flex flex-1 flex-col gap-2 sm:flex-row md:flex-none">
       {input}
-    </Field>
+      <Select value={by} onValueChange={changeBy}>
+        <SelectTrigger aria-label="Buscar por" className="w-full sm:w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {field.by.options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 
@@ -275,9 +299,7 @@ function MobileFilters({ fields, activeCount, updateParams }: MobileFiltersProps
                 ) : (
                   <Input
                     id={`mobile-filter-${field.name}`}
-                    type={field.type === "date" ? "date" : "text"}
-                    maxLength={field.type === "date" ? undefined : field.maxLength}
-                    placeholder={field.type === "date" ? undefined : field.placeholder}
+                    type="date"
                     value={draft[field.name] ?? ""}
                     onChange={(event) => setField(field.name, event.target.value)}
                   />

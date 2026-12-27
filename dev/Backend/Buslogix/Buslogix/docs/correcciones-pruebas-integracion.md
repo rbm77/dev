@@ -128,7 +128,7 @@ Estados: **Pendiente** · **En entrevista** · **Aprobado** · **Corregido** · 
 | C3 | Listas con `amount: 0`: `/custom-transports/pending` y `completed`; `/payment-period-requests` (también `daysToNextPayment: 0`). | Corregido: las listas traen el monto y los días reales, y la pantalla los muestra |
 | C4 | PAG-12: sin STUDENT.READ el buscador muestra "Sin resultados." en vez de avisar del permiso. | Corregido: el buscador avisa si falta el permiso o si la búsqueda falló |
 | C5 | MANT-07: el formulario de un mantenimiento completado no muestra la fecha. | Ya corregido con el commit `54f0b57`: al completar se conserva la fecha programada y el formulario la muestra (comprobado también en transportes especiales). Los registros completados antes de ese cambio no la tienen, y en ellos el campo no aparece |
-| C6 | Buscador de QR: un término con dígitos se trata como cédula y no busca por nombre. | Pendiente |
+| C6 | Buscador de QR: un término con dígitos se trata como cédula y no busca por nombre. | Corregido: se escribe un texto y se elige al lado la columna donde buscarlo con `LIKE` (nombre, apellidos o identificación; en vehículos: placa, marca o modelo). Cada búsqueda abre con una columna por defecto, definida solo en el frontend: apellidos, y placa en vehículos. Aplica al buscador y a las listas de estudiantes, empleados, usuarios y vehículos. El bot de WhatsApp no cambia |
 | C7 | UI-02: `page=99` muestra "Aún no hay vehículos registrados" y "Página 2 de 2". | Pendiente |
 | C8 | UI-04: la página no encontrada responde HTTP 200 (`loading.tsx` inicia el streaming antes de `notFound()`). | Pendiente |
 | C9 | UI-05: varios clics en el mismo instante crean registros duplicados. | Pendiente |

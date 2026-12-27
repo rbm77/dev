@@ -18,6 +18,20 @@
             SecurityEvent = 5
         }
 
+        public enum PersonSearchField
+        {
+            Name = 1,
+            LastName = 2,
+            IdentityDocument = 3
+        }
+
+        public enum VehicleSearchField
+        {
+            LicensePlate = 1,
+            Make = 2,
+            Model = 3
+        }
+
         public enum LogType
         {
             Info = 1,
