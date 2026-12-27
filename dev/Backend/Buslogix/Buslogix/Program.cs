@@ -6,6 +6,7 @@ using Buslogix.Features.PaymentMatching.Abstractions;
 using Buslogix.Features.MessageExtraction;
 using Buslogix.Features.MessageExtraction.Abstractions;
 using Buslogix.Features.WhatsAppBot;
+using Buslogix.Features.WhatsAppBot.Configuration;
 using Buslogix.Common.BackgroundJobs;
 using Buslogix.Common.Llm;
 using Buslogix.Common.Logging;
@@ -225,6 +226,13 @@ builder.Services.AddSingleton<IHostedService>(sp => new TriggerWorker(
     sp.GetRequiredService<ILogHandler>()));
 
 WebApplication app = builder.Build();
+
+// WhatsApp is optional, so a missing key does not stop the startup.
+List<string> whatsAppWarnings = (builder.Configuration.GetSection("WhatsApp").Get<WhatsAppOptions>() ?? new WhatsAppOptions()).GetMissingKeyWarnings();
+if (whatsAppWarnings.Count > 0)
+{
+    Log.Warning($"Incomplete WhatsApp configuration. {string.Join(" ", whatsAppWarnings)}");
+}
 
 app.UseMiddleware<RequestIdMiddleware>();
 app.UseMiddleware<ExceptionMiddleware>();

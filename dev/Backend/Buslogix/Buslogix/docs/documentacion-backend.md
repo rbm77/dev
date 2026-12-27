@@ -628,7 +628,7 @@ sequenceDiagram
 | `ServiceApiKeys` | Las claves de los 7 servicios automáticos. Son obligatorias y distintas entre sí: si alguna está vacía, falta o se repite, el sistema deja el error en el log y no arranca |
 | `LlmFallback:ApiKey` | Clave de Anthropic para usar la IA (obligatoria: sin ella el sistema no arranca) |
 | `LlmFallback:Model` y `PromptTemplate` | Modelo de IA y la instrucción usada para leer avisos bancarios |
-| `WhatsApp:VerifyToken`, `AppSecret`, `ApiVersion` | Conexión con WhatsApp Business (verificación del webhook y de las firmas) |
+| `WhatsApp:VerifyToken`, `AppSecret`, `ApiVersion` | Conexión con WhatsApp Business (verificación del webhook y de las firmas). `VerifyToken` y `AppSecret` son obligatorias para usar WhatsApp: sin la primera, Meta no puede verificar el webhook (403); sin la segunda, se rechazan todos los mensajes (401). Si falta alguna, el sistema arranca igual y deja una advertencia en el log |
 | `extraction-patterns.json` | Plantillas de mensajes bancarios conocidos |
 | `FileLogging` | Ubicación y cantidad de días de los logs |
 
