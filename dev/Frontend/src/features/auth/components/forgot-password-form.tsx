@@ -58,6 +58,9 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={onSubmit} noValidate>
       <FieldGroup className="gap-5">
+        <p className="text-base text-pretty text-muted-foreground">
+          Se generará una contraseña temporal. El administrador de tu empresa te la entregará.
+        </p>
         {formError && (
           <Alert variant="destructive">
             <AlertCircle aria-hidden />
@@ -82,12 +85,12 @@ export function ForgotPasswordForm() {
           <FieldError errors={[errors.username]} />
         </Field>
 
-        <div className="flex flex-col gap-2">
+        <div className="-mb-2 flex flex-col gap-1">
           <Button type="submit" size="lg" className="w-full" disabled={isPending}>
             {isPending && <Loader2 className="animate-spin" aria-hidden />}
             {isPending ? "Enviando…" : "Restablecer contraseña"}
           </Button>
-          <Button asChild variant="ghost" size="lg" className="w-full">
+          <Button asChild variant="link" size="lg" className="w-full">
             <Link href="/login">Volver a iniciar sesión</Link>
           </Button>
         </div>

@@ -46,7 +46,7 @@ Los tonos parten de los colores medidos en las dos imágenes de BM Code, ajustad
 | Blanco cálido | `#FDFCFA` | Fondo de la aplicación. Es el tono que predomina |
 | Blanco | `#FFFFFF` | Tarjetas, tablas, formularios y ventanas |
 | Marfil | `#F7F0E5` | Solo detalles: pestañas, opción activa del menú, elementos al pasar el cursor |
-| Blanco lino | `#FAF6EF` | Encabezado de las tablas, con una línea `#DDD4C8` debajo (elegido al revisar la etapa 1) |
+| Blanco lino | `#FAF6EF` | Encabezado de las tablas, con una línea `#DDD4C8` debajo (elegido al revisar la etapa 1), y campos bloqueados |
 | Línea | `#E8E0D5` | Bordes y divisiones decorativas |
 | Borde de campo | `#94826F` | Contorno de campos y controles |
 | Gris cálido | `#675A50` | Texto secundario |
@@ -206,7 +206,7 @@ El orden va de lo que afecta a todo hacia lo más específico, y pone antes lo q
 |---|---|---|---|
 | 0 | Base visual y componentes | — | Aprobada |
 | 1 | Navegación, inicio y pantallas del sistema | 1 | Aprobada |
-| 2 | Acceso y perfil | 3 | Pendiente |
+| 2 | Acceso y perfil | 3 | Aprobada |
 | 3 | Cobros diarios | 5 | Pendiente |
 | 4 | Estudiantes, rutas y grados | 6 | Pendiente |
 | 5 | Configuración de cobros | 12 | Pendiente |

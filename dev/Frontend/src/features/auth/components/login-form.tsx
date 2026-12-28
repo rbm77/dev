@@ -63,15 +63,7 @@ export function LoginForm({ next }: { next?: string }) {
         </Field>
 
         <Field data-invalid={!!errors.password}>
-          <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-            <Link
-              href="/forgot-password"
-              className="text-sm text-link underline-offset-4 hover:underline"
-            >
-              ¿Olvidaste tu contraseña?
-            </Link>
-          </div>
+          <FieldLabel htmlFor="password">Contraseña</FieldLabel>
           <PasswordInput
             id="password"
             autoComplete="current-password"
@@ -82,10 +74,15 @@ export function LoginForm({ next }: { next?: string }) {
           <FieldError errors={[errors.password]} />
         </Field>
 
-        <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-          {isPending && <Loader2 className="animate-spin" aria-hidden />}
-          {isPending ? "Ingresando…" : "Ingresar"}
-        </Button>
+        <div className="-mb-2 flex flex-col gap-1">
+          <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+            {isPending && <Loader2 className="animate-spin" aria-hidden />}
+            {isPending ? "Ingresando…" : "Ingresar"}
+          </Button>
+          <Button asChild variant="link" size="lg" className="w-full">
+            <Link href="/forgot-password">¿Olvidaste tu contraseña?</Link>
+          </Button>
+        </div>
       </FieldGroup>
     </form>
   );

@@ -3,8 +3,8 @@
 import { TextField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { PersonalDataFields } from "@/components/forms/personal-data-fields";
-import { SubmitButton } from "@/components/forms/submit-button";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
 import { personalDataDefaults } from "@/lib/schemas";
 import { updateProfile } from "../actions";
@@ -22,11 +22,8 @@ export function ProfileForm({ user, readOnly }: { user: User; readOnly: boolean 
   return (
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="min-w-0">
-        <FormSection
-          title="Mis datos"
-          description="Información de tu cuenta y de contacto."
-          footer={!readOnly && <SubmitButton pending={pending} label="Guardar cambios" />}
-        >
+        <FormSection title="Datos personales">
+          <PersonalDataFields control={control} />
           <TextField
             control={control}
             name="username"
@@ -36,9 +33,9 @@ export function ProfileForm({ user, readOnly }: { user: User; readOnly: boolean 
             autoComplete="username"
             description="Lo usas para iniciar sesión."
           />
-          <PersonalDataFields control={control} />
         </FormSection>
       </fieldset>
+      {!readOnly && <FormActions submitLabel="Guardar cambios" pending={pending} />}
     </form>
   );
 }
