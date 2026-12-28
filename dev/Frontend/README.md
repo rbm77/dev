@@ -51,6 +51,7 @@ public/sw.js       service worker: solo cachea assets estáticos y la página /o
 
 ## Convenciones
 
+- **Diseño**: colores, componentes y preferencias están en [docs/diseno.md](docs/diseno.md). Léelo antes de cambiar una pantalla.
 - **Lecturas**: Server Components que llaman a `features/<x>/api.ts`.
 - **Escrituras**: Server Actions que hacen tres cosas:
   1. vuelven a validar la entrada con el mismo esquema zod del formulario;
