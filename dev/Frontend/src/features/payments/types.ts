@@ -1,8 +1,5 @@
-/** GET /payments — the list does not include the amount. */
-export type PaymentListItem = { id: number; date?: string; studentId: number; receiptReference?: string };
-
-/** GET /payments/{id} */
-export type Payment = PaymentListItem & { amount: number };
+/** GET /payments and /payments/{id} (full row in both). */
+export type Payment = { id: number; date?: string; amount: number; studentId: number; receiptReference?: string };
 
 /** GET /payment-requests and /payment-requests/{id} (full row in both). */
 export type PaymentRequest = {

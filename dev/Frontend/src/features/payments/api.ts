@@ -3,13 +3,13 @@ import "server-only";
 import type * as z from "zod";
 import { apiCreate, apiGet, apiGetOptional, apiPostJson, apiSend, type Paged } from "@/lib/api";
 import type { paymentSchema } from "./schema";
-import type { Debtor, Payment, PaymentListItem, PaymentRequest } from "./types";
+import type { Debtor, Payment, PaymentRequest } from "./types";
 
 // Payments
 export type PaymentFilters = { date?: string; studentId?: number; receiptReference?: string; page: number; pageSize: number };
 
 export function listPayments(filters: PaymentFilters) {
-  return apiGet<Paged<PaymentListItem>>("/payments", filters);
+  return apiGet<Paged<Payment>>("/payments", filters);
 }
 
 export function getPayment(id: number) {

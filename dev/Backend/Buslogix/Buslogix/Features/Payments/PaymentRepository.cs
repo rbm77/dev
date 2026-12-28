@@ -50,8 +50,9 @@ namespace Buslogix.Features.Payments
                 {
                     Id = reader.GetInt64OrDefault(0),
                     Date = reader.GetDateTimeOrDefault(1),
-                    StudentId = reader.GetInt32OrDefault(2),
-                    ReceiptReference = reader.GetStringOrDefault(3)
+                    Amount = reader.GetDecimalOrDefault(2),
+                    StudentId = reader.GetInt32OrDefault(3),
+                    ReceiptReference = reader.GetStringOrDefault(4)
                 }, parameters);
 
             return new PagedResult<Payment>

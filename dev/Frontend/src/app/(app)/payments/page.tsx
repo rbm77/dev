@@ -5,7 +5,7 @@ import { ActiveFilter } from "@/components/shared/active-filter";
 import { CreateButton } from "@/components/shared/create-button";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
-import { DateText } from "@/components/shared/formatted";
+import { DateText, Money } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
 import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
@@ -92,7 +92,14 @@ async function PaymentsResults({ params }: { params: SearchParams }) {
         caption="Pagos"
         columns={[
           { key: "student", header: "Estudiante", primary: true, cell: (payment) => labelOf(students, payment.studentId) },
-          { key: "date", mobile: "aside", header: "Fecha", cell: (payment) => <DateText value={payment.date} /> },
+          {
+            key: "amount",
+            mobile: "aside",
+            header: "Monto",
+            className: "text-right",
+            cell: (payment) => <Money value={payment.amount} className="font-semibold" />,
+          },
+          { key: "date", mobile: "plain", header: "Fecha", cell: (payment) => <DateText value={payment.date} /> },
           { key: "reference", header: "Referencia", cell: (payment) => payment.receiptReference ?? "—" },
         ]}
         empty={

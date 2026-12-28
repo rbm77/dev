@@ -2596,6 +2596,7 @@ BEGIN
     SELECT
         p.id,
         p.`date`,
+        p.amount,
         p.student_id,
         prr.receipt_reference
       FROM `payment` p
