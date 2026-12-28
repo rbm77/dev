@@ -87,7 +87,7 @@ flowchart LR
     LECT -.-> LOGS
 ```
 
-**Tecnología (solo como referencia):** .NET 9 (C#), base de datos MySQL con la mayor parte de las reglas de negocio en *procedimientos almacenados*, WhatsApp Business (API de Meta), Gmail por IMAP, y Claude de Anthropic como inteligencia artificial.
+**Tecnología (solo como referencia):** .NET 11 (C#), base de datos MySQL con la mayor parte de las reglas de negocio en *procedimientos almacenados*, WhatsApp Business (API de Meta), Gmail por IMAP, y Claude de Anthropic como inteligencia artificial.
 
 ---
 
