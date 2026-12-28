@@ -36,7 +36,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --color-table-header: var(--table-header);
+  --color-field-locked: var(--field-locked);
   --color-table-header-border: var(--table-header-border);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -57,7 +57,7 @@
   --foreground: #211a17;
   --card: #ffffff;
   --card-foreground: #211a17;
-  --table-header: #faf6ef;
+  --field-locked: #faf6ef;
   --table-header-border: #ddd4c8;
   --popover: #ffffff;
   --popover-foreground: #211a17;

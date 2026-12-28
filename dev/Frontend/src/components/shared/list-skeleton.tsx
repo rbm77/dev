@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function ResultsSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <div aria-busy="true" aria-label="Cargando resultados" className="divide-y overflow-hidden rounded-xl border bg-card">
-      <div className="hidden h-11 border-b-table-header-border bg-table-header md:block" />
+      <div className="hidden h-11 border-b-table-header-border md:block" />
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex h-[4.75rem] flex-col justify-center gap-2 px-4 md:h-12">
           <Skeleton className="h-4 w-2/5" />

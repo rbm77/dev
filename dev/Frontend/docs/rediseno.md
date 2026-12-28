@@ -44,9 +44,9 @@ Los tonos parten de los colores medidos en las dos imágenes de BM Code, ajustad
 | Nombre | Color | Uso |
 |---|---|---|
 | Blanco cálido | `#FDFCFA` | Fondo de la aplicación. Es el tono que predomina |
-| Blanco | `#FFFFFF` | Tarjetas, tablas, formularios y ventanas |
+| Blanco | `#FFFFFF` | Tarjetas, tablas (también su encabezado), formularios y ventanas |
 | Marfil | `#F7F0E5` | Solo detalles: pestañas, opción activa del menú, elementos al pasar el cursor |
-| Blanco lino | `#FAF6EF` | Encabezado de las tablas, con una línea `#DDD4C8` debajo (elegido al revisar la etapa 1), y campos bloqueados |
+| Blanco lino | `#FAF6EF` | Campos bloqueados |
 | Línea | `#E8E0D5` | Bordes y divisiones decorativas |
 | Borde de campo | `#94826F` | Contorno de campos y controles |
 | Gris cálido | `#675A50` | Texto secundario |
@@ -174,7 +174,7 @@ El rasgo propio del diseño es la **barra superior carbón** sobre una pantalla 
 
 - **Barra superior carbón**, de lado a lado, con la marca y el usuario.
 - **Menú lateral claro**, fijo, con los mismos grupos y nombres que en el celular.
-- **Tablas:** encabezado blanco lino con texto carbón y una línea fina neutra debajo, visible al bajar; filas de 48 px y toda la fila lleva al detalle.
+- **Tablas:** encabezado blanco como las filas, con texto carbón en negrita, una línea fina `#DDD4C8` y una sombra leve debajo, visible al bajar (elegido después de la etapa 3); filas de 48 px y toda la fila lleva al detalle.
 - **Formularios:** ancho limitado y dos columnas solo para campos cortos relacionados.
 - **Detalles:** se aprovecha el ancho con el contenido principal y una columna lateral de resumen, cuando haya datos que lo justifiquen.
 
