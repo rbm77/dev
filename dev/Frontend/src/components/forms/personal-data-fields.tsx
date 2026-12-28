@@ -2,7 +2,7 @@
 
 import type { Control, FieldValues, Path } from "react-hook-form";
 import { LIMITS } from "@/lib/db-limits";
-import { TextField } from "./fields";
+import { PhoneField, TextField } from "./fields";
 
 type PersonalDataFieldsProps<T extends FieldValues> = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches react-hook-form's own Control default
@@ -19,7 +19,7 @@ export function PersonalDataFields<T extends FieldValues>({ control, disabled }:
       <TextField control={control} name={name("name")} label="Nombre" required maxLength={LIMITS.personalData.name} autoComplete="given-name" disabled={disabled} />
       <TextField control={control} name={name("lastName")} label="Apellidos" required maxLength={LIMITS.personalData.lastName} autoComplete="family-name" disabled={disabled} />
       <TextField control={control} name={name("identityDocument")} label="Identificación" required maxLength={LIMITS.personalData.identityDocument} disabled={disabled} />
-      <TextField control={control} name={name("phoneNumber")} label="Teléfono" type="tel" inputMode="tel" maxLength={LIMITS.personalData.phoneNumber} autoComplete="tel" disabled={disabled} />
+      <PhoneField control={control} name={name("phoneNumber")} label="Teléfono" maxLength={LIMITS.personalData.phoneNumber} autoComplete="tel" disabled={disabled} />
       <TextField control={control} name={name("email")} label="Correo electrónico" type="email" inputMode="email" maxLength={LIMITS.personalData.email} autoComplete="email" disabled={disabled} />
       <TextField control={control} name={name("address")} label="Dirección" maxLength={LIMITS.personalData.address} autoComplete="street-address" disabled={disabled} />
     </>

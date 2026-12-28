@@ -43,13 +43,13 @@ export function StudentForm({ student, routeOptions, gradeOptions, readOnly = fa
   return (
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
-        <FormSection title="Datos del estudiante">
+        <FormSection title="Datos personales">
           <TextField control={control} name="name" label="Nombre" required maxLength={LIMITS.student.name} />
           <TextField control={control} name="lastName" label="Apellidos" required maxLength={LIMITS.student.lastName} />
           <TextField control={control} name="identityDocument" label="Identificación" maxLength={LIMITS.student.identityDocument} />
           <TextField control={control} name="address" label="Dirección" maxLength={LIMITS.student.address} />
         </FormSection>
-        <FormSection title="Transporte y nivel">
+        <FormSection title="Ruta y grado">
           <SelectField control={control} name="routeId" label="Ruta" required options={routeOptions} />
           <SelectField control={control} name="gradeId" label="Grado" required options={gradeOptions} />
           <SwitchField

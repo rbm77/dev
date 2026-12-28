@@ -13,7 +13,7 @@ export const MESSAGES = {
   required: "Este campo es obligatorio.",
   maxChars: (max: number) => `Máximo ${max} caracteres.`,
   email: "Ingresa un correo válido.",
-  phone: "Solo se permiten números, espacios, + y -.",
+  phone: "Solo se permiten números, sin espacios ni guiones.",
   date: "Ingresa una fecha válida.",
   futureDate: "La fecha no puede ser posterior a hoy.",
   number: "Ingresa un número válido.",
@@ -46,12 +46,13 @@ export function optionalEmail(max: number) {
     .transform(emptyToNull);
 }
 
+/** Optional phone number: digits only. */
 export function optionalPhone(max: number) {
   return z
     .string()
     .trim()
     .max(max, MESSAGES.maxChars(max))
-    .regex(/^[0-9+\-\s]*$/, MESSAGES.phone)
+    .regex(/^[0-9]*$/, MESSAGES.phone)
     .transform(emptyToNull);
 }
 

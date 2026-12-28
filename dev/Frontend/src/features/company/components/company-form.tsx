@@ -1,6 +1,6 @@
 "use client";
 
-import { SwitchField, TextField } from "@/components/forms/fields";
+import { PhoneField, SwitchField, TextField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { useActionForm } from "@/components/forms/use-action-form";
@@ -27,12 +27,10 @@ export function CompanyForm({ company, readOnly }: { company: Company; readOnly:
       <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
         <FormSection title="Datos generales" description="Información de contacto de la empresa.">
           <TextField control={control} name="name" label="Nombre" required maxLength={LIMITS.company.name} className="md:col-span-2" />
-          <TextField
+          <PhoneField
             control={control}
             name="phoneNumber"
             label="Teléfono"
-            type="tel"
-            inputMode="tel"
             maxLength={LIMITS.company.phoneNumber}
           />
           <TextField

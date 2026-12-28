@@ -208,7 +208,7 @@ El orden va de lo que afecta a todo hacia lo más específico, y pone antes lo q
 | 1 | Navegación, inicio y pantallas del sistema | 1 | Aprobada |
 | 2 | Acceso y perfil | 3 | Aprobada |
 | 3 | Cobros diarios | 5 | Aprobada |
-| 4 | Estudiantes, rutas y grados | 6 | Pendiente |
+| 4 | Estudiantes, rutas y grados | 6 | Aprobada |
 | 5 | Configuración de cobros | 12 | Pendiente |
 | 6 | Flota | 12 | Pendiente |
 | 7 | Personal y gastos | 6 | Pendiente |
@@ -358,6 +358,7 @@ Confirmadas el 27 de diciembre de 2026. Las secciones 2 a 8 quedan aprobadas com
 | Letra | Parecida a la de las imágenes: Red Hat Display y Red Hat Text |
 | Modo oscuro | No, solo tema claro |
 | Prioridad en el celular | Cobros |
+| Teléfonos | Solo números, sin espacios, guiones ni +. El botón Llamar aparece solo en el celular |
 | Orden de las etapas | El de la sección 7 |
 
 No se indicó qué disgusta en concreto del diseño actual ni una aplicación de referencia. Por eso el resultado de las etapas 0 y 1 se revisa con especial cuidado antes de seguir con los módulos.

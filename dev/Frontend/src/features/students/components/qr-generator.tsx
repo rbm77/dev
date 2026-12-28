@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Loader2, Printer, QrCode as QrCodeIcon, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,10 +29,22 @@ export function QrGenerator() {
   const [codes, setCodes] = useState<QrCode[] | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const add = (id: number, label: string) =>
-    setSelected((current) =>
-      current.length >= MAX || current.some((entry) => entry.id === id) ? current : [...current, { id, label }],
-    );
+  const resultRef = useRef<HTMLElement>(null);
+
+  // On phones the codes appear below the fold.
+  useEffect(() => {
+    if (codes?.length) {
+      resultRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [codes]);
+
+  const add = (id: number, label: string) => {
+    if (selected.some((entry) => entry.id === id)) {
+      toast.info(`${label} ya está en la lista.`);
+      return;
+    }
+    setSelected((current) => (current.length >= MAX ? current : [...current, { id, label }]));
+  };
 
   const generate = () =>
     startTransition(async () => {
@@ -48,7 +60,7 @@ export function QrGenerator() {
     <div className="flex flex-col gap-6">
       <Card className="gap-4 print:hidden">
         <CardHeader>
-          <CardTitle className="text-base">Estudiantes ({selected.length}/{MAX})</CardTitle>
+          <CardTitle>Estudiantes</CardTitle>
           <CardDescription>Busca y agrega hasta {MAX} estudiantes por hoja.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -62,21 +74,32 @@ export function QrGenerator() {
             onSelect={(item) => item && add(Number(item.value), item.label)}
           />
           {selected.length > 0 && (
-            <ul className="flex flex-wrap gap-2">
-              {selected.map((entry) => (
-                <li key={entry.id} className="inline-flex items-center gap-1 rounded-full border bg-muted py-1 pr-1 pl-3 text-sm">
-                  {entry.label}
-                  <button
-                    type="button"
-                    aria-label={`Quitar a ${entry.label}`}
-                    onClick={() => setSelected((current) => current.filter((item) => item.id !== entry.id))}
-                    className="flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-                  >
-                    <X className="size-4" aria-hidden />
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground" aria-live="polite">
+                  {selected.length} de {MAX} agregados
+                </p>
+                <Button variant="ghost" size="sm" className="-mr-3" onClick={() => setSelected([])}>
+                  Quitar todos
+                </Button>
+              </div>
+              <ul className="border-t md:grid md:grid-cols-2 md:gap-x-8">
+                {selected.map((entry) => (
+                  <li key={entry.id} className="flex items-center justify-between gap-3 border-b py-0.5">
+                    <span className="min-w-0 break-words">{entry.label}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Quitar a ${entry.label}`}
+                      onClick={() => setSelected((current) => current.filter((item) => item.id !== entry.id))}
+                      className="-mr-3 text-muted-foreground"
+                    >
+                      <X aria-hidden />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <Field className="sm:w-48">
@@ -106,8 +129,9 @@ export function QrGenerator() {
         (codes.length === 0 ? (
           <EmptyState icon={QrCodeIcon} title="No se generaron códigos" className="print:hidden" />
         ) : (
-          <section aria-label="Códigos QR generados" className="flex flex-col gap-4">
-            <div className="flex justify-end print:hidden">
+          <section ref={resultRef} aria-label="Códigos QR generados" className="flex scroll-mt-20 flex-col gap-4">
+            <div className="flex items-center justify-between gap-3 print:hidden">
+              <h2 className="text-lg font-semibold">{codes.length === 1 ? "1 código listo" : `${codes.length} códigos listos`}</h2>
               <Button variant="outline" onClick={() => window.print()}>
                 <Printer aria-hidden />
                 Imprimir

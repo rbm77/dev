@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Banknote, Percent } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
+import { ActiveBadge } from "@/components/shared/status-badge";
 import { TabLinks, type TabLink } from "@/components/shared/tab-links";
 import { getAssignableRouteOptions, getGradeOptions, getRouteOptions, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { deleteStudent } from "@/features/students/actions";
@@ -39,7 +41,8 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
     notFound();
   }
   const name = fullName(student.name, student.lastName);
-  const subtitle = [labelOf(toLabelMap(routeOptions), student.routeId), labelOf(toLabelMap(gradeOptions), student.gradeId)].join(" · ");
+  const canReadPayments = can(permissions, "PAYMENT", "READ");
+  const canReadExemptions = can(permissions, "PERIODIC_EXEMPTION", "READ");
 
   const tabs: TabLink[] = [{ value: "data", label: "Datos", href: `/students/${id}` }];
   if (canReadContacts) {
@@ -50,33 +53,54 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
     <>
       <PageHeader
         title={name}
-        description={subtitle}
         backHref="/students"
         backLabel="Estudiantes"
         actions={
-          <>
-            {can(permissions, "PAYMENT", "READ") && (
-              <Button asChild variant="outline">
-                <Link href={`/payments?studentId=${id}`}>
-                  <Banknote aria-hidden />
-                  Ver pagos
-                </Link>
-              </Button>
-            )}
-            {can(permissions, "PERIODIC_EXEMPTION", "READ") && (
-              <Button asChild variant="outline">
-                <Link href={`/exemptions/periodic?studentId=${id}`}>
-                  <Percent aria-hidden />
-                  Ver exenciones
-                </Link>
-              </Button>
-            )}
-            {can(permissions, "STUDENT", "WRITE") && (
-              <DeleteButton action={deleteStudent.bind(null, id)} entityLabel={`a ${name}`} redirectTo="/students" />
-            )}
-          </>
+          can(permissions, "STUDENT", "WRITE") && (
+            <DeleteButton action={deleteStudent.bind(null, id)} entityLabel={`a ${name}`} redirectTo="/students" />
+          )
         }
       />
+      <Card className="mb-5">
+        <CardContent className="gap-4 md:flex-row md:items-center md:justify-between">
+          <dl className="flex justify-between gap-x-4 md:justify-start md:gap-x-10">
+            <div className="min-w-0">
+              <dt className="text-sm text-muted-foreground">Ruta</dt>
+              <dd className="font-medium break-words">{labelOf(toLabelMap(routeOptions), student.routeId)}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-sm text-muted-foreground">Grado</dt>
+              <dd className="font-medium break-words">{labelOf(toLabelMap(gradeOptions), student.gradeId)}</dd>
+            </div>
+            <div className="shrink-0">
+              <dt className="text-sm text-muted-foreground">Estado</dt>
+              <dd className="flex h-6 items-center">
+                <ActiveBadge active={student.isActive} />
+              </dd>
+            </div>
+          </dl>
+          {(canReadPayments || canReadExemptions) && (
+            <div className="flex gap-2 border-t pt-4 *:flex-1 md:shrink-0 md:border-0 md:pt-0 md:*:flex-none">
+              {canReadPayments && (
+                <Button asChild variant="outline">
+                  <Link href={`/payments?studentId=${id}`}>
+                    <Banknote aria-hidden />
+                    Pagos
+                  </Link>
+                </Button>
+              )}
+              {canReadExemptions && (
+                <Button asChild variant="outline">
+                  <Link href={`/exemptions/periodic?studentId=${id}`}>
+                    <Percent aria-hidden />
+                    Exenciones
+                  </Link>
+                </Button>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
       {tabs.length > 1 && <TabLinks tabs={tabs} active={tab} label="Secciones del estudiante" />}
       {tab === "contacts" ? (
         <ContactsPanel studentId={id} contacts={await listContacts(id)} canWrite={can(permissions, "CONTACT", "WRITE")} />

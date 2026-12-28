@@ -52,6 +52,8 @@ type TextFieldProps<T extends FieldValues> = BaseFieldProps<T> & {
   step?: string;
   min?: string;
   max?: string;
+  /** Cleans the typed text before storing it. */
+  format?: (value: string) => string;
 };
 
 export function TextField<T extends FieldValues>({
@@ -63,6 +65,7 @@ export function TextField<T extends FieldValues>({
   disabled,
   className,
   type = "text",
+  format,
   ...inputProps
 }: TextFieldProps<T>) {
   const id = useId();
@@ -84,12 +87,22 @@ export function TextField<T extends FieldValues>({
         name={fieldName}
         ref={ref}
         value={asText(fieldValue)}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onChange(format ? format(event.target.value) : event.target.value)}
         onBlur={onBlur}
       />
       {description && <FieldDescription>{description}</FieldDescription>}
       <FieldError errors={[fieldState.error]} />
     </Field>
+  );
+}
+
+type PhoneFieldProps<T extends FieldValues> = BaseFieldProps<T> & { maxLength: number; autoComplete?: string };
+
+/** Phone number: digits only. Anything else typed or pasted (spaces, dashes, +) is dropped. */
+export function PhoneField<T extends FieldValues>({ maxLength, ...props }: PhoneFieldProps<T>) {
+  // No maxLength on the input: the browser would cut a pasted number before its separators are dropped.
+  return (
+    <TextField {...props} type="tel" inputMode="numeric" format={(value) => value.replace(/\D/g, "").slice(0, maxLength)} />
   );
 }
 

@@ -87,7 +87,8 @@ export function FilterBar({ fields }: FilterBarProps) {
 
   return (
     <div className="mb-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
-      <div className="flex gap-2 md:contents">
+      {/* With a "search by" selector, phones show the text on its own line and the selector next to "Filtros". */}
+      <div className={cn("gap-2 md:contents", search?.by ? "grid grid-cols-[1fr_auto]" : "flex")}>
         {search && <SearchFilter field={search} updateParams={updateParams} />}
         {filters.length > 0 && (
           <MobileFilters fields={filters} activeCount={activeFilters} updateParams={updateParams} />
@@ -149,9 +150,10 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
     return () => clearTimeout(timer);
   }, [value, applied, markApplied, updateParams, field.name, byName, by]);
 
+  const byLabel = field.by?.options.find((option) => option.value === by)?.label;
+
   const input = (
-    // Stacked over its selector on phones it must not grow, or it ends up taller than the other fields.
-    <InputGroup className={cn("md:w-64 md:flex-none", field.by ? "sm:flex-1" : "flex-1")}>
+    <InputGroup className={cn("md:w-64 md:flex-none", field.by ? "col-span-2" : "flex-1")}>
       <InputGroupAddon>
         <Search aria-hidden />
       </InputGroupAddon>
@@ -159,7 +161,7 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
         type="search"
         enterKeyHint="search"
         aria-label={field.label}
-        placeholder={field.placeholder ?? field.label}
+        placeholder={field.placeholder ?? (byLabel ? `Buscar por ${byLabel.toLowerCase()}` : field.label)}
         maxLength={field.maxLength}
         value={value}
         onChange={(event) => setValue(event.target.value)}
@@ -179,10 +181,10 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-2 sm:flex-row md:flex-none">
+    <div className="contents md:flex md:flex-none md:gap-2">
       {input}
       <Select value={by} onValueChange={changeBy}>
-        <SelectTrigger aria-label="Buscar por" className="w-full sm:w-36">
+        <SelectTrigger aria-label="Buscar por" className="w-full md:w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
