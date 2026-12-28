@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CompleteButton } from "@/components/shared/complete-button";
 import { DeleteButton } from "@/components/shared/delete-button";
+import { DateText, Money } from "@/components/shared/formatted";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
+import { RecordLink } from "@/components/shared/record-link";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getAssignableDriverOptions, getAssignableVehicleOptions } from "@/features/catalogs/lookups";
+import { SummaryCard } from "@/components/shared/summary-card";
+import { getAssignableDriverOptions, getAssignableVehicleOptions, getVehiclePlates, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { completeCustomTransport, deleteCustomTransport } from "@/features/custom-transports/actions";
 import { getCustomTransport } from "@/features/custom-transports/api";
 import { CustomTransportForm } from "@/features/custom-transports/components/custom-transport-form";
-import { formatDate } from "@/lib/dates";
 import { can } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
 import { parseId } from "@/lib/validation";
@@ -29,9 +31,10 @@ export default async function CustomTransportPage({ params }: PageProps<"/custom
   if (!transport) {
     notFound();
   }
-  const [vehicleOptions, driverOptions] = await Promise.all([
+  const [vehicleOptions, driverOptions, plates] = await Promise.all([
     getAssignableVehicleOptions(transport.vehicleId),
     getAssignableDriverOptions(transport.driverId),
+    getVehiclePlates(),
   ]);
   const canWrite = can(session.permissions, "CUSTOM_TRANSPORT", "WRITE");
   const completed = Boolean(transport.completedDate);
@@ -39,13 +42,11 @@ export default async function CustomTransportPage({ params }: PageProps<"/custom
   return (
     <>
       <PageHeader
-        title={transport.description ?? "Transporte especial"}
-        description={completed ? `Realizado el ${formatDate(transport.completedDate)}` : `Programado para el ${formatDate(transport.scheduledDate)}`}
+        title="Transporte especial"
         backHref={completed ? "/custom-transports?status=completed" : "/custom-transports"}
         backLabel="Transportes especiales"
         actions={
           <>
-            <StatusBadge tone={completed ? "success" : "warning"}>{completed ? "Completado" : "Pendiente"}</StatusBadge>
             {canWrite && !completed && (
               <CompleteButton
                 action={completeCustomTransport.bind(null, id)}
@@ -58,6 +59,27 @@ export default async function CustomTransportPage({ params }: PageProps<"/custom
             )}
           </>
         }
+      />
+      <SummaryCard
+        value={<Money value={transport.amount} />}
+        subtitle={transport.description || "Sin descripción"}
+        facts={[
+          {
+            label: "Estado",
+            value: <StatusBadge tone={completed ? "success" : "warning"}>{completed ? "Completado" : "Pendiente"}</StatusBadge>,
+          },
+          { label: "Programado", value: <DateText value={transport.scheduledDate} /> },
+          ...(completed ? [{ label: "Realizado", value: <DateText value={transport.completedDate} /> }] : []),
+          {
+            label: "Vehículo",
+            value: (
+              <RecordLink resource="VEHICLE" href={`/vehicles/${transport.vehicleId}`}>
+                {labelOf(plates, transport.vehicleId)}
+              </RecordLink>
+            ),
+          },
+          { label: "Conductor", value: labelOf(toLabelMap(driverOptions), transport.driverId) },
+        ]}
       />
       <CustomTransportForm
         transport={transport}

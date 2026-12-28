@@ -5,14 +5,16 @@ import { Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CompleteButton } from "@/components/shared/complete-button";
 import { DeleteButton } from "@/components/shared/delete-button";
+import { DateText } from "@/components/shared/formatted";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
+import { RecordLink } from "@/components/shared/record-link";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getAssignableVehicleOptions, getVehiclePlates, labelOf } from "@/features/catalogs/lookups";
+import { SummaryCard } from "@/components/shared/summary-card";
+import { getAssignableVehicleOptions, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { completeMaintenance, deleteMaintenance } from "@/features/maintenances/actions";
 import { getMaintenance } from "@/features/maintenances/api";
 import { MaintenanceForm } from "@/features/maintenances/components/maintenance-form";
-import { formatDate } from "@/lib/dates";
 import { maintenanceTypeLabel } from "@/lib/enums";
 import { can } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
@@ -30,25 +32,29 @@ export default async function MaintenancePage({ params }: PageProps<"/maintenanc
   if (!id) {
     notFound();
   }
-  const [maintenance, plates] = await Promise.all([getMaintenance(id), getVehiclePlates()]);
+  const maintenance = await getMaintenance(id);
   if (!maintenance) {
     notFound();
   }
   const vehicleOptions = await getAssignableVehicleOptions(maintenance.vehicleId);
   const canWrite = can(permissions, "MAINTENANCE", "WRITE");
   const completed = Boolean(maintenance.completedDate);
-  const title = `${maintenanceTypeLabel(maintenance.type)} · ${labelOf(plates, maintenance.vehicleId)}`;
 
   return (
     <>
       <PageHeader
-        title={title}
-        description={completed ? `Realizado el ${formatDate(maintenance.completedDate)}` : `Programado para el ${formatDate(maintenance.scheduledDate)}`}
+        title="Mantenimiento"
         backHref={completed ? "/maintenances?status=completed" : "/maintenances"}
         backLabel="Mantenimientos"
         actions={
           <>
-            <StatusBadge tone={completed ? "success" : "warning"}>{completed ? "Completado" : "Pendiente"}</StatusBadge>
+            {canWrite && !completed && (
+              <CompleteButton
+                action={completeMaintenance.bind(null, id)}
+                title="Completar mantenimiento"
+                description="Indica la fecha en que se realizó el mantenimiento."
+              />
+            )}
             {can(permissions, "EXPENSE", "WRITE") && (
               <Button asChild variant="outline">
                 <Link href={`/expenses/maintenance/new?maintenanceId=${id}`}>
@@ -57,18 +63,27 @@ export default async function MaintenancePage({ params }: PageProps<"/maintenanc
                 </Link>
               </Button>
             )}
-            {canWrite && !completed && (
-              <CompleteButton
-                action={completeMaintenance.bind(null, id)}
-                title="Completar mantenimiento"
-                description="Indica la fecha en que se realizó el mantenimiento."
-              />
-            )}
             {canWrite && (
               <DeleteButton action={deleteMaintenance.bind(null, id)} entityLabel="este mantenimiento" redirectTo="/maintenances" />
             )}
           </>
         }
+      />
+      <SummaryCard
+        value={maintenanceTypeLabel(maintenance.type)}
+        subtitle={
+          <RecordLink resource="VEHICLE" href={`/vehicles/${maintenance.vehicleId}`}>
+            {labelOf(toLabelMap(vehicleOptions), maintenance.vehicleId)}
+          </RecordLink>
+        }
+        facts={[
+          {
+            label: "Estado",
+            value: <StatusBadge tone={completed ? "success" : "warning"}>{completed ? "Completado" : "Pendiente"}</StatusBadge>,
+          },
+          { label: "Programado", value: <DateText value={maintenance.scheduledDate} /> },
+          ...(completed ? [{ label: "Realizado", value: <DateText value={maintenance.completedDate} /> }] : []),
+        ]}
       />
       <MaintenanceForm maintenance={maintenance} vehicleOptions={vehicleOptions} readOnly={!canWrite} />
     </>

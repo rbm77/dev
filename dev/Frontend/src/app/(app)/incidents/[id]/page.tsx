@@ -4,13 +4,15 @@ import { notFound } from "next/navigation";
 import { Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/shared/delete-button";
+import { DateText } from "@/components/shared/formatted";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
-import { getAssignableDriverOptions, getAssignableVehicleOptions } from "@/features/catalogs/lookups";
+import { RecordLink } from "@/components/shared/record-link";
+import { SummaryCard } from "@/components/shared/summary-card";
+import { getAssignableDriverOptions, getAssignableVehicleOptions, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { deleteIncident } from "@/features/incidents/actions";
 import { getIncident } from "@/features/incidents/api";
 import { IncidentForm } from "@/features/incidents/components/incident-form";
-import { formatDate } from "@/lib/dates";
 import { incidentTypeLabel } from "@/lib/enums";
 import { can } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
@@ -41,8 +43,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidents/[id
   return (
     <>
       <PageHeader
-        title={incidentTypeLabel(incident.type)}
-        description={`Ocurrido el ${formatDate(incident.date)}`}
+        title="Incidente"
         backHref="/incidents"
         backLabel="Incidentes"
         actions={
@@ -58,6 +59,25 @@ export default async function IncidentPage({ params }: PageProps<"/incidents/[id
             {canWrite && <DeleteButton action={deleteIncident.bind(null, id)} entityLabel="este incidente" redirectTo="/incidents" />}
           </>
         }
+      />
+      <SummaryCard
+        value={incidentTypeLabel(incident.type)}
+        subtitle={
+          incident.vehicleId ? (
+            <RecordLink resource="VEHICLE" href={`/vehicles/${incident.vehicleId}`}>
+              {labelOf(toLabelMap(vehicleOptions), incident.vehicleId)}
+            </RecordLink>
+          ) : (
+            "Sin vehículo"
+          )
+        }
+        facts={[
+          { label: "Fecha", value: <DateText value={incident.date} /> },
+          {
+            label: "Conductor",
+            value: incident.driverId ? labelOf(toLabelMap(driverOptions), incident.driverId) : "Sin conductor",
+          },
+        ]}
       />
       <IncidentForm incident={incident} vehicleOptions={vehicleOptions} driverOptions={driverOptions} readOnly={!canWrite} />
     </>

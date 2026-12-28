@@ -35,19 +35,12 @@ export function VehicleForm({ vehicle, readOnly = false }: { vehicle?: Vehicle; 
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
         <FormSection title="Identificación">
-          <TextField
-            control={control}
-            name="licensePlate"
-            label="Placa"
-            required
-            maxLength={LIMITS.vehicle.licensePlate}
-            className="md:col-span-2"
-          />
+          <TextField control={control} name="licensePlate" label="Placa" required maxLength={LIMITS.vehicle.licensePlate} />
+          <IntegerField control={control} name="manufactureYear" label="Año de fabricación" required />
           <TextField control={control} name="make" label="Marca" required maxLength={LIMITS.vehicle.make} />
           <TextField control={control} name="model" label="Modelo" required maxLength={LIMITS.vehicle.model} />
         </FormSection>
-        <FormSection title="Características">
-          <IntegerField control={control} name="manufactureYear" label="Año de fabricación" required />
+        <FormSection title="Capacidad y uso">
           <IntegerField control={control} name="capacity" label="Capacidad (pasajeros)" required />
           <IntegerField control={control} name="mileage" label="Kilometraje" required />
           <DateField control={control} name="acquisitionDate" label="Fecha de adquisición" required />

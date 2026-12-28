@@ -38,8 +38,15 @@ export function MaintenanceForm({ maintenance, vehicleOptions, readOnly = false 
   return (
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="min-w-0">
-        <FormSection title="Mantenimiento">
-          <SelectField control={control} name="vehicleId" label="Vehículo" required options={vehicleOptions} />
+        <FormSection title="Datos del mantenimiento">
+          <SelectField
+            control={control}
+            name="vehicleId"
+            label="Vehículo"
+            required
+            options={vehicleOptions}
+            className="md:col-span-2"
+          />
           <SelectField control={control} name="type" label="Tipo" required options={MAINTENANCE_TYPES} />
           {!withoutSchedule && <DateField control={control} name="scheduledDate" label="Fecha programada" required />}
           <TextareaField

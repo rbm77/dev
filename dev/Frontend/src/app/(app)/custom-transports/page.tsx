@@ -35,7 +35,7 @@ export default async function CustomTransportsPage({ searchParams }: PageProps<"
       <PageHeader
         title="Transportes especiales"
         description="Servicios fuera de las rutas regulares (excursiones, eventos)."
-        actions={can(session.permissions, "CUSTOM_TRANSPORT", "WRITE") && <CreateButton href={`${PATH}/new`} label="Programar" />}
+        actions={can(session.permissions, "CUSTOM_TRANSPORT", "WRITE") && <CreateButton href={`${PATH}/new`} label="Programar transporte" />}
       />
       <TabLinks
         label="Estado de los transportes"
@@ -85,8 +85,8 @@ async function CustomTransportsResults({ params, completed }: { params: SearchPa
         columns={[
           { key: "date", header: completed ? "Realizado" : "Programado", primary: true, cell: (item) => <DateText value={item.date} /> },
           { key: "vehicle", mobile: "plain", header: "Vehículo", cell: (item) => labelOf(plates, item.vehicleId) },
-          { key: "driver", header: "Conductor", cell: (item) => labelOf(drivers, item.driverId) },
-          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (item) => <Money value={item.amount} /> },
+          { key: "driver", mobile: "plain", header: "Conductor", cell: (item) => labelOf(drivers, item.driverId) },
+          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (item) => <Money value={item.amount} className="font-semibold" /> },
         ]}
         empty={
           <ListEmpty

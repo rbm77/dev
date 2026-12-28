@@ -42,12 +42,8 @@ export function CustomTransportForm({ transport, vehicleOptions, driverOptions, 
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="min-w-0">
-        <FormSection title="Transporte especial" description="Servicios fuera de las rutas regulares.">
-          {!withoutSchedule && <DateField control={control} name="scheduledDate" label="Fecha programada" required />}
-          <MoneyField control={control} name="amount" label="Monto (₡)" required />
-          <SelectField control={control} name="vehicleId" label="Vehículo" required options={vehicleOptions} />
-          <SelectField control={control} name="driverId" label="Conductor" required options={driverOptions} />
+      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
+        <FormSection title="Servicio">
           <TextareaField
             control={control}
             name="description"
@@ -56,6 +52,12 @@ export function CustomTransportForm({ transport, vehicleOptions, driverOptions, 
             placeholder="Ej.: Excursión al museo"
             className="md:col-span-2"
           />
+          {!withoutSchedule && <DateField control={control} name="scheduledDate" label="Fecha programada" required />}
+          <MoneyField control={control} name="amount" label="Monto (₡)" required />
+        </FormSection>
+        <FormSection title="Vehículo y conductor">
+          <SelectField control={control} name="vehicleId" label="Vehículo" required options={vehicleOptions} />
+          <SelectField control={control} name="driverId" label="Conductor" required options={driverOptions} />
         </FormSection>
       </fieldset>
       {!readOnly && (

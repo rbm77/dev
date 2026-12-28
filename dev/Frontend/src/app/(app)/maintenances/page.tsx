@@ -35,7 +35,7 @@ export default async function MaintenancesPage({ searchParams }: PageProps<"/mai
       <PageHeader
         title="Mantenimientos"
         description="Mantenimientos programados y realizados de la flota."
-        actions={can(session.permissions, "MAINTENANCE", "WRITE") && <CreateButton href="/maintenances/new" label="Programar" />}
+        actions={can(session.permissions, "MAINTENANCE", "WRITE") && <CreateButton href="/maintenances/new" label="Programar mantenimiento" />}
       />
       <TabLinks
         label="Estado de los mantenimientos"
@@ -89,7 +89,7 @@ async function MaintenancesResults({ params, completed }: { params: SearchParams
         columns={[
           { key: "vehicle", header: "Vehículo", primary: true, cell: (item) => labelOf(plates, item.vehicleId) },
           { key: "type", mobile: "plain", header: "Tipo", cell: (item) => maintenanceTypeLabel(item.type) },
-          { key: "date", header: completed ? "Realizado" : "Programado", cell: (item) => <DateText value={item.date} /> },
+          { key: "date", mobile: "aside", header: completed ? "Realizado" : "Programado", cell: (item) => <DateText value={item.date} /> },
         ]}
         empty={
           <ListEmpty

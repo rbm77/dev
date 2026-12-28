@@ -75,8 +75,8 @@ async function IncidentsResults({ params }: { params: SearchParams }) {
         columns={[
           { key: "type", header: "Incidente", primary: true, cell: (incident) => incidentTypeLabel(incident.type) },
           { key: "date", mobile: "aside", header: "Fecha", cell: (incident) => <DateText value={incident.date} /> },
-          { key: "vehicle", mobile: "plain", header: "Vehículo", cell: (incident) => labelOf(plates, incident.vehicleId) },
-          { key: "driver", header: "Conductor", cell: (incident) => labelOf(drivers, incident.driverId) },
+          { key: "vehicle", mobile: "plain", header: "Vehículo", cell: (incident) => (incident.vehicleId ? labelOf(plates, incident.vehicleId) : "Sin vehículo") },
+          { key: "driver", mobile: "plain", header: "Conductor", cell: (incident) => (incident.driverId ? labelOf(drivers, incident.driverId) : "Sin conductor") },
         ]}
         empty={<ListEmpty filtered={hasFilters(params, FILTERS)} icon={TriangleAlert} noun="incidentes registrados" />}
       />

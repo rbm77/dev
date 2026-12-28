@@ -1,17 +1,10 @@
-import Link from "next/link";
-import { can } from "@/lib/permissions";
-import { verifySession } from "@/lib/session";
+import { RecordLink } from "./record-link";
 
 /** Student name, linked to its page when the user can open it. */
-export async function StudentLink({ id, name }: { id: number; name: string | undefined }) {
-  const session = await verifySession();
-  const label = name ?? `Estudiante #${id}`;
-  if (!can(session.permissions, "STUDENT", "READ")) {
-    return label;
-  }
+export function StudentLink({ id, name }: { id: number; name: string | undefined }) {
   return (
-    <Link href={`/students/${id}`} className="text-link underline-offset-4 hover:underline">
-      {label}
-    </Link>
+    <RecordLink resource="STUDENT" href={`/students/${id}`}>
+      {name ?? `Estudiante #${id}`}
+    </RecordLink>
   );
 }

@@ -12,12 +12,12 @@ type SummaryCardProps = {
 export function SummaryCard({ value, subtitle, facts }: SummaryCardProps) {
   return (
     <Card className="mb-6">
-      <CardContent className="gap-4 md:flex-row md:items-center md:justify-between md:gap-10">
+      <CardContent className="gap-4 xl:flex-row xl:items-center xl:justify-between xl:gap-10">
         <div className="min-w-0">
           <p className="font-heading text-3xl leading-tight font-bold">{value}</p>
           <p className="mt-1 font-medium break-words">{subtitle}</p>
         </div>
-        <dl className="flex flex-wrap gap-x-10 gap-y-3 border-t pt-4 md:border-0 md:pt-0">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t pt-4 md:flex md:flex-wrap md:gap-x-10 xl:max-w-7/10 xl:shrink-0 xl:border-0 xl:pt-0">
           {facts.map((fact) => (
             <div key={fact.label} className="min-w-0">
               <dt className="text-sm text-muted-foreground">{fact.label}</dt>
