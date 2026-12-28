@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { BRAND_COLOR } from "@/lib/brand";
+import { BRAND_COLOR, IVORY_COLOR } from "@/lib/brand";
 
 type IconOptions = {
   size: number;
@@ -9,7 +9,7 @@ type IconOptions = {
   rounded: boolean;
 };
 
-/** App icon: navy square with the Lucide "bus-front" glyph in white. */
+/** App icon: charcoal square with the Lucide "bus-front" glyph in ivory. */
 export function renderAppIcon({ size, glyphRatio, rounded }: IconOptions): ImageResponse {
   const glyph = Math.round(size * glyphRatio);
 
@@ -31,7 +31,7 @@ export function renderAppIcon({ size, glyphRatio, rounded }: IconOptions): Image
           height={glyph}
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#FFFFFF"
+          stroke={IVORY_COLOR}
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"

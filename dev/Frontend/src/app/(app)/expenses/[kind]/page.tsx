@@ -89,7 +89,7 @@ async function ExpensesResults({ kind, params }: { kind: ExpenseKind; params: Se
         caption={`Gastos: ${EXPENSE_KIND_INFO[kind].label}`}
         columns={[
           { key: "date", header: "Fecha", primary: true, cell: (expense) => <DateText value={expense.date} /> },
-          { key: "amount", header: "Monto", className: "text-right", cell: (expense) => <Money value={expense.amount} /> },
+          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (expense) => <Money value={expense.amount} /> },
         ]}
         empty={
           <ListEmpty

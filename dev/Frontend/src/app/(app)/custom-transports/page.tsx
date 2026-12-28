@@ -84,9 +84,9 @@ async function CustomTransportsResults({ params, completed }: { params: SearchPa
         caption={completed ? "Transportes completados" : "Transportes pendientes"}
         columns={[
           { key: "date", header: completed ? "Realizado" : "Programado", primary: true, cell: (item) => <DateText value={item.date} /> },
-          { key: "vehicle", header: "Vehículo", cell: (item) => labelOf(plates, item.vehicleId) },
+          { key: "vehicle", mobile: "plain", header: "Vehículo", cell: (item) => labelOf(plates, item.vehicleId) },
           { key: "driver", header: "Conductor", cell: (item) => labelOf(drivers, item.driverId) },
-          { key: "amount", header: "Monto", className: "text-right", cell: (item) => <Money value={item.amount} /> },
+          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (item) => <Money value={item.amount} /> },
         ]}
         empty={
           <ListEmpty

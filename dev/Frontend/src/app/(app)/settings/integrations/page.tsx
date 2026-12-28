@@ -103,9 +103,9 @@ async function EmailAccountsResults({ params, canWrite }: ResultsProps) {
         caption="Cuentas de correo"
         columns={[
           { key: "email", header: "Correo", primary: true, cell: (item) => item.emailAddress ?? `#${item.id}` },
-          { key: "server", header: "Servidor", cell: (item) => `${item.imapHost ?? "—"}:${item.imapPort}` },
+          { key: "server", mobile: "plain", header: "Servidor", cell: (item) => `${item.imapHost ?? "—"}:${item.imapPort}` },
           { key: "checked", header: "Última revisión", cell: (item) => <DateText value={item.lastCheckedAt} /> },
-          { key: "status", header: "Estado", cell: (item) => <ActiveBadge active={item.isActive} feminine /> },
+          { key: "status", mobile: "aside", header: "Estado", cell: (item) => <ActiveBadge active={item.isActive} feminine /> },
         ]}
         rowActions={canWrite ? (item) => <EmailAccountRowActions item={item} /> : undefined}
         empty={<ListEmpty filtered={hasFilters(params, ["isActive"])} icon={Mail} noun="cuentas de correo configuradas" />}
@@ -127,8 +127,8 @@ async function EmailSendersResults({ params, canWrite }: ResultsProps) {
         caption="Remitentes de correo"
         columns={[
           { key: "sender", header: "Remitente", primary: true, cell: (item) => item.senderAddress ?? `#${item.id}` },
-          { key: "description", header: "Descripción", cell: (item) => item.description ?? "—" },
-          { key: "status", header: "Estado", cell: (item) => <ActiveBadge active={item.isActive} /> },
+          { key: "description", mobile: "plain", header: "Descripción", cell: (item) => item.description ?? "—" },
+          { key: "status", mobile: "aside", header: "Estado", cell: (item) => <ActiveBadge active={item.isActive} /> },
         ]}
         rowActions={canWrite ? (item) => <EmailSenderRowActions item={item} /> : undefined}
         empty={<ListEmpty filtered={hasFilters(params, ["isActive"])} icon={Send} noun="remitentes registrados" />}
@@ -150,7 +150,7 @@ async function WhatsAppAccountsResults({ params, canWrite }: ResultsProps) {
         caption="Cuentas de WhatsApp"
         columns={[
           { key: "phone", header: "Phone Number ID", primary: true, cell: (item) => item.phoneNumberId ?? `#${item.id}` },
-          { key: "status", header: "Estado", cell: (item) => <ActiveBadge active={item.isActive} feminine /> },
+          { key: "status", mobile: "aside", header: "Estado", cell: (item) => <ActiveBadge active={item.isActive} feminine /> },
         ]}
         rowActions={canWrite ? (item) => <WhatsAppAccountRowActions item={item} /> : undefined}
         empty={<ListEmpty filtered={hasFilters(params, ["isActive"])} icon={MessageCircle} noun="cuentas de WhatsApp configuradas" />}

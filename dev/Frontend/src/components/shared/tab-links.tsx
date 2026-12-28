@@ -17,8 +17,8 @@ export function TabLinks({ tabs, active, label }: { tabs: readonly TabLink[]; ac
                 aria-current={isActive ? "page" : undefined}
                 scroll={false}
                 className={cn(
-                  "flex min-h-10 items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground md:min-h-8",
-                  isActive && "bg-card text-foreground shadow-xs",
+                  "flex min-h-11 items-center justify-center rounded-md px-4 text-[0.9375rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground md:min-h-9",
+                  isActive && "bg-card text-foreground ring-1 ring-border",
                 )}
               >
                 {tab.label}

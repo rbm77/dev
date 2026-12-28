@@ -48,7 +48,7 @@ export default async function HomePage() {
             {groups.map((group) => (
               <Card key={group.id} className="gap-3">
                 <CardHeader className="flex flex-row items-center gap-3">
-                  <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-foreground">
                     <group.icon className="size-5" aria-hidden />
                   </span>
                   <CardTitle className="text-base">{group.label}</CardTitle>
@@ -94,15 +94,15 @@ async function PendingCounters({ permissions }: { permissions: Permission[] }) {
           <li key={counter.key}>
             <Link
               href={counter.href}
-              className="flex h-full flex-col gap-2 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-primary/30 hover:bg-accent/40"
+              className="flex h-full flex-col gap-2 rounded-xl border bg-card p-4 transition-colors hover:border-input hover:bg-accent"
             >
               <span className="flex items-center justify-between gap-2">
                 <counter.icon className="size-5 text-muted-foreground" aria-hidden />
                 <span
                   className={cn(
                     "text-2xl font-semibold tabular-nums",
-                    pending && counter.tone === "danger" && "text-red-700",
-                    pending && counter.tone === "warning" && "text-amber-700",
+                    pending && counter.tone === "danger" && "text-destructive",
+                    pending && counter.tone === "warning" && "text-warning",
                   )}
                 >
                   {counter.count.toLocaleString("es-CR")}

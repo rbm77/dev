@@ -24,11 +24,11 @@ export function DeleteButton({ action, entityLabel, redirectTo, compact = false 
     <ConfirmDialog
       trigger={
         compact ? (
-          <Button variant="ghost" size="icon" aria-label={`Eliminar ${entityLabel}`} className="text-destructive">
+          <Button variant="ghost" size="icon" aria-label={`Eliminar ${entityLabel}`} className="text-muted-foreground hover:text-destructive">
             <Trash2 aria-hidden />
           </Button>
         ) : (
-          <Button variant="destructive">
+          <Button variant="outline" className="text-destructive hover:bg-destructive-muted hover:text-destructive">
             <Trash2 aria-hidden />
             Eliminar
           </Button>

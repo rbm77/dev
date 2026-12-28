@@ -87,12 +87,13 @@ async function PaymentRequestsResults({ params, canApprove }: { params: SearchPa
         caption="Solicitudes de pago"
         columns={[
           { key: "student", header: "Estudiante", primary: true, cell: (request) => labelOf(students, request.studentId) },
-          { key: "amount", header: "Monto", className: "text-right", cell: (request) => <Money value={request.amount} /> },
+          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (request) => <Money value={request.amount} /> },
           { key: "date", header: "Fecha del pago", cell: (request) => <DateText value={request.date} /> },
           { key: "reference", header: "Referencia", cell: (request) => request.receiptReference || "—" },
           { key: "requestedAt", header: "Recibida", hideOnMobile: true, cell: (request) => <DateText value={request.requestedAt} /> },
           {
             key: "status",
+            mobile: "plain",
             header: "Estado",
             cell: (request) =>
               request.isValidated ? (

@@ -80,11 +80,12 @@ async function EmployeesResults({ params }: { params: SearchParams }) {
           { key: "hireDate", header: "Ingreso", cell: (employee) => <DateText value={employee.hireDate} /> },
           {
             key: "role",
+            mobile: "plain",
             header: "Puesto",
             cell: (employee) =>
               employee.driverDetails?.licenseNumber ? <StatusBadge tone="info">Conductor</StatusBadge> : "—",
           },
-          { key: "status", header: "Estado", cell: (employee) => <ActiveBadge active={employee.isActive} /> },
+          { key: "status", mobile: "aside", header: "Estado", cell: (employee) => <ActiveBadge active={employee.isActive} /> },
         ]}
         empty={<ListEmpty filtered={hasFilters(params, FILTERS)} icon={UsersRound} noun="empleados registrados" />}
       />

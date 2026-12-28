@@ -56,7 +56,7 @@ async function PaymentPeriodRequestsResults({ params }: { params: SearchParams }
           { key: "name", header: "Configuración", primary: true, cell: (request) => `Configuración #${request.id}` },
           { key: "start", header: "Inicio", cell: (request) => <DateText value={request.startDate} /> },
           { key: "days", header: "Días", className: "text-right", cell: (request) => request.daysToNextPayment },
-          { key: "amount", header: "Monto", className: "text-right", cell: (request) => <Money value={request.amount} /> },
+          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (request) => <Money value={request.amount} /> },
         ]}
         empty={<ListEmpty filtered={false} icon={CalendarDays} noun="configuraciones de cobro" />}
       />

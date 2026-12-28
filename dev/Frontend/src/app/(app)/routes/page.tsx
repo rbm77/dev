@@ -63,8 +63,8 @@ async function RoutesResults({ params, canWrite }: { params: SearchParams; canWr
         caption="Rutas"
         columns={[
           { key: "name", header: "Ruta", primary: true, cell: (route) => route.name ?? `#${route.id}` },
-          { key: "description", header: "Descripción", cell: (route) => route.description ?? "—" },
-          { key: "status", header: "Estado", cell: (route) => <ActiveBadge active={route.isActive} feminine /> },
+          { key: "description", mobile: "plain", header: "Descripción", cell: (route) => route.description ?? "—" },
+          { key: "status", mobile: "aside", header: "Estado", cell: (route) => <ActiveBadge active={route.isActive} feminine /> },
         ]}
         rowActions={
           canWrite

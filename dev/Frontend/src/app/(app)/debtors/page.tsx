@@ -85,12 +85,13 @@ async function DebtorsResults({ params, canOpenStudent }: { params: SearchParams
           { key: "student", header: "Estudiante", primary: true, cell: (debtor) => fullName(debtor.name, debtor.lastName) },
           {
             key: "due",
+            mobile: "aside",
             header: "Adeudado",
             className: "text-right",
-            cell: (debtor) => <Money value={debtor.dueAmount} className="font-semibold text-red-700" />,
+            cell: (debtor) => <Money value={debtor.dueAmount} className="font-semibold text-destructive" />,
           },
-          { key: "route", header: "Ruta", cell: (debtor) => labelOf(routes, debtor.routeId) },
-          { key: "grade", header: "Grado", cell: (debtor) => labelOf(grades, debtor.gradeId) },
+          { key: "route", mobile: "plain", header: "Ruta", cell: (debtor) => labelOf(routes, debtor.routeId) },
+          { key: "grade", mobile: "plain", header: "Grado", cell: (debtor) => labelOf(grades, debtor.gradeId) },
           { key: "periods", header: "Periodos", className: "text-right", hideOnMobile: true, cell: (debtor) => debtor.periodsCount },
           { key: "payments", header: "Pagos", className: "text-right", hideOnMobile: true, cell: (debtor) => debtor.paymentsCount },
         ]}

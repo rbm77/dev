@@ -13,7 +13,7 @@ export function ResponsiveDialogContent({ className, ...props }: React.Component
       className={cn(
         "max-h-[90dvh] overflow-y-auto",
         "max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0",
-        "max-sm:rounded-b-none max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-sm:data-open:slide-in-from-bottom-10",
+        "max-sm:rounded-t-2xl max-sm:rounded-b-none max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-sm:data-open:slide-in-from-bottom-10",
         className,
       )}
       {...props}

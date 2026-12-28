@@ -265,7 +265,7 @@ export function SwitchField<T extends FieldValues>({
   } = useController({ control, name });
 
   return (
-    <Field orientation="horizontal" className={cn("rounded-lg border bg-card p-3", className)}>
+    <Field orientation="horizontal" className={cn("rounded-md border bg-card p-3", className)}>
       <FieldContent>
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
         {description && <FieldDescription>{description}</FieldDescription>}

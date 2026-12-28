@@ -17,7 +17,7 @@ export function FormSection({ title, description, children, footer, narrow = fal
   return (
     <Card className={cn("gap-4", className)}>
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent className={cn("grid gap-5", !narrow && "md:grid-cols-2")}>{children}</CardContent>

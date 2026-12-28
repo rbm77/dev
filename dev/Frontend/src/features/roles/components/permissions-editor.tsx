@@ -99,7 +99,7 @@ export function PermissionsEditor({ roleId, permissions, readOnly }: Permissions
                     <ToggleGroupItem
                       key={level}
                       value={level}
-                      className="h-10 flex-1 px-3 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground sm:h-8 sm:flex-none"
+                      className="h-11 flex-1 px-3 data-[state=on]:bg-foreground data-[state=on]:text-background sm:h-8 sm:flex-none"
                     >
                       {LEVEL_LABELS[level]}
                     </ToggleGroupItem>
@@ -112,7 +112,7 @@ export function PermissionsEditor({ roleId, permissions, readOnly }: Permissions
       </Card>
 
       {!readOnly && (
-        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 flex flex-col-reverse gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:flex-row sm:justify-end lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 flex flex-col-reverse gap-2 border-t bg-background px-4 py-3 sm:flex-row sm:justify-end lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
           <Button variant="outline" disabled={!dirty || pending} onClick={() => setLevels(saved)}>
             Descartar cambios
           </Button>

@@ -88,7 +88,7 @@ async function MaintenancesResults({ params, completed }: { params: SearchParams
         caption={completed ? "Mantenimientos completados" : "Mantenimientos pendientes"}
         columns={[
           { key: "vehicle", header: "Vehículo", primary: true, cell: (item) => labelOf(plates, item.vehicleId) },
-          { key: "type", header: "Tipo", cell: (item) => maintenanceTypeLabel(item.type) },
+          { key: "type", mobile: "plain", header: "Tipo", cell: (item) => maintenanceTypeLabel(item.type) },
           { key: "date", header: completed ? "Realizado" : "Programado", cell: (item) => <DateText value={item.date} /> },
         ]}
         empty={

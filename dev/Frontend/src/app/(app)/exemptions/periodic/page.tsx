@@ -72,7 +72,7 @@ async function PeriodicExemptionsResults({ params }: { params: SearchParams }) {
         caption="Exenciones periódicas"
         columns={[
           { key: "student", header: "Estudiante", primary: true, cell: (item) => labelOf(students, item.studentId) },
-          { key: "percentage", header: "Descuento", className: "text-right", cell: (item) => formatPercent(item.percentage) },
+          { key: "percentage", mobile: "aside", header: "Descuento", className: "text-right", cell: (item) => formatPercent(item.percentage) },
         ]}
         empty={<ListEmpty filtered={hasFilters(params, ["studentId"])} icon={Percent} noun="exenciones periódicas" />}
       />

@@ -92,7 +92,7 @@ async function PaymentsResults({ params }: { params: SearchParams }) {
         caption="Pagos"
         columns={[
           { key: "student", header: "Estudiante", primary: true, cell: (payment) => labelOf(students, payment.studentId) },
-          { key: "date", header: "Fecha", cell: (payment) => <DateText value={payment.date} /> },
+          { key: "date", mobile: "aside", header: "Fecha", cell: (payment) => <DateText value={payment.date} /> },
           { key: "reference", header: "Referencia", cell: (payment) => payment.receiptReference ?? "—" },
         ]}
         empty={

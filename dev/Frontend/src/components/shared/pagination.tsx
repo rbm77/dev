@@ -13,21 +13,25 @@ type PaginationProps = {
   searchParams: SearchParams;
 };
 
-/** "Anterior · Página X de Y · Siguiente". Links keep the current filters. A page past the end goes to the last one. */
+/**
+ * "Anterior · Página X de Y · Siguiente". Links keep the current filters.
+ * A page past the end goes to the last one. The space below on phones keeps the floating
+ * create button from covering the links.
+ */
 export function Pagination({ page, pageSize, totalCount, pathname, searchParams }: PaginationProps) {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   if (totalCount > 0 && page > totalPages) {
     redirect(hrefWith(pathname, searchParams, { page: totalPages === 1 ? undefined : totalPages }));
   }
   if (totalCount === 0 || (totalPages === 1 && page === 1)) {
-    return totalCount > 0 ? <ResultCount count={totalCount} className="mt-4" /> : null;
+    return totalCount > 0 ? <ResultCount count={totalCount} className="mt-4 max-sm:pb-18" /> : null;
   }
 
   const previous = page > 1 ? hrefWith(pathname, searchParams, { page: page === 2 ? undefined : page - 1 }) : null;
   const next = page < totalPages ? hrefWith(pathname, searchParams, { page: page + 1 }) : null;
 
   return (
-    <nav aria-label="Paginación" className="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <nav aria-label="Paginación" className="mt-4 flex flex-wrap items-center justify-between gap-3 max-sm:pb-18">
       <ResultCount count={totalCount} />
       <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
         <PageLink href={previous} label="Anterior" direction="previous" />

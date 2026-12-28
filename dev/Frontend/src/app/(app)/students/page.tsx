@@ -107,10 +107,10 @@ async function StudentsResults({ params }: { params: SearchParams }) {
         caption="Estudiantes"
         columns={[
           { key: "name", header: "Estudiante", primary: true, cell: (student) => fullName(student.name, student.lastName) },
-          { key: "identity", header: "Identificación", cell: (student) => student.identityDocument ?? "—" },
-          { key: "route", header: "Ruta", cell: (student) => labelOf(routes, student.routeId) },
-          { key: "grade", header: "Grado", cell: (student) => labelOf(grades, student.gradeId) },
-          { key: "status", header: "Estado", cell: (student) => <ActiveBadge active={student.isActive} /> },
+          { key: "identity", header: "Identificación", hideOnMobile: true, cell: (student) => student.identityDocument ?? "—" },
+          { key: "route", mobile: "plain", header: "Ruta", cell: (student) => labelOf(routes, student.routeId) },
+          { key: "grade", mobile: "plain", header: "Grado", cell: (student) => labelOf(grades, student.gradeId) },
+          { key: "status", mobile: "aside", header: "Estado", cell: (student) => <ActiveBadge active={student.isActive} /> },
         ]}
         empty={<ListEmpty filtered={hasFilters(params, FILTERS)} icon={GraduationCap} noun="estudiantes registrados" />}
       />

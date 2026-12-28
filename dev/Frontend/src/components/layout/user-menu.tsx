@@ -29,7 +29,7 @@ export function UserMenu({ username, canViewProfile }: UserMenuProps) {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="gap-2 px-1.5" aria-label="Menú de usuario">
           <Avatar className="size-8">
-            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">{initials}</AvatarFallback>
+            <AvatarFallback className="bg-muted text-xs font-semibold text-foreground">{initials}</AvatarFallback>
           </Avatar>
           <span className="hidden max-w-40 truncate text-sm font-medium sm:inline">{username}</span>
           <ChevronDown className="hidden text-muted-foreground sm:block" aria-hidden />

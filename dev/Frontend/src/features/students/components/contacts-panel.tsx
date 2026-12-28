@@ -93,11 +93,11 @@ export function ContactsPanel({ studentId, contacts, canWrite }: { studentId: nu
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {contacts.map((contact) => (
-            <li key={contact.id} className="flex items-start justify-between gap-3 rounded-xl border bg-card p-4 shadow-xs">
+            <li key={contact.id} className="flex items-start justify-between gap-3 rounded-xl border bg-card p-4">
               <div className="min-w-0">
                 <p className="truncate font-medium">{contact.description ?? "Contacto"}</p>
                 {contact.phoneNumber ? (
-                  <a href={`tel:${contact.phoneNumber}`} className="text-sm text-primary underline-offset-4 hover:underline">
+                  <a href={`tel:${contact.phoneNumber}`} className="text-base text-link underline-offset-4 hover:underline">
                     {contact.phoneNumber}
                   </a>
                 ) : (

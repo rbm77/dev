@@ -12,7 +12,7 @@ type CreateButtonProps = { label: string } & ({ href: string; onClick?: never } 
  */
 export function CreateButton({ label, href, onClick }: CreateButtonProps) {
   const fabClass =
-    "fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 size-14 rounded-full shadow-lg sm:hidden print:hidden";
+    "fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 size-14 rounded-full shadow-lg shadow-foreground/20 sm:hidden print:hidden";
 
   if (href) {
     return (

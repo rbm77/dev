@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-red-hat-text, ui-sans-serif), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-red-hat-display, ui-sans-serif), system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -19,13 +19,18 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
+  --color-success-muted: var(--success-muted);
   --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-muted: var(--warning-muted);
+  --color-info: var(--info);
+  --color-info-muted: var(--info-muted);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-link: var(--link);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -34,6 +39,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -41,61 +47,93 @@
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-xl: calc(var(--radius) * 1.2);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-3xl: calc(var(--radius) * 2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 /*
- * Light theme only. Neutrals follow Tailwind's slate scale; the primary color is
- * a sober navy (#1F3A5F) that is also the PWA theme color. Muted text (slate-600)
- * and destructive (red-700) are one step darker than shadcn's defaults so they
- * keep WCAG AA contrast on muted and tinted backgrounds too.
+ * Light theme only. Palette and rules: docs/rediseno.md, section 3.
+ * Terracotta (primary, ring) marks what to do or where you are; it is never
+ * decoration. Every text/background pair below meets WCAG AA.
  */
 :root {
-  --background: oklch(0.984 0.003 247.858);
-  --foreground: oklch(0.208 0.042 265.755);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.208 0.042 265.755);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.208 0.042 265.755);
-  --primary: oklch(0.347 0.073 256.7);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.446 0.043 257.281);
-  --accent: oklch(0.945 0.015 255);
-  --accent-foreground: oklch(0.279 0.041 260.031);
-  --destructive: oklch(0.505 0.213 27.518);
-  --success: oklch(0.596 0.145 163.225);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.666 0.179 58.318);
-  --warning-foreground: oklch(0.985 0 0);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.869 0.022 252.894);
-  --ring: oklch(0.55 0.09 256.7);
+  --background: #fdfcfa;
+  --foreground: #211a17;
+  --card: #ffffff;
+  --card-foreground: #211a17;
+  --popover: #ffffff;
+  --popover-foreground: #211a17;
+  --primary: #b5532c;
+  --primary-hover: #94401f;
+  --primary-foreground: #ffffff;
+  --link: #94401f;
+  --secondary: #f7f0e5;
+  --secondary-foreground: #211a17;
+  --muted: #f7f0e5;
+  --muted-foreground: #675a50;
+  --accent: #f7f0e5;
+  --accent-foreground: #211a17;
+  --destructive: #a3163a;
+  --destructive-hover: #84102e;
+  --destructive-muted: #fbe4e8;
+  --success: #2b6440;
+  --success-muted: #e2eee1;
+  --warning: #765000;
+  --warning-muted: #faeac0;
+  --info: #2c566b;
+  --info-muted: #e1ecf0;
+  --border: #e8e0d5;
+  --input: #94826f;
+  --ring: #b5532c;
   --radius: 0.625rem;
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.279 0.041 260.031);
-  --sidebar-primary: oklch(0.347 0.073 256.7);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.945 0.015 255);
-  --sidebar-accent-foreground: oklch(0.347 0.073 256.7);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.55 0.09 256.7);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #211a17;
+  --sidebar-primary: #b5532c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f7f0e5;
+  --sidebar-accent-foreground: #211a17;
+  --sidebar-border: #e8e0d5;
+  --sidebar-ring: #b5532c;
+}
+
+/* Body text is 16px on phones (also avoids the zoom on focus in iOS) and 15px on larger screens. */
+@media (width >= 48rem) {
+  :root {
+    --text-base: 0.9375rem;
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border;
   }
   html {
     @apply font-sans;
     -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-base text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Spinners keep moving: they are the only sign that an action is in progress. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

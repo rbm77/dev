@@ -73,7 +73,7 @@ export default async function PaymentPeriodRequestPage({ params, searchParams }:
             ) : (
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {periods.items.map((period) => (
-                  <li key={period.id} className="rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+                  <li key={period.id} className="rounded-lg border bg-muted px-3 py-2 text-sm">
                     <DateText value={period.paymentDate} />
                   </li>
                 ))}

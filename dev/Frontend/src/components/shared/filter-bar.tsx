@@ -149,7 +149,7 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
   }, [value, applied, markApplied, updateParams, field.name, byName, by]);
 
   const input = (
-    <InputGroup className="flex-1 md:w-72 md:flex-none">
+    <InputGroup className="flex-1 md:w-64 md:flex-none">
       <InputGroupAddon>
         <Search aria-hidden />
       </InputGroupAddon>
@@ -180,7 +180,7 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
     <div className="flex flex-1 flex-col gap-2 sm:flex-row md:flex-none">
       {input}
       <Select value={by} onValueChange={changeBy}>
-        <SelectTrigger aria-label="Buscar por" className="w-full sm:w-40">
+        <SelectTrigger aria-label="Buscar por" className="w-full sm:w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -205,8 +205,8 @@ function ImmediateFilter({ field, updateParams }: FieldControlProps<Extract<Filt
   };
 
   return (
-    <Field className={field.type === "select" ? "w-48" : "w-44"}>
-      <FieldLabel htmlFor={`filter-${field.name}`} className="text-xs text-muted-foreground">
+    <Field className="w-40">
+      <FieldLabel htmlFor={`filter-${field.name}`} className="text-sm text-muted-foreground">
         {field.label}
       </FieldLabel>
       {field.type === "select" ? (
@@ -265,7 +265,7 @@ function MobileFilters({ fields, activeCount, updateParams }: MobileFiltersProps
         <SlidersHorizontal aria-hidden />
         <span>Filtros</span>
         {activeCount > 0 && (
-          <Badge className="ml-0.5 size-5 justify-center rounded-full p-0 tabular-nums">{activeCount}</Badge>
+          <Badge className="ml-0.5 size-5 justify-center rounded-full bg-foreground p-0 text-background tabular-nums">{activeCount}</Badge>
         )}
       </Button>
 

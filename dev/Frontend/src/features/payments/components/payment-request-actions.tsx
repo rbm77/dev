@@ -1,6 +1,5 @@
 "use client";
 
-import { BadgeCheck, CheckCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { formatMoney } from "@/lib/format";
@@ -20,8 +19,7 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
         <ConfirmDialog
           key="approve"
           trigger={
-            <Button size="sm">
-              <CheckCheck aria-hidden />
+            <Button size="sm" variant="outline">
               Aprobar
             </Button>
           }
@@ -39,7 +37,6 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
           key="validate"
           trigger={
             <Button size="sm" variant="outline">
-              <BadgeCheck aria-hidden />
               Validar
             </Button>
           }
@@ -58,8 +55,7 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
       <ConfirmDialog
         trigger={
           <Button size="sm" variant="ghost" className="text-destructive" aria-label={`Rechazar ${summary}`}>
-            <X aria-hidden />
-            <span className="sr-only sm:not-sr-only">Rechazar</span>
+            Rechazar
           </Button>
         }
         title="¿Rechazar esta solicitud?"

@@ -64,7 +64,7 @@ export function QrGenerator() {
           {selected.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {selected.map((entry) => (
-                <li key={entry.id} className="inline-flex items-center gap-1 rounded-full border bg-muted/50 py-1 pr-1 pl-3 text-sm">
+                <li key={entry.id} className="inline-flex items-center gap-1 rounded-full border bg-muted py-1 pr-1 pl-3 text-sm">
                   {entry.label}
                   <button
                     type="button"

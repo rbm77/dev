@@ -127,13 +127,13 @@ export function EntityCombobox({
           aria-invalid={invalid}
           disabled={disabled}
           className={cn(
-            "w-full justify-between font-normal",
+            "w-full justify-between border-input px-3 text-base font-normal",
             !value && "text-muted-foreground",
             invalid && "border-destructive",
           )}
         >
           <span className="truncate">{value ? (selectedLabel ?? `#${value}`) : placeholder}</span>
-          <ChevronsUpDown className="opacity-50" aria-hidden />
+          <ChevronsUpDown className="text-muted-foreground" aria-hidden />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-(--radix-popover-trigger-width) min-w-80 p-0" align="start">
@@ -145,7 +145,7 @@ export function EntityCombobox({
                 onValueChange={setQuery}
                 placeholder="Escribe para buscar"
                 maxLength={50}
-                className="text-base md:text-sm"
+                
               />
             </div>
             {/* Keep the select's keys away from the results list. */}
@@ -166,12 +166,12 @@ export function EntityCombobox({
           </div>
           <CommandList>
             {loading ? (
-              <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+              <div className="flex items-center justify-center gap-2 py-6 text-base text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" aria-hidden />
                 Buscando…
               </div>
             ) : error ? (
-              <p role="alert" className="px-4 py-6 text-center text-sm">
+              <p role="alert" className="px-4 py-6 text-center text-base">
                 {error}
               </p>
             ) : (
@@ -186,11 +186,11 @@ export function EntityCombobox({
                   </CommandItem>
                 )}
                 {items.map((item) => (
-                  <CommandItem key={item.value} value={item.value} onSelect={() => choose(item)} className="py-2.5 md:py-1.5">
+                  <CommandItem key={item.value} value={item.value} onSelect={() => choose(item)} >
                     <Check className={cn(item.value === value ? "opacity-100" : "opacity-0")} aria-hidden />
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate">{item.label}</span>
-                      {item.detail && <span className="truncate text-xs text-muted-foreground">{item.detail}</span>}
+                      {item.detail && <span className="truncate text-sm text-muted-foreground">{item.detail}</span>}
                     </span>
                   </CommandItem>
                 ))}

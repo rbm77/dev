@@ -74,8 +74,8 @@ async function VehiclesResults({ params }: { params: SearchParams }) {
         caption="Vehículos"
         columns={[
           { key: "plate", header: "Placa", primary: true, cell: (vehicle) => vehicle.licensePlate ?? `#${vehicle.id}` },
-          { key: "model", header: "Marca y modelo", cell: (vehicle) => [vehicle.make, vehicle.model].filter(Boolean).join(" ") || "—" },
-          { key: "status", header: "Estado", cell: (vehicle) => <ActiveBadge active={vehicle.isActive} /> },
+          { key: "model", mobile: "plain", header: "Marca y modelo", cell: (vehicle) => [vehicle.make, vehicle.model].filter(Boolean).join(" ") || "—" },
+          { key: "status", mobile: "aside", header: "Estado", cell: (vehicle) => <ActiveBadge active={vehicle.isActive} /> },
         ]}
         empty={<ListEmpty filtered={hasFilters(params, FILTERS)} icon={CarFront} noun="vehículos registrados" />}
       />
