@@ -48,7 +48,8 @@ namespace Buslogix.Features.IncidentExpenses
                 {
                     Id = reader.GetInt64OrDefault(0),
                     Date = reader.GetDateTimeOrDefault(1),
-                    Amount = reader.GetDecimalOrDefault(2)
+                    Amount = reader.GetDecimalOrDefault(2),
+                    Description = reader.GetStringOrDefault(3)
                 }, parameters);
 
             return new PagedResult<IncidentExpense>

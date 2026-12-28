@@ -10,16 +10,18 @@ type KindInfo = {
   label: string;
   /** Noun used in titles and messages. */
   noun: string;
+  /** Noun of the empty list. */
+  plural: string;
   /** API base path. */
   endpoint: string;
 };
 
 export const EXPENSE_KIND_INFO: Readonly<Record<ExpenseKind, KindInfo>> = {
-  general: { label: "Generales", noun: "gasto general", endpoint: "/expenses" },
-  fuel: { label: "Combustible", noun: "gasto de combustible", endpoint: "/fuel-expenses" },
-  maintenance: { label: "Mantenimiento", noun: "gasto de mantenimiento", endpoint: "/maintenance-expenses" },
-  salary: { label: "Salarios", noun: "pago de salario", endpoint: "/salary-expenses" },
-  incident: { label: "Incidentes", noun: "gasto por incidente", endpoint: "/incident-expenses" },
+  general: { label: "Generales", noun: "gasto general", plural: "gastos generales", endpoint: "/expenses" },
+  fuel: { label: "Combustible", noun: "gasto de combustible", plural: "gastos de combustible", endpoint: "/fuel-expenses" },
+  maintenance: { label: "Mantenimiento", noun: "gasto de mantenimiento", plural: "gastos de mantenimiento", endpoint: "/maintenance-expenses" },
+  salary: { label: "Salarios", noun: "pago de salario", plural: "pagos de salario", endpoint: "/salary-expenses" },
+  incident: { label: "Incidentes", noun: "gasto por incidente", plural: "gastos por incidentes", endpoint: "/incident-expenses" },
 };
 
 export function toExpenseKind(value: string): ExpenseKind | null {

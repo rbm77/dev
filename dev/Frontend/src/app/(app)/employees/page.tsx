@@ -10,8 +10,9 @@ import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
-import { ActiveBadge, StatusBadge } from "@/components/shared/status-badge";
+import { ActiveBadge } from "@/components/shared/status-badge";
 import { listEmployees } from "@/features/employees/api";
+import { positionOf } from "@/features/employees/position";
 import { LIMITS } from "@/lib/db-limits";
 import { ACTIVE_FILTER_OPTIONS, DEFAULT_SEARCH_BY, PERSON_SEARCH_FIELDS } from "@/lib/enums";
 import { fullName } from "@/lib/format";
@@ -75,16 +76,10 @@ async function EmployeesResults({ params }: { params: SearchParams }) {
         rowHref={(employee) => `${PATH}/${employee.id}`}
         caption="Empleados"
         columns={[
-          { key: "name", header: "Empleado", primary: true, cell: (employee) => fullName(employee.name, employee.lastName) },
+          { key: "name", header: "Nombre", primary: true, cell: (employee) => fullName(employee.name, employee.lastName) },
+          { key: "position", mobile: "plain", header: "Puesto", cell: positionOf },
           { key: "identity", header: "Identificación", cell: (employee) => employee.identityDocument ?? "—" },
-          { key: "hireDate", header: "Ingreso", cell: (employee) => <DateText value={employee.hireDate} /> },
-          {
-            key: "role",
-            mobile: "plain",
-            header: "Puesto",
-            cell: (employee) =>
-              employee.driverDetails?.licenseNumber ? <StatusBadge tone="info">Conductor</StatusBadge> : "—",
-          },
+          { key: "hireDate", header: "Ingreso", hideOnMobile: true, cell: (employee) => <DateText value={employee.hireDate} /> },
           { key: "status", mobile: "aside", header: "Estado", cell: (employee) => <ActiveBadge active={employee.isActive} /> },
         ]}
         empty={<ListEmpty filtered={hasFilters(params, FILTERS)} icon={UsersRound} noun="empleados registrados" />}

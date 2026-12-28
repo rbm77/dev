@@ -6,10 +6,9 @@ import { PageHeader } from "@/components/shared/page-header";
 import { deleteExpense } from "@/features/expenses/actions";
 import { getExpense } from "@/features/expenses/api";
 import { ExpenseForm } from "@/features/expenses/components/expense-form";
+import { ExpenseSummary } from "@/features/expenses/components/expense-summary";
 import { EXPENSE_KIND_INFO, toExpenseKind } from "@/features/expenses/kinds";
 import { getExpenseFormOptions } from "@/features/expenses/options";
-import { formatDate } from "@/lib/dates";
-import { formatMoney } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
 import { parseId } from "@/lib/validation";
@@ -38,8 +37,7 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[kind
   return (
     <>
       <PageHeader
-        title={`${formatMoney(expense.amount)} · ${formatDate(expense.date)}`}
-        description={info.noun.charAt(0).toUpperCase() + info.noun.slice(1)}
+        title={info.noun.charAt(0).toUpperCase() + info.noun.slice(1)}
         backHref={`/expenses/${kind}`}
         backLabel="Gastos"
         actions={
@@ -48,6 +46,7 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[kind
           )
         }
       />
+      <ExpenseSummary kind={kind} expense={expense} options={options} />
       <ExpenseForm kind={kind} expense={expense} options={options} readOnly={!canWrite} />
     </>
   );

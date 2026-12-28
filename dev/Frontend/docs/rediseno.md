@@ -211,7 +211,7 @@ El orden va de lo que afecta a todo hacia lo más específico, y pone antes lo q
 | 4 | Estudiantes, rutas y grados | 6 | Aprobada |
 | 5 | Configuración de cobros | 12 | Aprobada |
 | 6 | Flota | 12 | Aprobada |
-| 7 | Personal y gastos | 6 | Pendiente |
+| 7 | Personal y gastos | 6 | Aprobada |
 | 8 | Administración | 8 | Pendiente |
 | 9 | Revisión final | Todas | Pendiente |
 

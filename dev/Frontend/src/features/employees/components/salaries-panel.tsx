@@ -8,9 +8,8 @@ import { useActionForm } from "@/components/forms/use-action-form";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DateText, Money } from "@/components/shared/formatted";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { formatMoney } from "@/lib/format";
 import { createSalary, deleteSalary } from "../actions";
 import { salarySchema, type SalaryFormValues } from "../schema";
@@ -47,48 +46,79 @@ type SalariesPanelProps = { employeeId: number; salaries: Salary[]; canWrite: bo
 export function SalariesPanel({ employeeId, salaries, canWrite }: SalariesPanelProps) {
   const [open, setOpen] = useState(false);
   // Most recent first; the first one is the salary in force.
-  const ordered = [...salaries].sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? "") || b.id - a.id);
+  const [current, ...previous] = [...salaries].sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? "") || b.id - a.id);
+
+  const addButton = canWrite && (
+    <Button onClick={() => setOpen(true)}>
+      <Plus aria-hidden />
+      Nuevo salario
+    </Button>
+  );
+  const deleteButton = (salary: Salary) =>
+    canWrite && (
+      <DeleteButton
+        action={() => deleteSalary(employeeId, salary.id)}
+        entityLabel={`el salario de ${formatMoney(salary.amount)}`}
+        compact
+      />
+    );
 
   return (
-    <div className="flex flex-col gap-4">
-      {canWrite && (
-        <div className="flex justify-end">
-          <Button onClick={() => setOpen(true)}>
-            <Plus aria-hidden />
-            Nuevo salario
-          </Button>
-          <AddSalaryDialog employeeId={employeeId} open={open} onOpenChange={setOpen} />
+    <>
+      {current ? (
+        <div className="flex flex-col gap-6">
+          <Card>
+            <CardContent className="gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-sm text-muted-foreground">Salario vigente</h2>
+                  <p className="font-heading text-3xl leading-tight font-bold">
+                    <Money value={current.amount} />
+                  </p>
+                  <p className="mt-1 text-muted-foreground">
+                    Desde el <DateText value={current.startDate} />
+                  </p>
+                </div>
+                <div className="-mt-2 -mr-2 sm:hidden">{deleteButton(current)}</div>
+              </div>
+              {canWrite && (
+                <div className="flex items-center gap-2 max-sm:*:flex-1">
+                  {addButton}
+                  <div className="max-sm:hidden">{deleteButton(current)}</div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+          {previous.length > 0 && (
+            <section aria-labelledby="previous-salaries">
+              <h2 id="previous-salaries" className="mb-3 text-lg font-semibold">
+                Salarios anteriores
+              </h2>
+              <ul className="divide-y rounded-xl border bg-card">
+                {previous.map((salary) => (
+                  <li key={salary.id} className="flex min-h-14 items-center justify-between gap-3 py-1.5 pr-2 pl-4 md:pl-6">
+                    <span className="text-muted-foreground">
+                      Desde el <DateText value={salary.startDate} />
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <Money value={salary.amount} className={canWrite ? "font-medium" : "pr-2 font-medium"} />
+                      {deleteButton(salary)}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
-      )}
-
-      {ordered.length === 0 ? (
-        <EmptyState icon={Wallet} title="Sin salarios registrados" />
       ) : (
-        <Card className="gap-0 py-0">
-          <ul className="divide-y">
-            {ordered.map((salary, index) => (
-              <li key={salary.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="flex flex-col gap-0.5">
-                  <Money value={salary.amount} className="font-medium" />
-                  <span className="text-sm text-muted-foreground">
-                    Desde <DateText value={salary.startDate} />
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {index === 0 && <StatusBadge tone="success">Vigente</StatusBadge>}
-                  {canWrite && (
-                    <DeleteButton
-                      action={() => deleteSalary(employeeId, salary.id)}
-                      entityLabel={`el salario de ${formatMoney(salary.amount)}`}
-                      compact
-                    />
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <EmptyState
+          icon={Wallet}
+          title="Sin salario registrado"
+          description={canWrite ? "Registra el salario mensual de este empleado." : undefined}
+          action={addButton}
+        />
       )}
-    </div>
+      {canWrite && <AddSalaryDialog employeeId={employeeId} open={open} onOpenChange={setOpen} />}
+    </>
   );
 }

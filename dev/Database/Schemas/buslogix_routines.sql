@@ -1979,7 +1979,8 @@ BEGIN
     SELECT
         e.id,
         e.`date`,
-        e.amount
+        e.amount,
+        e.`description`
       FROM `expense` e
      WHERE e.company_id = p_company_id
        AND (p_date IS NULL OR e.`date` = p_date)
@@ -2097,7 +2098,8 @@ BEGIN
     SELECT
         e.id,
         e.`date`,
-        e.amount
+        e.amount,
+        e.`description`
       FROM `fuel_expense` f
       JOIN `expense` e
         ON e.company_id = f.company_id
@@ -2371,7 +2373,8 @@ BEGIN
     SELECT
         e.id,
         e.`date`,
-        e.amount
+        e.amount,
+        e.`description`
       FROM `incident_expense` i
       JOIN `expense` e
         ON e.company_id = i.company_id
@@ -2500,7 +2503,8 @@ BEGIN
     SELECT
         e.id,
         e.`date`,
-        e.amount
+        e.amount,
+        e.`description`
       FROM `maintenance_expense` m
       JOIN `expense` e
         ON e.company_id = m.company_id
@@ -3432,7 +3436,8 @@ BEGIN
     SELECT
         e.id,
         e.`date`,
-        e.amount
+        e.amount,
+        e.`description`
       FROM `salary_expense` s
       JOIN `expense` e
         ON e.company_id = s.company_id

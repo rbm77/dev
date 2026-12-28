@@ -6,6 +6,7 @@ import { DateField, IntegerField, MoneyField, SelectField, TextareaField, type O
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { FormActions } from "@/components/shared/form-actions";
+import { todayIso } from "@/lib/dates";
 import { LIMITS } from "@/lib/db-limits";
 import { createExpense, updateExpense } from "../actions";
 import { EXPENSE_KIND_INFO, type ExpenseKind } from "../kinds";
@@ -38,7 +39,8 @@ export function ExpenseForm({ kind, expense, options, presetReference, readOnly 
     // Each kind validates only its own fields; the shared form type is a superset.
     schema: EXPENSE_SCHEMAS[kind] as unknown as z.ZodType<unknown, ExpenseFormValues>,
     defaultValues: {
-      date: expense?.date ?? "",
+      // Expenses are usually registered the day they are paid.
+      date: expense ? (expense.date ?? "") : todayIso(),
       amount: expense ? String(expense.amount) : "",
       description: expense?.description ?? "",
       vehicleId: text(expense?.vehicleId),
@@ -57,26 +59,20 @@ export function ExpenseForm({ kind, expense, options, presetReference, readOnly 
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="min-w-0">
+      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
         <FormSection title={`Datos del ${EXPENSE_KIND_INFO[kind].noun}`}>
-          <DateField control={control} name="date" label="Fecha" required />
           <MoneyField control={control} name="amount" label="Monto (₡)" required />
+          <DateField control={control} name="date" label="Fecha" required />
 
-          {kind === "fuel" && (
-            <>
-              <SelectField control={control} name="vehicleId" label="Vehículo" required options={options.vehicles ?? []} />
-              <SelectField control={control} name="driverId" label="Conductor" required options={options.drivers ?? []} />
-              <IntegerField control={control} name="liters" label="Litros" required />
-            </>
-          )}
+          {kind === "fuel" && <IntegerField control={control} name="liters" label="Litros" required />}
           {kind === "maintenance" && (
-            <SelectField control={control} name="maintenanceId" label="Mantenimiento" required options={options.maintenances ?? []} />
+            <SelectField control={control} name="maintenanceId" label="Mantenimiento" required options={options.maintenances ?? []} className="md:col-span-2" />
           )}
           {kind === "salary" && (
-            <SelectField control={control} name="employeeId" label="Empleado" required options={options.employees ?? []} />
+            <SelectField control={control} name="employeeId" label="Empleado" required options={options.employees ?? []} className="md:col-span-2" />
           )}
           {kind === "incident" && (
-            <SelectField control={control} name="incidentId" label="Incidente" required options={options.incidents ?? []} />
+            <SelectField control={control} name="incidentId" label="Incidente" required options={options.incidents ?? []} className="md:col-span-2" />
           )}
 
           <TextareaField
@@ -87,6 +83,12 @@ export function ExpenseForm({ kind, expense, options, presetReference, readOnly 
             className="md:col-span-2"
           />
         </FormSection>
+        {kind === "fuel" && (
+          <FormSection title="Vehículo y conductor">
+            <SelectField control={control} name="vehicleId" label="Vehículo" required options={options.vehicles ?? []} />
+            <SelectField control={control} name="driverId" label="Conductor" required options={options.drivers ?? []} />
+          </FormSection>
+        )}
       </fieldset>
       {!readOnly && (
         <FormActions submitLabel={expense ? "Guardar cambios" : "Registrar gasto"} pending={pending} cancelHref={listPath} />

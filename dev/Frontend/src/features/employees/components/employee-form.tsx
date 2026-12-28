@@ -43,7 +43,9 @@ export function EmployeeForm({ employee, readOnly = false }: { employee?: Employ
         </FormSection>
         <FormSection title="Datos laborales">
           <DateField control={control} name="hireDate" label="Fecha de ingreso" required />
-          <SwitchField control={control} name="isActive" label="Empleado activo" />
+          <SwitchField control={control} name="isActive" label="Empleado activo" description="Los empleados inactivos no se ofrecen en los formularios nuevos." className="md:col-span-2" />
+        </FormSection>
+        <FormSection title="Conductor">
           <SwitchField
             control={control}
             name="isDriver"

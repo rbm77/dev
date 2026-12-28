@@ -15,6 +15,7 @@ import { TabLinks } from "@/components/shared/tab-links";
 import { listExpenses } from "@/features/expenses/api";
 import { EXPENSE_KIND_INFO, EXPENSE_KINDS, toExpenseKind, type ExpenseKind } from "@/features/expenses/kinds";
 import { getExpenseOptions } from "@/features/expenses/options";
+import { formatWeekday } from "@/lib/dates";
 import { can } from "@/lib/permissions";
 import { getDateParam, getIdParam, getPage, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -89,13 +90,15 @@ async function ExpensesResults({ kind, params }: { kind: ExpenseKind; params: Se
         caption={`Gastos: ${EXPENSE_KIND_INFO[kind].label}`}
         columns={[
           { key: "date", header: "Fecha", primary: true, cell: (expense) => <DateText value={expense.date} /> },
-          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (expense) => <Money value={expense.amount} /> },
+          { key: "weekday", hideOnMobile: true, header: "Día", cell: (expense) => formatWeekday(expense.date ?? "") || "—" },
+          { key: "description", mobile: "plain", header: "Descripción", className: "w-full whitespace-normal", cell: (expense) => expense.description || "—" },
+          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (expense) => <Money value={expense.amount} className="font-semibold" /> },
         ]}
         empty={
           <ListEmpty
             filtered={hasFilters(params, ["date", ...REFERENCE_FILTERS])}
             icon={Receipt}
-            noun={`gastos registrados en ${EXPENSE_KIND_INFO[kind].label.toLowerCase()}`}
+            noun={`${EXPENSE_KIND_INFO[kind].plural} registrados`}
           />
         }
       />

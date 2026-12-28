@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCurrentInView } from "@/components/shared/use-current-in-view";
 import { isActiveItem, visibleNavGroups } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "./permissions-provider";
@@ -14,18 +14,8 @@ import { usePermissions } from "./permissions-provider";
 export function SectionNav() {
   const pathname = usePathname();
   const groups = visibleNavGroups(usePermissions());
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useCurrentInView<HTMLUListElement>(pathname);
   const group = groups.find(({ items }) => items.some((item) => isActiveItem(pathname, item)));
-
-  // Bring the current section into view without moving the page.
-  useEffect(() => {
-    const list = listRef.current;
-    const current = list?.querySelector<HTMLElement>("[aria-current]");
-    if (list && current) {
-      const offset = current.getBoundingClientRect().left - list.getBoundingClientRect().left;
-      list.scrollLeft += offset - (list.clientWidth - current.offsetWidth) / 2;
-    }
-  }, [pathname]);
 
   if (!group || group.items.length < 2) {
     return null;
