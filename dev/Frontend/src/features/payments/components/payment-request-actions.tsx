@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { approvePaymentRequest, rejectPaymentRequest, validatePaymentRequest } from "../actions";
@@ -11,10 +12,14 @@ import type { PaymentRequest } from "../types";
 const actionClass = "h-10 w-20 px-0 md:h-9 xl:h-8";
 
 /** Validate → approve (creates the payment), or reject (deletes the request). */
-export function PaymentRequestActions({ request }: { request: PaymentRequest }) {
-  const summary = request.receiptReference
-    ? `${formatMoney(request.amount)} · referencia ${request.receiptReference}`
-    : `${formatMoney(request.amount)} · sin referencia`;
+export function PaymentRequestActions({ request, studentName }: { request: PaymentRequest; studentName: string }) {
+  const details = [
+    { label: "Estudiante", value: studentName },
+    { label: "Monto", value: formatMoney(request.amount) },
+    { label: "Fecha del pago", value: formatDate(request.date) },
+    { label: "Referencia", value: request.receiptReference || "No indica" },
+  ];
+  const labelFor = (action: string) => `${action} ${formatMoney(request.amount)} de ${studentName}`;
 
   return (
     <>
@@ -23,12 +28,13 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
         <ConfirmDialog
           key="approve"
           trigger={
-            <Button size="sm" variant="outline" className={actionClass}>
+            <Button size="sm" variant="outline" className={actionClass} aria-label={labelFor("Aprobar")}>
               Aprobar
             </Button>
           }
           title="¿Aprobar esta solicitud?"
-          description={`Se registrará el pago (${summary}) y la solicitud dejará de aparecer en esta lista.`}
+          description="Se registrará el pago y la solicitud dejará de aparecer en esta lista."
+          details={details}
           confirmLabel="Aprobar y registrar pago"
           action={() => approvePaymentRequest(request.id, request.receiptReference)}
           successMessage="Pago registrado."
@@ -40,12 +46,13 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
         <ConfirmDialog
           key="validate"
           trigger={
-            <Button size="sm" variant="outline" className={actionClass}>
+            <Button size="sm" variant="outline" className={actionClass} aria-label={labelFor("Validar")}>
               Validar
             </Button>
           }
           title="¿Validar esta solicitud?"
-          description={`Confirma que el comprobante (${summary}) es correcto. Si la empresa tiene la aprobación automática activa, el pago se registrará en este mismo paso.`}
+          description="Confirma que los datos del comprobante son correctos. Si la empresa tiene la aprobación automática activa, el pago se registrará en este mismo paso."
+          details={details}
           confirmLabel="Validar"
           action={() => validatePaymentRequest(request.id, request.receiptReference)}
           successMessage="Solicitud validada."
@@ -62,13 +69,14 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
             size="sm"
             variant="ghost"
             className={cn(actionClass, "text-destructive hover:text-destructive")}
-            aria-label={`Rechazar ${summary}`}
+            aria-label={labelFor("Rechazar")}
           >
             Rechazar
           </Button>
         }
         title="¿Rechazar esta solicitud?"
-        description={`La solicitud (${summary}) se eliminará y no se registrará ningún pago.`}
+        description="La solicitud se eliminará y no se registrará ningún pago."
+        details={details}
         confirmLabel="Rechazar"
         destructive
         action={() => rejectPaymentRequest(request.id)}

@@ -40,7 +40,7 @@ export function PaymentForm({ payment, studentLabel, presetStudent, readOnly = f
   return (
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="min-w-0">
-        <FormSection title="Pago">
+        <FormSection title="Datos del pago">
           <ComboboxField
             control={control}
             name="studentId"
@@ -53,8 +53,8 @@ export function PaymentForm({ payment, studentLabel, presetStudent, readOnly = f
             disabled={readOnly}
             className="md:col-span-2"
           />
-          <DateField control={control} name="date" label="Fecha del pago" required />
           <MoneyField control={control} name="amount" label="Monto (₡)" required />
+          <DateField control={control} name="date" label="Fecha del pago" required />
           <TextField
             control={control}
             name="receiptReference"

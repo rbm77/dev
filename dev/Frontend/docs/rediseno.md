@@ -207,7 +207,7 @@ El orden va de lo que afecta a todo hacia lo más específico, y pone antes lo q
 | 0 | Base visual y componentes | — | Aprobada |
 | 1 | Navegación, inicio y pantallas del sistema | 1 | Aprobada |
 | 2 | Acceso y perfil | 3 | Aprobada |
-| 3 | Cobros diarios | 5 | Pendiente |
+| 3 | Cobros diarios | 5 | Aprobada |
 | 4 | Estudiantes, rutas y grados | 6 | Pendiente |
 | 5 | Configuración de cobros | 12 | Pendiente |
 | 6 | Flota | 12 | Pendiente |

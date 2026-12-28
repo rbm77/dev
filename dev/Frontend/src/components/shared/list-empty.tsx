@@ -1,4 +1,5 @@
 import { SearchX, type LucideIcon } from "lucide-react";
+import { ClearFiltersButton } from "./clear-filters-button";
 import { EmptyState } from "./empty-state";
 
 type ListEmptyProps = {
@@ -17,6 +18,7 @@ export function ListEmpty({ filtered, icon, noun, action }: ListEmptyProps) {
         icon={SearchX}
         title="Sin resultados"
         description="No hay registros que coincidan con los filtros. Prueba con otros criterios."
+        action={<ClearFiltersButton />}
       />
     );
   }

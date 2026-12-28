@@ -14,8 +14,8 @@ type PageHeaderProps = {
 export function PageHeader({ title, description, backHref, backLabel = "Volver", actions }: PageHeaderProps) {
   return (
     <>
-      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:mb-6">
-        <div className="min-w-0">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 lg:mb-6">
+        <div className="min-w-0 flex-1 basis-48">
           {backHref && (
             <Link
               href={backHref}

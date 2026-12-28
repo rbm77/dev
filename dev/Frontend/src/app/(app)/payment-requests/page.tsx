@@ -47,7 +47,7 @@ export default async function PaymentRequestsPage({ searchParams }: PageProps<"/
     <>
       <PageHeader
         title="Solicitudes de pago"
-        description="Comprobantes recibidos por SMS, correo o WhatsApp. Valídalos y apruébalos para registrar el pago."
+        description="Valida y aprueba los comprobantes recibidos para registrar el pago."
       />
       <FilterBar
         fields={[
@@ -87,13 +87,13 @@ async function PaymentRequestsResults({ params, canApprove }: { params: SearchPa
         caption="Solicitudes de pago"
         columns={[
           { key: "student", header: "Estudiante", primary: true, cell: (request) => labelOf(students, request.studentId) },
-          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (request) => <Money value={request.amount} /> },
-          { key: "date", header: "Fecha del pago", cell: (request) => <DateText value={request.date} /> },
-          { key: "reference", header: "Referencia", cell: (request) => request.receiptReference || "—" },
-          { key: "requestedAt", header: "Recibida", hideOnMobile: true, cell: (request) => <DateText value={request.requestedAt} /> },
+          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (request) => <Money value={request.amount} className="font-semibold" /> },
+          { key: "date", header: "Pagado el", cell: (request) => <DateText value={request.date} /> },
+          { key: "reference", header: "Referencia", cell: (request) => request.receiptReference || "No indica" },
+          { key: "requestedAt", header: "Recibida el", hideOnMobile: true, cell: (request) => <DateText value={request.requestedAt} /> },
           {
             key: "status",
-            mobile: "plain",
+            mobile: "footer",
             header: "Estado",
             cell: (request) =>
               request.isValidated ? (
@@ -103,7 +103,9 @@ async function PaymentRequestsResults({ params, canApprove }: { params: SearchPa
               ),
           },
         ]}
-        rowActions={canApprove ? (request) => <PaymentRequestActions request={request} /> : undefined}
+        rowActions={canApprove ? (request) => (
+          <PaymentRequestActions request={request} studentName={labelOf(students, request.studentId)} />
+        ) : undefined}
         mobileActions="footer"
         empty={
           <ListEmpty

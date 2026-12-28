@@ -38,7 +38,7 @@ export default async function DebtorsPage({ searchParams }: PageProps<"/debtors"
     <>
       <PageHeader
         title="Deudores"
-        description="Estudiantes con saldo pendiente, considerando periodos de cobro, exenciones, vacaciones y pagos."
+        description="Saldo pendiente según los cobros, exenciones, vacaciones y pagos."
       />
       {studentId && (
         <ActiveFilter
@@ -83,17 +83,17 @@ async function DebtorsResults({ params, canOpenStudent }: { params: SearchParams
         caption="Deudores"
         columns={[
           { key: "student", header: "Estudiante", primary: true, cell: (debtor) => fullName(debtor.name, debtor.lastName) },
+          { key: "route", mobile: "plain", header: "Ruta", cell: (debtor) => labelOf(routes, debtor.routeId) },
+          { key: "grade", mobile: "plain", header: "Grado", cell: (debtor) => labelOf(grades, debtor.gradeId) },
+          { key: "periods", header: "Periodos", className: "text-right", hideOnMobile: true, cell: (debtor) => debtor.periodsCount },
+          { key: "payments", header: "Pagos", className: "text-right", hideOnMobile: true, cell: (debtor) => debtor.paymentsCount },
           {
             key: "due",
             mobile: "aside",
             header: "Adeudado",
             className: "text-right",
-            cell: (debtor) => <Money value={debtor.dueAmount} className="font-semibold text-destructive" />,
+            cell: (debtor) => <Money value={debtor.dueAmount} className="font-semibold" />,
           },
-          { key: "route", mobile: "plain", header: "Ruta", cell: (debtor) => labelOf(routes, debtor.routeId) },
-          { key: "grade", mobile: "plain", header: "Grado", cell: (debtor) => labelOf(grades, debtor.gradeId) },
-          { key: "periods", header: "Periodos", className: "text-right", hideOnMobile: true, cell: (debtor) => debtor.periodsCount },
-          { key: "payments", header: "Pagos", className: "text-right", hideOnMobile: true, cell: (debtor) => debtor.paymentsCount },
         ]}
         empty={<ListEmpty filtered={hasFilters(params, ["routeId", "isActive", "studentId"])} icon={HandCoins} noun="estudiantes con deuda" />}
       />

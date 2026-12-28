@@ -22,6 +22,8 @@ type ConfirmDialogProps = {
   trigger: React.ReactNode;
   title: string;
   description: string;
+  /** Data of the record, to check it before confirming. */
+  details?: readonly { label: string; value: string }[];
   confirmLabel: string;
   destructive?: boolean;
   /** Server Action (usually bound to an id) executed on confirm. */
@@ -39,6 +41,7 @@ export function ConfirmDialog({
   trigger,
   title,
   description,
+  details,
   confirmLabel,
   destructive = false,
   action,
@@ -83,6 +86,16 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {details && (
+          <dl className="divide-y border-y text-base tabular-nums">
+            {details.map(({ label, value }) => (
+              <div key={label} className="flex justify-between gap-4 py-2">
+                <dt className="shrink-0 text-muted-foreground">{label}</dt>
+                <dd className="min-w-0 text-right font-medium break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>Cancelar</AlertDialogCancel>
           <AlertDialogAction variant={destructive ? "destructive" : "default"} disabled={isPending} onClick={confirm}>

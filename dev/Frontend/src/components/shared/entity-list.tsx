@@ -12,10 +12,10 @@ export type Column<T> = {
   primary?: boolean;
   /**
    * Place in the compact phone row: "aside" sits to the right of the title (status, amount) and
-   * "plain" goes below without its header, for values that explain themselves. By default the
-   * value goes below as "Header: value".
+   * "plain" goes below without its header, for values that explain themselves. "footer" shares the
+   * last line with the text buttons. By default the value goes below as "Header: value".
    */
-  mobile?: "aside" | "plain";
+  mobile?: "aside" | "plain" | "footer";
   /** Hide the field on phones (it still shows in the table). */
   hideOnMobile?: boolean;
 };
@@ -56,6 +56,8 @@ export function EntityList<T>({
   const primary = columns.find((column) => column.primary) ?? columns[0];
   const secondary = columns.filter((column) => column !== primary && !column.hideOnMobile);
   const asides = secondary.filter((column) => column.mobile === "aside");
+  const footers = secondary.filter((column) => column.mobile === "footer");
+  const hasFooter = footers.length > 0 || textActions;
   // Values that explain themselves go first, then the ones with their header.
   const details = [
     ...secondary.filter((column) => column.mobile === "plain"),
@@ -151,8 +153,16 @@ export function EntityList<T>({
                 ))}
               </div>
             )}
-            {rowActions && mobileActions === "footer" && (
-              <div className="relative z-1 mt-2 flex flex-wrap justify-end gap-2">{rowActions(row)}</div>
+            {hasFooter && (
+              <div className="mt-2 flex items-center justify-between gap-3">
+                {footers.map((column) => (
+                  <div key={column.key} className="shrink-0">
+                    <span className="sr-only">{column.header}: </span>
+                    {column.cell(row)}
+                  </div>
+                ))}
+                {textActions && <div className="relative z-1 ml-auto flex gap-2">{rowActions(row)}</div>}
+              </div>
             )}
           </li>
         ))}
@@ -169,8 +179,8 @@ const rowLinkClass =
 
 function MobileDetail<T>({ column, row }: { column: Column<T>; row: T }) {
   const value = column.cell(row);
-  // Without a header, an empty value ("—") says nothing.
-  if (column.mobile === "plain" && value === "—") {
+  // An empty value ("—") says nothing in the compact row.
+  if (value === "—") {
     return null;
   }
   return (

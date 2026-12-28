@@ -4,7 +4,15 @@ import { cn } from "@/lib/utils";
 
 /** Amount in colones with aligned digits. */
 export function Money({ value, className }: { value: number | null | undefined; className?: string }) {
-  return <span className={cn("tabular-nums whitespace-nowrap", className)}>{formatMoney(value)}</span>;
+  const text = formatMoney(value);
+  const hasSymbol = text.startsWith("₡");
+  return (
+    <span className={cn("tabular-nums whitespace-nowrap", className)}>
+      {/* The strokes of the symbol run together in bold. */}
+      {hasSymbol && <span className="font-normal">₡</span>}
+      {hasSymbol ? text.slice(1) : text}
+    </span>
+  );
 }
 
 /** "yyyy-MM-dd" rendered as dd/mm/aaaa. */
