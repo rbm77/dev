@@ -6,6 +6,7 @@ import { DateField, MoneyField, TextField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { FormActions } from "@/components/shared/form-actions";
+import { todayIso } from "@/lib/dates";
 import { LIMITS } from "@/lib/db-limits";
 import { DEFAULT_SEARCH_BY } from "@/lib/enums";
 import { createPayment, updatePayment } from "../actions";
@@ -26,7 +27,7 @@ export function PaymentForm({ payment, studentLabel, presetStudent, readOnly = f
     schema: paymentSchema,
     defaultValues: {
       studentId: payment ? String(payment.studentId) : presetStudent ? String(presetStudent.id) : "",
-      date: payment?.date ?? "",
+      date: payment ? (payment.date ?? "") : todayIso(),
       amount: payment ? String(payment.amount) : "",
       receiptReference: payment?.receiptReference ?? "",
     },

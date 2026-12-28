@@ -215,7 +215,7 @@ El orden va de lo que afecta a todo hacia lo más específico, y pone antes lo q
 | 6 | Flota | 12 | Aprobada |
 | 7 | Personal y gastos | 6 | Aprobada |
 | 8 | Administración | 8 | Aprobada |
-| 9 | Revisión final | Todas | Pendiente |
+| 9 | Revisión final | Todas | Aprobada |
 
 Estados: Pendiente, En curso, En revisión, Aprobada.
 
@@ -329,12 +329,13 @@ Estados: Pendiente, En curso, En revisión, Aprobada.
 
 ### Etapa 9 — Revisión final
 
-- [ ] Recorrer todas las pantallas en los tamaños de la sección 5.3 y comparar que sean coherentes entre sí.
-- [ ] Probar con un rol de pocos permisos: menús, inicio y botones ocultos.
-- [ ] Revisar uso con teclado, contraste, texto ampliado al 200 % y movimiento reducido.
-- [ ] Revisar la aplicación instalada en el teléfono: ícono, color de la barra y pantalla sin conexión.
-- [ ] Revisar la impresión de los códigos QR.
-- [ ] Eliminar estilos y componentes que ya no se usen.
+- [x] Recorrer todas las pantallas en los tamaños de la sección 5.3 y comparar que sean coherentes entre sí.
+- [x] Probar con un rol de pocos permisos: menús, inicio y botones ocultos.
+- [x] Revisar uso con teclado, contraste, texto ampliado al 200 % y movimiento reducido.
+- [x] Revisar en el navegador el ícono, el color de la barra y la pantalla sin conexión.
+- [ ] Revisar la aplicación instalada en un teléfono real.
+- [x] Revisar la impresión de los códigos QR.
+- [x] Eliminar estilos y componentes que ya no se usen.
 
 ## 8. Cuándo una etapa está terminada
 

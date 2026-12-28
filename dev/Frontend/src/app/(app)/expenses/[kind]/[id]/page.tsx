@@ -42,7 +42,7 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[kind
         backLabel="Gastos"
         actions={
           canWrite && (
-            <DeleteButton action={deleteExpense.bind(null, kind, id)} entityLabel="este gasto" redirectTo={`/expenses/${kind}`} />
+            <DeleteButton action={deleteExpense.bind(null, kind, id)} entityLabel={kind === "salary" ? "este pago" : "este gasto"} redirectTo={`/expenses/${kind}`} />
           )
         }
       />

@@ -35,6 +35,8 @@ const text = (value: number | undefined) => (value ? String(value) : "");
 export function ExpenseForm({ kind, expense, options, presetReference, readOnly = false }: ExpenseFormProps) {
   const router = useRouter();
   const listPath = `/expenses/${kind}`;
+  const shortNoun = kind === "salary" ? "pago" : "gasto";
+  const shortTitle = kind === "salary" ? "Pago" : "Gasto";
   const { control, pending, onSubmit } = useActionForm<ExpenseFormValues>({
     // Each kind validates only its own fields; the shared form type is a superset.
     schema: EXPENSE_SCHEMAS[kind] as unknown as z.ZodType<unknown, ExpenseFormValues>,
@@ -51,7 +53,7 @@ export function ExpenseForm({ kind, expense, options, presetReference, readOnly 
       incidentId: text(expense?.incidentId) || (presetReference?.incidentId ?? ""),
     },
     submit: (values) => (expense ? updateExpense(kind, expense.id, values) : createExpense(kind, values)),
-    successMessage: expense ? "Gasto actualizado." : "Gasto registrado.",
+    successMessage: `${shortTitle} ${expense ? "actualizado" : "registrado"}.`,
     onSuccess: () => {
       if (!expense) router.push(listPath);
     },
@@ -91,7 +93,7 @@ export function ExpenseForm({ kind, expense, options, presetReference, readOnly 
         )}
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={expense ? "Guardar cambios" : "Registrar gasto"} pending={pending} cancelHref={listPath} />
+        <FormActions submitLabel={expense ? "Guardar cambios" : `Registrar ${shortNoun}`} pending={pending} cancelHref={listPath} />
       )}
     </form>
   );
