@@ -109,7 +109,7 @@ export function EntityList<T>({
                 ))}
                 {rowActions && (
                   <TableCell className="py-1 text-right">
-                    <div className="relative z-1 flex justify-end gap-1">{rowActions(row)}</div>
+                    <div className={cn("relative z-1 flex justify-end", textActions ? "gap-1.5" : "gap-1")}>{rowActions(row)}</div>
                   </TableCell>
                 )}
               </TableRow>
@@ -161,7 +161,9 @@ export function EntityList<T>({
   );
 }
 
-const headClass = "bg-muted first:rounded-tl-xl last:rounded-tr-xl xl:sticky xl:top-16 xl:z-10";
+// The line is a shadow so it stays with the header when it sticks.
+const headClass =
+  "bg-table-header font-semibold text-foreground shadow-[inset_0_-1px_0_var(--table-header-border)] first:rounded-tl-xl last:rounded-tr-xl xl:sticky xl:top-16 xl:z-10";
 const rowLinkClass =
   "after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring";
 

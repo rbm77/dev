@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Buslogix",
-    statusBarStyle: "default",
+    statusBarStyle: "black",
   },
   formatDetection: { telephone: false },
 };

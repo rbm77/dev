@@ -12,46 +12,50 @@ type NavLinksProps = {
 };
 
 const linkClass =
-  "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:min-h-9";
-const activeClass = "bg-sidebar-accent text-sidebar-accent-foreground";
+  "relative flex min-h-11 items-center gap-3 rounded-md px-3 py-1.5 text-[0.9375rem] leading-tight font-medium text-foreground/85 transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2 lg:min-h-9 lg:text-sm";
+// The short terracotta mark tells where the user is.
+const activeClass =
+  "bg-accent text-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary";
 
-/** Grouped navigation shared by the desktop sidebar and the mobile menu. */
+/** Grouped navigation shared by the desktop sidebar (one column) and the mobile menu (two columns). */
 export function NavLinks({ groups, onNavigate }: NavLinksProps) {
   const pathname = usePathname();
   const homeActive = isActivePath(pathname, HOME_ITEM.href);
 
   return (
-    <nav aria-label="Navegación principal" className="flex flex-col gap-5">
+    <nav aria-label="Navegación principal" className="grid grid-cols-2 gap-x-2 gap-y-4 lg:grid-cols-1 lg:gap-y-5">
       <Link
         href={HOME_ITEM.href}
         onClick={onNavigate}
         aria-current={homeActive ? "page" : undefined}
-        className={cn(linkClass, homeActive && activeClass)}
+        className={cn(linkClass, "col-span-full", homeActive && activeClass)}
       >
         <HOME_ITEM.icon className="size-4 shrink-0" aria-hidden />
         {HOME_ITEM.label}
       </Link>
 
       {groups.map((group) => (
-        <div key={group.id} className="flex flex-col gap-1">
-          <p className="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {group.label}
-          </p>
-          {group.items.map((item) => {
-            const active = isActiveItem(pathname, item);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                className={cn(linkClass, active && activeClass)}
-              >
-                <item.icon className="size-4 shrink-0" aria-hidden />
-                {item.label}
-              </Link>
-            );
-          })}
+        // On phones, groups with a single section share a row.
+        <div key={group.id} className={cn(group.items.length > 1 && "col-span-full")}>
+          <p className="px-3 pb-1 text-sm text-muted-foreground lg:text-[0.8125rem]">{group.label}</p>
+          <ul className={cn("grid gap-x-2 gap-y-0.5 lg:grid-cols-1", group.items.length > 1 && "grid-cols-2")}>
+            {group.items.map((item) => {
+              const active = isActiveItem(pathname, item);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(linkClass, active && activeClass)}
+                  >
+                    <item.icon className="size-4 shrink-0 text-muted-foreground max-lg:hidden" aria-hidden />
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       ))}
     </nav>

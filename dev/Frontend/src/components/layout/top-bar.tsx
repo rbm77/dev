@@ -10,7 +10,7 @@ type TopBarProps = {
 
 export function TopBar({ username, permissions }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 print:hidden border-b bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur supports-backdrop-filter:bg-card/80">
+    <header className="sticky top-0 z-30 print:hidden pt-[env(safe-area-inset-top)] charcoal">
       <div className="flex h-14 items-center justify-between gap-3 px-4 lg:h-16 lg:justify-end lg:px-8">
         <Link href="/" aria-label="Ir al inicio" className="rounded-md lg:hidden">
           <Brand />

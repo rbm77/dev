@@ -45,11 +45,12 @@ Los tonos parten de los colores medidos en las dos imágenes de BM Code, ajustad
 |---|---|---|
 | Blanco cálido | `#FDFCFA` | Fondo de la aplicación. Es el tono que predomina |
 | Blanco | `#FFFFFF` | Tarjetas, tablas, formularios y ventanas |
-| Marfil | `#F7F0E5` | Solo detalles: encabezados de tabla, pestañas, elementos al pasar el cursor |
+| Marfil | `#F7F0E5` | Solo detalles: pestañas, opción activa del menú, elementos al pasar el cursor |
+| Blanco lino | `#FAF6EF` | Encabezado de las tablas, con una línea `#DDD4C8` debajo (elegido al revisar la etapa 1) |
 | Línea | `#E8E0D5` | Bordes y divisiones decorativas |
 | Borde de campo | `#94826F` | Contorno de campos y controles |
 | Gris cálido | `#675A50` | Texto secundario |
-| Carbón | `#211A17` | Texto principal, menú lateral y barra superior del celular |
+| Carbón | `#211A17` | Texto principal y barra superior |
 | Carbón claro | `#352B26` | Opción activa o señalada sobre carbón |
 | Terracota | `#B5532C` | Acción principal |
 | Terracota oscuro | `#94401F` | Acción principal al pasar el cursor o presionar; enlaces |
@@ -62,19 +63,20 @@ Es un acento: indica **qué hacer** o **dónde estás**. Como referencia, no deb
 | Sí | No |
 |---|---|
 | El botón principal, uno por pantalla o ventana | Fondos de secciones, encabezados o tarjetas |
-| La marca de la opción activa del menú | Títulos, montos o texto corrido |
+| La marca de la opción activa del menú, y el ícono y texto de la pestaña abierta en la barra inferior | Títulos, montos o texto corrido |
 | Los enlaces dentro del texto, en terracota oscuro | Todos los íconos de una lista o un menú |
 | El contorno del elemento enfocado | Bordes decorativos, degradados o sombras |
 | Casillas e interruptores activados | Errores, eliminar o deudas: usan rojo |
 
 - Los botones secundarios son neutros: blanco con borde, o sin fondo.
 - En las listas, el nombre que abre el detalle va en carbón, no en terracota. Así una tabla de 20 filas no se llena de color.
-- Las acciones repetidas en cada fila (Validar, Aprobar) son botones neutros.
+- Las acciones repetidas en cada fila (Validar, Aprobar) son botones neutros con borde. Rechazar va sin borde y en rojo. Todos son compactos y miden exactamente lo mismo.
+- **Todo se ve consistente:** los elementos del mismo tipo miden y se ven igual en todas las pantallas. Solo cambia lo que significa algo distinto, como Rechazar o Eliminar en rojo.
 - Sobre fondo marfil, el terracota normal no alcanza el contraste mínimo para texto: ahí se usa terracota oscuro.
 
 ### 3.3 Colores de estado
 
-Solo para etiquetas y avisos. Siempre llevan texto, nunca solo color.
+Solo para etiquetas y avisos. Siempre llevan texto, nunca solo color. Todas las etiquetas de estado miden lo mismo, sin importar su texto.
 
 | Estado | Texto | Fondo | Ejemplos |
 |---|---|---|---|
@@ -124,7 +126,7 @@ El mínimo es 4,5 para texto y 3 para bordes de controles (WCAG AA).
 
 ## 5. Estructura en celular y computadora
 
-El rasgo propio del diseño es el **marco carbón** alrededor de un contenido claro, con una **marca corta terracota** que señala dónde estás. Lo demás se mantiene discreto.
+El rasgo propio del diseño es la **barra superior carbón** sobre una pantalla clara, con una **marca corta terracota** que señala dónde estás. Lo demás se mantiene discreto.
 
 ### 5.1 Celular
 
@@ -148,7 +150,8 @@ El rasgo propio del diseño es el **marco carbón** alrededor de un contenido cl
 ```
 
 - **Barra inferior:** Inicio, hasta tres grupos y Menú, según los permisos.
-- **Secciones del grupo:** hoy, tocar "Cobros" abre Solicitudes de pago y las otras seis secciones solo se alcanzan desde Menú. Se agrega debajo del título una fila deslizable con las secciones del mismo grupo.
+- **Secciones del grupo:** tocar "Cobros" abre Solicitudes de pago y, debajo del título, una fila deslizable lleva a las otras secciones del mismo grupo.
+- **Barra inferior y menú completo claros.** Si la sección abierta no tiene lugar en la barra inferior, se marca Menú.
 - **Listas:** el dato principal y el estado arriba, y uno o dos datos secundarios debajo. No se repite el nombre de cada campo cuando el dato se entiende solo.
 - **Formularios:** una columna, con Guardar siempre visible sobre la barra inferior.
 - **Filtros, menús y ventanas:** suben desde abajo, al alcance del pulgar.
@@ -156,8 +159,9 @@ El rasgo propio del diseño es el **marco carbón** alrededor de un contenido cl
 ### 5.2 Computadora
 
 ```
-┌───────────┬───────────────────────────────────┐
-│ Buslogix  │                          Richard ▾│
+┌───────────────────────────────────────────────┐
+│ Buslogix                             Richard ▾│
+├───────────┬───────────────────────────────────┤
 │           │ Estudiantes     [Códigos QR][Nuevo]│
 │ Inicio    │ [Buscar…] [Ruta] [Grado] [Estado] │
 │ Cobros    │ ┌───────────────────────────────┐ │
@@ -165,11 +169,12 @@ El rasgo propio del diseño es el **marco carbón** alrededor de un contenido cl
 │ ▌Deudores │ │ Ana Mora    Norte 3.º   Activo│ │
 │ …         │ └───────────────────────────────┘ │
 └───────────┴───────────────────────────────────┘
-  carbón       blanco cálido, contenido alineado a la izquierda
+  blanco       blanco cálido, contenido alineado a la izquierda
 ```
 
-- **Menú lateral carbón**, fijo, con los mismos grupos y nombres que en el celular.
-- **Tablas:** encabezado visible al bajar, filas de 48 px y toda la fila lleva al detalle.
+- **Barra superior carbón**, de lado a lado, con la marca y el usuario.
+- **Menú lateral claro**, fijo, con los mismos grupos y nombres que en el celular.
+- **Tablas:** encabezado blanco lino con texto carbón y una línea fina neutra debajo, visible al bajar; filas de 48 px y toda la fila lleva al detalle.
 - **Formularios:** ancho limitado y dos columnas solo para campos cortos relacionados.
 - **Detalles:** se aprovecha el ancho con el contenido principal y una columna lateral de resumen, cuando haya datos que lo justifiquen.
 
@@ -200,7 +205,7 @@ El orden va de lo que afecta a todo hacia lo más específico, y pone antes lo q
 | Etapa | Contenido | Pantallas | Estado |
 |---|---|---|---|
 | 0 | Base visual y componentes | — | Aprobada |
-| 1 | Navegación, inicio y pantallas del sistema | 1 | Pendiente |
+| 1 | Navegación, inicio y pantallas del sistema | 1 | Aprobada |
 | 2 | Acceso y perfil | 3 | Pendiente |
 | 3 | Cobros diarios | 5 | Pendiente |
 | 4 | Estudiantes, rutas y grados | 6 | Pendiente |
@@ -225,7 +230,7 @@ Estados: Pendiente, En curso, En revisión, Aprobada.
 
 | Ruta | Pantalla | Enfoque |
 |---|---|---|
-| — | Menú lateral, barra superior, barra inferior y menú de usuario | Marco carbón, marca de opción activa y secciones del grupo en celular |
+| — | Menú lateral, barra superior, barra inferior y menú de usuario | Barra superior carbón, menús claros, marca de opción activa y secciones del grupo en celular |
 | `/` | Inicio | Primero los pendientes con cantidad; después, accesos a las secciones, más compactos en celular |
 | — | Cargando, error, no encontrado, sin acceso y sin conexión (`/offline`) | Mensaje claro y una salida |
 
@@ -345,7 +350,7 @@ Confirmadas el 27 de diciembre de 2026. Las secciones 2 a 8 quedan aprobadas com
 
 | Tema | Decisión |
 |---|---|
-| Menú y barra superior | Carbón, con el contenido claro |
+| Menú y barra superior | Solo la barra superior va en carbón; el menú va claro (cambio pedido al revisar la etapa 1) |
 | Listas | Compactas, para ver más registros |
 | Inicio | Primero los pendientes (solicitudes por validar, deudas, mantenimientos y transportes) y luego las secciones |
 | Barra inferior del celular | Inicio, hasta tres grupos según los permisos y Menú. Con todos los permisos: Inicio, Cobros, Estudiantes, Flota y Menú |

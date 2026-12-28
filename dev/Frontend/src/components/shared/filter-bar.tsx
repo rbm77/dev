@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 export type FilterOption = { value: string; label: string };
 
@@ -149,7 +150,8 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
   }, [value, applied, markApplied, updateParams, field.name, byName, by]);
 
   const input = (
-    <InputGroup className="flex-1 md:w-64 md:flex-none">
+    // Stacked over its selector on phones it must not grow, or it ends up taller than the other fields.
+    <InputGroup className={cn("md:w-64 md:flex-none", field.by ? "sm:flex-1" : "flex-1")}>
       <InputGroupAddon>
         <Search aria-hidden />
       </InputGroupAddon>

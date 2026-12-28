@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { HOME_ITEM, isActiveItem, isActivePath, visibleNavGroups } from "@/lib/navigation";
+import { HOME_ITEM, isActiveItem, isActivePath, visibleNavGroups, type NavGroup } from "@/lib/navigation";
 import type { Permission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { NavLinks } from "./nav-links";
@@ -13,7 +13,10 @@ import { NavLinks } from "./nav-links";
 const MAX_GROUP_TABS = 3;
 
 const tabClass =
-  "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-medium text-muted-foreground transition-colors";
+  "relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-xs font-medium text-muted-foreground transition-colors focus-visible:-outline-offset-2";
+// Terracotta icon and text, with the same short mark as the sidebar.
+const activeClass =
+  "font-semibold text-primary before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-b-full before:bg-primary";
 
 /** Mobile/tablet bottom navigation: Inicio, the first sections and a full menu. */
 export function BottomNav({ permissions }: { permissions: Permission[] }) {
@@ -22,31 +25,34 @@ export function BottomNav({ permissions }: { permissions: Permission[] }) {
   const groups = visibleNavGroups(permissions);
   const groupTabs = groups.slice(0, MAX_GROUP_TABS);
   const homeActive = isActivePath(pathname, HOME_ITEM.href);
+  const isActiveGroup = (group: NavGroup) => group.items.some((item) => isActiveItem(pathname, item));
+  // Groups without a tab of their own are reached from the menu, so the menu is marked.
+  const menuActive = groups.slice(MAX_GROUP_TABS).some(isActiveGroup);
 
   return (
     <>
       <nav
         aria-label="Navegación inferior"
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-card print:hidden pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         <div className="mx-auto flex max-w-xl">
           <Link
             href={HOME_ITEM.href}
             aria-current={homeActive ? "page" : undefined}
-            className={cn(tabClass, homeActive && "text-primary")}
+            className={cn(tabClass, homeActive && activeClass)}
           >
             <HOME_ITEM.icon className="size-5" aria-hidden />
             {HOME_ITEM.label}
           </Link>
 
           {groupTabs.map((group) => {
-            const active = group.items.some((item) => isActiveItem(pathname, item));
+            const active = isActiveGroup(group);
             return (
               <Link
                 key={group.id}
                 href={group.items[0].href}
                 aria-current={active ? "page" : undefined}
-                className={cn(tabClass, active && "text-primary")}
+                className={cn(tabClass, active && activeClass)}
               >
                 <group.icon className="size-5" aria-hidden />
                 {group.label}
@@ -59,7 +65,7 @@ export function BottomNav({ permissions }: { permissions: Permission[] }) {
             onClick={() => setMenuOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={menuOpen}
-            className={cn(tabClass, menuOpen && "text-primary")}
+            className={cn(tabClass, menuActive && activeClass)}
           >
             <Menu className="size-5" aria-hidden />
             Menú
@@ -68,12 +74,15 @@ export function BottomNav({ permissions }: { permissions: Permission[] }) {
       </nav>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)]">
-          <SheetHeader className="pb-0">
+        <SheetContent
+          side="bottom"
+          className="max-h-[90dvh] gap-2 rounded-t-2xl bg-card pb-[env(safe-area-inset-bottom)]"
+        >
+          <SheetHeader className="px-5 pb-0">
             <SheetTitle>Menú</SheetTitle>
             <SheetDescription className="sr-only">Todas las secciones disponibles</SheetDescription>
           </SheetHeader>
-          <div className="overflow-y-auto px-2 pb-4">
+          <div className="mx-auto w-full max-w-xl overflow-y-auto px-2 pb-4">
             <NavLinks groups={groups} onNavigate={() => setMenuOpen(false)} />
           </div>
         </SheetContent>

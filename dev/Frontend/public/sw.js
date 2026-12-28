@@ -5,9 +5,9 @@
  * /offline page are cached. HTML pages, RSC payloads, Server Actions and any
  * response with user data always go to the network and are never stored.
  *
- * Bump CACHE_VERSION when this file's caching logic changes.
+ * Bump CACHE_VERSION when the caching logic or the look of the /offline page changes.
  */
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const STATIC_CACHE = `buslogix-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [OFFLINE_URL, "/icon", "/apple-icon", "/pwa-icon/192"];

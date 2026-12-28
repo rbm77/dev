@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 export type StatusTone = "success" | "warning" | "danger" | "neutral" | "info";
 
@@ -12,7 +13,8 @@ const TONE_CLASSES: Record<StatusTone, string> = {
 
 export function StatusBadge({ tone, children }: { tone: StatusTone; children: React.ReactNode }) {
   return (
-    <Badge className={TONE_CLASSES[tone]}>
+    // One width for every text ("Por validar" and "Completado" are the longest), so they line up in lists.
+    <Badge className={cn("w-20 justify-center px-0", TONE_CLASSES[tone])}>
       {children}
     </Badge>
   );

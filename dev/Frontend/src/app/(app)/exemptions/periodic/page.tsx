@@ -43,7 +43,12 @@ export default async function PeriodicExemptionsPage({ searchParams }: PageProps
           )
         }
       />
-      {tabs.length > 1 && <TabLinks tabs={tabs} active="periodic" label="Tipos de exención" />}
+      {/* On phones both lists are already in the section links of the header. */}
+      {tabs.length > 1 && (
+        <div className="max-lg:hidden">
+          <TabLinks tabs={tabs} active="periodic" label="Tipos de exención" />
+        </div>
+      )}
       {studentId && (
         <ActiveFilter
           label="Estudiante"

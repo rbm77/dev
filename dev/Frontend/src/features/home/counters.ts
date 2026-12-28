@@ -1,7 +1,5 @@
 import "server-only";
 
-import type { LucideIcon } from "lucide-react";
-import { HandCoins, Inbox, Route, Wrench } from "lucide-react";
 import { ApiError, apiGet, type Paged, type Query } from "@/lib/api";
 import { can, type Permission, type Resource } from "@/lib/permissions";
 
@@ -10,9 +8,7 @@ export type Counter = {
   label: string;
   description: string;
   href: string;
-  icon: LucideIcon;
   count: number;
-  tone: "warning" | "danger";
 };
 
 type CounterDefinition = Omit<Counter, "count"> & { resource: Resource; path: string; query?: Query };
@@ -24,8 +20,6 @@ const DEFINITIONS: CounterDefinition[] = [
     label: "Solicitudes por validar",
     description: "Comprobantes de pago recibidos",
     href: "/payment-requests?isValidated=false",
-    icon: Inbox,
-    tone: "warning",
     resource: "PAYMENT_REQUEST",
     path: "/payment-requests",
     query: { isValidated: false },
@@ -35,8 +29,6 @@ const DEFINITIONS: CounterDefinition[] = [
     label: "Estudiantes con deuda",
     description: "Estudiantes activos con saldo pendiente",
     href: "/debtors?isActive=true",
-    icon: HandCoins,
-    tone: "danger",
     resource: "DEBTOR",
     path: "/reports/debtors",
     query: { isActive: true },
@@ -46,8 +38,6 @@ const DEFINITIONS: CounterDefinition[] = [
     label: "Mantenimientos pendientes",
     description: "Programados y aún no realizados",
     href: "/maintenances",
-    icon: Wrench,
-    tone: "warning",
     resource: "MAINTENANCE",
     path: "/maintenances/pending",
   },
@@ -56,8 +46,6 @@ const DEFINITIONS: CounterDefinition[] = [
     label: "Transportes pendientes",
     description: "Servicios especiales por realizar",
     href: "/custom-transports",
-    icon: Route,
-    tone: "warning",
     resource: "CUSTOM_TRANSPORT",
     path: "/custom-transports/pending",
   },
@@ -84,8 +72,8 @@ export async function getPendingCounters(permissions: readonly Permission[]): Pr
     if (value === null) {
       return [];
     }
-    const { key, label, description, href, icon, tone } = definition;
-    return [{ key, label, description, href, icon, tone, count: value }];
+    const { key, label, description, href } = definition;
+    return [{ key, label, description, href, count: value }];
   });
 }
 

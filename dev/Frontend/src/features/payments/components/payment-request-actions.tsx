@@ -3,8 +3,12 @@
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { approvePaymentRequest, rejectPaymentRequest, validatePaymentRequest } from "../actions";
 import type { PaymentRequest } from "../types";
+
+// Every action has the same size, whatever its text.
+const actionClass = "h-10 w-20 px-0 md:h-9 xl:h-8";
 
 /** Validate → approve (creates the payment), or reject (deletes the request). */
 export function PaymentRequestActions({ request }: { request: PaymentRequest }) {
@@ -19,7 +23,7 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
         <ConfirmDialog
           key="approve"
           trigger={
-            <Button size="sm" variant="outline">
+            <Button size="sm" variant="outline" className={actionClass}>
               Aprobar
             </Button>
           }
@@ -36,7 +40,7 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
         <ConfirmDialog
           key="validate"
           trigger={
-            <Button size="sm" variant="outline">
+            <Button size="sm" variant="outline" className={actionClass}>
               Validar
             </Button>
           }
@@ -54,7 +58,12 @@ export function PaymentRequestActions({ request }: { request: PaymentRequest }) 
       )}
       <ConfirmDialog
         trigger={
-          <Button size="sm" variant="ghost" className="text-destructive" aria-label={`Rechazar ${summary}`}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className={cn(actionClass, "text-destructive hover:text-destructive")}
+            aria-label={`Rechazar ${summary}`}
+          >
             Rechazar
           </Button>
         }
