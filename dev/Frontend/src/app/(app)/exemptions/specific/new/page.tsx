@@ -22,7 +22,7 @@ export default async function NewSpecificExemptionPage({ searchParams }: PagePro
 
   return (
     <>
-      <PageHeader title="Nueva exención específica" backHref="/exemptions/specific" backLabel="Exenciones" />
+      <PageHeader title="Nueva exención específica" backHref="/exemptions/specific" backLabel="Exenciones específicas" />
       <SpecificExemptionForm
         periodOptions={periodOptions}
         presetStudent={studentId && studentName ? { id: studentId, label: studentName } : undefined}

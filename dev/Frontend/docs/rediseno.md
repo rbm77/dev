@@ -209,7 +209,7 @@ El orden va de lo que afecta a todo hacia lo más específico, y pone antes lo q
 | 2 | Acceso y perfil | 3 | Aprobada |
 | 3 | Cobros diarios | 5 | Aprobada |
 | 4 | Estudiantes, rutas y grados | 6 | Aprobada |
-| 5 | Configuración de cobros | 12 | Pendiente |
+| 5 | Configuración de cobros | 12 | Aprobada |
 | 6 | Flota | 12 | Pendiente |
 | 7 | Personal y gastos | 6 | Pendiente |
 | 8 | Administración | 8 | Pendiente |

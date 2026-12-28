@@ -5,6 +5,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { invalidInput, runAction } from "@/lib/actions";
 import { ApiError } from "@/lib/api";
 import { authorize } from "@/lib/authorize";
+import { formatDate } from "@/lib/dates";
 import { parseId } from "@/lib/validation";
 import * as api from "./api";
 import { paymentPeriodRequestSchema } from "./schema";
@@ -18,7 +19,20 @@ export async function createPaymentPeriodRequest(input: unknown): Promise<Action
 
   return runAction(async () => {
     await authorize("PAYMENT_PERIOD", "WRITE");
-    const id = await api.createPaymentPeriodRequest(parsed.data);
+    let id: Awaited<ReturnType<typeof api.createPaymentPeriodRequest>>;
+    try {
+      id = await api.createPaymentPeriodRequest(parsed.data);
+    } catch (error) {
+      // The API answers 400 without details when the start is not the last payment date.
+      if (error instanceof ApiError && error.status === 400) {
+        const lastDate = await api.getLastPaymentDate();
+        if (lastDate && lastDate !== parsed.data.startDate) {
+          const message = `La fecha de inicio debe ser la del último cobro generado: ${formatDate(lastDate)}.`;
+          throw new ApiError(400, message, error.detail, { startDate: [message] });
+        }
+      }
+      throw error;
+    }
     revalidatePath(PATH);
     return id;
   });

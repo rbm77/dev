@@ -48,7 +48,8 @@ namespace Buslogix.Features.SpecificExemptions
                 {
                     Id = reader.GetInt32OrDefault(0),
                     StudentId = reader.GetInt32OrDefault(1),
-                    PaymentPeriodId = reader.GetInt32OrDefault(2)
+                    PaymentPeriodId = reader.GetInt32OrDefault(2),
+                    Percentage = reader.GetDecimalOrDefault(3)
                 }, parameters);
 
             return new PagedResult<SpecificExemption>

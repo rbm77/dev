@@ -162,7 +162,7 @@ export const getIncidentOptions = cache(async (): Promise<Option[]> => {
 export const getPaymentPeriodOptions = cache(async (): Promise<Option[]> =>
   (await fetchAll<PaymentPeriod>("PAYMENT_PERIOD", "/payment-periods"))
     .sort((a, b) => (b.paymentDate ?? "").localeCompare(a.paymentDate ?? ""))
-    .map((period) => ({ value: String(period.id), label: `Cobro del ${formatDate(period.paymentDate)}` })),
+    .map((period) => ({ value: String(period.id), label: formatDate(period.paymentDate) })),
 );
 
 const getStudent = cache(async (id: number): Promise<Student | null> => {

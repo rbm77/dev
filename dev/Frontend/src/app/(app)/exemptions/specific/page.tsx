@@ -14,6 +14,7 @@ import { TabLinks } from "@/components/shared/tab-links";
 import { getPaymentPeriodOptions, getStudentName, getStudentNames, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { listSpecificExemptions } from "@/features/exemptions/api";
 import { exemptionTabs } from "@/features/exemptions/tabs";
+import { formatPercent } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { getIdParam, getPage, hasFilters, hrefWith, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -38,17 +39,17 @@ export default async function SpecificExemptionsPage({ searchParams }: PageProps
   return (
     <>
       <PageHeader
-        title="Exenciones"
-        description="Descuentos sobre los cobros de los estudiantes."
+        title="Exenciones específicas"
+        description="Descuentos en una sola fecha de cobro."
         actions={
           can(session.permissions, "SPECIFIC_EXEMPTION", "WRITE") && (
             <CreateButton href={studentId ? `${PATH}/new?studentId=${studentId}` : `${PATH}/new`} label="Nueva exención" />
           )
         }
       />
-      {/* On phones both lists are already in the section links of the header. */}
+      {/* On phones both lists are already in the section links of the header, but those drop the student filter. */}
       {tabs.length > 1 && (
-        <div className="max-lg:hidden">
+        <div className={studentId ? undefined : "max-lg:hidden"}>
           <TabLinks tabs={tabs} active="specific" label="Tipos de exención" />
         </div>
       )}
@@ -90,6 +91,7 @@ async function SpecificExemptionsResults({ params }: { params: SearchParams }) {
         columns={[
           { key: "student", header: "Estudiante", primary: true, cell: (item) => labelOf(students, item.studentId) },
           { key: "period", header: "Fecha de cobro", cell: (item) => labelOf(periods, item.paymentPeriodId) },
+          { key: "percentage", mobile: "aside", header: "Descuento", className: "text-right", cell: (item) => formatPercent(item.percentage) },
         ]}
         empty={<ListEmpty filtered={hasFilters(params, ["studentId", "paymentPeriodId"])} icon={Percent} noun="exenciones específicas" />}
       />

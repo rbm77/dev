@@ -19,7 +19,7 @@ export default async function NewPeriodicExemptionPage({ searchParams }: PagePro
 
   return (
     <>
-      <PageHeader title="Nueva exención periódica" backHref="/exemptions/periodic" backLabel="Exenciones" />
+      <PageHeader title="Nueva exención periódica" backHref="/exemptions/periodic" backLabel="Exenciones periódicas" />
       <PeriodicExemptionForm presetStudent={studentId && studentName ? { id: studentId, label: studentName } : undefined} />
     </>
   );

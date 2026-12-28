@@ -26,3 +26,15 @@ export function DateText({ value, className }: { value: string | null | undefine
     </time>
   );
 }
+
+/** Date range read as one value: "dd/mm/aaaa al dd/mm/aaaa", or a single date when both ends match. */
+export function DateRangeText({ start, end }: { start: string | null | undefined; end: string | null | undefined }) {
+  if (start === end) {
+    return <DateText value={start} />;
+  }
+  return (
+    <span>
+      <DateText value={start} /> al <DateText value={end} />
+    </span>
+  );
+}

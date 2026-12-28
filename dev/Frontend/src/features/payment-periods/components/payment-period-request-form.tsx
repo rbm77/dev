@@ -31,11 +31,10 @@ export function PaymentPeriodRequestForm({ request, readOnly = false }: Props) {
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="min-w-0">
         <FormSection
-          title="Configuración de cobro"
+          title="Monto y frecuencia"
           description="A partir de la fecha de inicio, el sistema genera una fecha de cobro cada cierto número de días."
         >
           <MoneyField control={control} name="amount" label="Monto por periodo (₡)" required />
-          <DateField control={control} name="startDate" label="Fecha de inicio" required />
           <IntegerField
             control={control}
             name="daysToNextPayment"
@@ -43,6 +42,7 @@ export function PaymentPeriodRequestForm({ request, readOnly = false }: Props) {
             required
             description="Por ejemplo: 30 para cobro mensual, 15 para quincenal."
           />
+          <DateField control={control} name="startDate" label="Fecha de inicio" required />
         </FormSection>
       </fieldset>
       {!readOnly && (

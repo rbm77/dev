@@ -3524,7 +3524,8 @@ BEGIN
     SELECT
         e.id,
         e.student_id,
-        e.payment_period_id
+        e.payment_period_id,
+        e.percentage
       FROM `specific_exemption` e
      WHERE e.company_id = p_company_id
        AND (p_student_id IS NULL OR e.student_id = p_student_id)

@@ -50,7 +50,7 @@ export function SpecificExemptionForm({ exemption, studentLabel, presetStudent, 
   return (
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="min-w-0">
-        <FormSection title="Exención específica" description="Descuento sobre una fecha de cobro puntual.">
+        <FormSection title="Datos de la exención" description="El descuento se aplica solo a la fecha de cobro elegida.">
           <ComboboxField
             control={control}
             name="studentId"
@@ -110,7 +110,7 @@ export function PeriodicExemptionForm({ exemption, studentLabel, presetStudent, 
   return (
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="min-w-0">
-        <FormSection title="Exención periódica" description="Descuento sobre todas las fechas de cobro dentro de un rango.">
+        <FormSection title="Datos de la exención" description="El descuento se aplica a todas las fechas de cobro dentro del rango.">
           <ComboboxField
             control={control}
             name="studentId"
@@ -123,10 +123,10 @@ export function PeriodicExemptionForm({ exemption, studentLabel, presetStudent, 
             disabled={readOnly}
             className="md:col-span-2"
           />
-          <DateField control={control} name="startDate" label="Desde" required />
-          <DateField control={control} name="endDate" label="Hasta" required />
           <PercentageField control={control} name="percentage" label={PERCENTAGE_LABEL} required description={PERCENTAGE_HELP} />
           <TextField control={control} name="description" label="Motivo" required maxLength={LIMITS.periodicExemption.description} />
+          <DateField control={control} name="startDate" label="Desde" required />
+          <DateField control={control} name="endDate" label="Hasta" required />
         </FormSection>
       </fieldset>
       {!readOnly && (

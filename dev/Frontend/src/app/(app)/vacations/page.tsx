@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { CalendarOff } from "lucide-react";
 import { CreateButton } from "@/components/shared/create-button";
 import { EntityList } from "@/components/shared/entity-list";
-import { DateText } from "@/components/shared/formatted";
+import { DateRangeText } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
 import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { listVacations } from "@/features/vacations/api";
+import { formatDuration } from "@/lib/dates";
 import { can } from "@/lib/permissions";
 import { getPage, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -29,7 +30,7 @@ export default async function VacationsPage({ searchParams }: PageProps<"/vacati
     <>
       <PageHeader
         title="Vacaciones"
-        description="Periodos sin servicio: sus fechas de cobro no se cobran."
+        description="Periodos sin servicio. No se cobran las fechas que caen dentro."
         actions={can(session.permissions, "VACATION", "WRITE") && <CreateButton href={`${PATH}/new`} label="Registrar vacaciones" />}
       />
       <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
@@ -51,8 +52,19 @@ async function VacationsResults({ params }: { params: SearchParams }) {
         rowHref={(vacation) => `${PATH}/${vacation.id}`}
         caption="Vacaciones"
         columns={[
-          { key: "start", header: "Desde", primary: true, cell: (vacation) => <DateText value={vacation.startDate} /> },
-          { key: "end", header: "Hasta", cell: (vacation) => <DateText value={vacation.endDate} /> },
+          {
+            key: "range",
+            header: "Periodo",
+            primary: true,
+            cell: (vacation) => <DateRangeText start={vacation.startDate} end={vacation.endDate} />,
+          },
+          {
+            key: "duration",
+            mobile: "plain",
+            header: "Duración",
+            className: "text-right",
+            cell: (vacation) => formatDuration(vacation.startDate, vacation.endDate),
+          },
         ]}
         empty={<ListEmpty filtered={false} icon={CalendarOff} noun="vacaciones registradas" />}
       />

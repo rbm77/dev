@@ -4,14 +4,16 @@ import { CalendarClock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { EmptyState } from "@/components/shared/empty-state";
-import { DateText } from "@/components/shared/formatted";
+import { DateText, Money } from "@/components/shared/formatted";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
+import { SummaryCard } from "@/components/shared/summary-card";
 import { deletePaymentPeriodRequest } from "@/features/payment-periods/actions";
 import { getPaymentPeriodRequest, listPaymentPeriods } from "@/features/payment-periods/api";
 import { PaymentPeriodRequestForm } from "@/features/payment-periods/components/payment-period-request-form";
-import { formatMoney } from "@/lib/format";
+import { formatWeekday } from "@/lib/dates";
+import { formatFrequency } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { getPage } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -41,8 +43,7 @@ export default async function PaymentPeriodRequestPage({ params, searchParams }:
   return (
     <>
       <PageHeader
-        title={`Configuración #${request.id}`}
-        description={`${formatMoney(request.amount)} cada ${request.daysToNextPayment} días`}
+        title="Configuración de cobro"
         backHref="/payment-periods"
         backLabel="Periodos de cobro"
         actions={
@@ -55,12 +56,20 @@ export default async function PaymentPeriodRequestPage({ params, searchParams }:
           )
         }
       />
+      <SummaryCard
+        value={<Money value={request.amount} />}
+        subtitle={formatFrequency(request.daysToNextPayment)}
+        facts={[
+          { label: "Inicio", value: <DateText value={request.startDate} /> },
+          { label: "Fechas generadas", value: periods.totalCount },
+        ]}
+      />
       <div className="flex flex-col gap-6">
         <PaymentPeriodRequestForm request={request} readOnly={!canWrite} />
 
         <Card className="gap-4">
           <CardHeader>
-            <CardTitle className="text-base">Fechas de cobro generadas</CardTitle>
+            <CardTitle>Fechas de cobro generadas</CardTitle>
           </CardHeader>
           <CardContent>
             {periods.items.length === 0 ? (
@@ -68,24 +77,28 @@ export default async function PaymentPeriodRequestPage({ params, searchParams }:
                 icon={CalendarClock}
                 title="Aún no hay fechas generadas"
                 description="El servicio de programación las genera automáticamente a partir de la fecha de inicio."
-                className="py-8"
+                className="border-0 py-6"
               />
             ) : (
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              <ul className="grid gap-x-8 md:grid-cols-2 lg:grid-cols-3">
                 {periods.items.map((period) => (
-                  <li key={period.id} className="rounded-lg border bg-muted px-3 py-2 text-sm">
-                    <DateText value={period.paymentDate} />
+                  <li key={period.id} className="flex min-h-11 items-center justify-between gap-4 border-b">
+                    <DateText value={period.paymentDate} className="font-medium" />
+                    <span className="text-sm text-muted-foreground">{formatWeekday(period.paymentDate ?? "")}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <Pagination
-              page={page}
-              pageSize={PERIODS_PAGE_SIZE}
-              totalCount={periods.totalCount}
-              pathname={`/payment-periods/${id}`}
-              searchParams={query}
-            />
+            {/* The total is already in the summary. */}
+            {(page > 1 || periods.totalCount > PERIODS_PAGE_SIZE) && (
+              <Pagination
+                page={page}
+                pageSize={PERIODS_PAGE_SIZE}
+                totalCount={periods.totalCount}
+                pathname={`/payment-periods/${id}`}
+                searchParams={query}
+              />
+            )}
           </CardContent>
         </Card>
       </div>

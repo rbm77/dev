@@ -10,6 +10,7 @@ import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { listPaymentPeriodRequests } from "@/features/payment-periods/api";
+import { formatFrequency } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { getPage, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -29,7 +30,7 @@ export default async function PaymentPeriodsPage({ searchParams }: PageProps<"/p
     <>
       <PageHeader
         title="Periodos de cobro"
-        description="Configuraciones que generan las fechas de cobro a los estudiantes."
+        description="Cuánto se cobra a los estudiantes y cada cuánto."
         actions={
           can(session.permissions, "PAYMENT_PERIOD", "WRITE") && <CreateButton href={`${PATH}/new`} label="Nueva configuración" />
         }
@@ -53,10 +54,9 @@ async function PaymentPeriodRequestsResults({ params }: { params: SearchParams }
         rowHref={(request) => `${PATH}/${request.id}`}
         caption="Configuraciones de cobro"
         columns={[
-          { key: "name", header: "Configuración", primary: true, cell: (request) => `Configuración #${request.id}` },
+          { key: "amount", header: "Monto", primary: true, cell: (request) => <Money value={request.amount} /> },
+          { key: "frequency", mobile: "aside", header: "Frecuencia", cell: (request) => formatFrequency(request.daysToNextPayment) },
           { key: "start", header: "Inicio", cell: (request) => <DateText value={request.startDate} /> },
-          { key: "days", header: "Días", className: "text-right", cell: (request) => request.daysToNextPayment },
-          { key: "amount", mobile: "aside", header: "Monto", className: "text-right", cell: (request) => <Money value={request.amount} /> },
         ]}
         empty={<ListEmpty filtered={false} icon={CalendarDays} noun="configuraciones de cobro" />}
       />

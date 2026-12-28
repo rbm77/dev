@@ -20,6 +20,11 @@ export function formatPercent(value: number | null | undefined): string {
   return value === null || value === undefined ? "—" : `${numberFormatter.format(value)} %`;
 }
 
+/** Days between charges, e.g. "Cada 30 días". */
+export function formatFrequency(days: number): string {
+  return days === 1 ? "Cada día" : `Cada ${days} días`;
+}
+
 export function fullName(name?: string | null, lastName?: string | null): string {
   return [name, lastName].filter(Boolean).join(" ") || "—";
 }

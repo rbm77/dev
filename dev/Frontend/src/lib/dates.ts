@@ -25,6 +25,26 @@ export function isIsoDate(value: string): boolean {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
+const weekdayFormatter = new Intl.DateTimeFormat("es-CR", { weekday: "long", timeZone: "UTC" });
+
+/** Weekday of a "yyyy-MM-dd" date, e.g. "Lunes". */
+export function formatWeekday(value: string): string {
+  if (!isIsoDate(value)) {
+    return "";
+  }
+  const weekday = weekdayFormatter.format(new Date(`${value}T00:00:00Z`));
+  return weekday.charAt(0).toUpperCase() + weekday.slice(1);
+}
+
+/** Days in a range, counting both ends, e.g. "1 día" or "12 días". Returns "—" when a date is missing. */
+export function formatDuration(start: string | null | undefined, end: string | null | undefined): string {
+  if (!start || !end) {
+    return "—";
+  }
+  const days = Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1;
+  return days === 1 ? "1 día" : `${days} días`;
+}
+
 /** "yyyy-MM-dd" → "dd/mm/aaaa". Returns "—" when there is no date. */
 export function formatDate(value: string | null | undefined): string {
   if (!value) {

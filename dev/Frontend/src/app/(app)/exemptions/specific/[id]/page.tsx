@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
-import { getPaymentPeriodOptions, getStudentName } from "@/features/catalogs/lookups";
+import { StudentLink } from "@/components/shared/student-link";
+import { SummaryCard } from "@/components/shared/summary-card";
+import { getPaymentPeriodOptions, getStudentName, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { deleteSpecificExemption } from "@/features/exemptions/actions";
 import { getSpecificExemption } from "@/features/exemptions/api";
 import { SpecificExemptionForm } from "@/features/exemptions/components/exemption-forms";
@@ -33,15 +35,22 @@ export default async function SpecificExemptionPage({ params }: PageProps<"/exem
   return (
     <>
       <PageHeader
-        title={`${formatPercent(exemption.percentage)} · ${studentName ?? `Estudiante #${exemption.studentId}`}`}
-        description={exemption.description}
+        title="Exención específica"
         backHref="/exemptions/specific"
-        backLabel="Exenciones"
+        backLabel="Exenciones específicas"
         actions={
           canWrite && (
             <DeleteButton action={deleteSpecificExemption.bind(null, id)} entityLabel="esta exención" redirectTo="/exemptions/specific" />
           )
         }
+      />
+      <SummaryCard
+        value={formatPercent(exemption.percentage)}
+        subtitle={<StudentLink id={exemption.studentId} name={studentName} />}
+        facts={[
+          { label: "Fecha de cobro", value: labelOf(toLabelMap(periodOptions), exemption.paymentPeriodId) },
+          { label: "Motivo", value: exemption.description || "No indica" },
+        ]}
       />
       <SpecificExemptionForm exemption={exemption} studentLabel={studentName} periodOptions={periodOptions} readOnly={!canWrite} />
     </>

@@ -35,17 +35,17 @@ export default async function PeriodicExemptionsPage({ searchParams }: PageProps
   return (
     <>
       <PageHeader
-        title="Exenciones"
-        description="Descuentos sobre los cobros de los estudiantes."
+        title="Exenciones periódicas"
+        description="Descuentos en todas las fechas de cobro de un rango."
         actions={
           can(session.permissions, "PERIODIC_EXEMPTION", "WRITE") && (
             <CreateButton href={studentId ? `${PATH}/new?studentId=${studentId}` : `${PATH}/new`} label="Nueva exención" />
           )
         }
       />
-      {/* On phones both lists are already in the section links of the header. */}
+      {/* On phones both lists are already in the section links of the header, but those drop the student filter. */}
       {tabs.length > 1 && (
-        <div className="max-lg:hidden">
+        <div className={studentId ? undefined : "max-lg:hidden"}>
           <TabLinks tabs={tabs} active="periodic" label="Tipos de exención" />
         </div>
       )}
