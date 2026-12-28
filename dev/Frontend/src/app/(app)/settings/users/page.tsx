@@ -92,9 +92,9 @@ async function UsersResults({ params }: { params: SearchParams }) {
         caption="Usuarios"
         columns={[
           { key: "name", header: "Nombre", primary: true, cell: (user) => fullName(user.name, user.lastName) },
-          { key: "username", header: "Usuario", cell: (user) => user.username ?? "—" },
           { key: "role", mobile: "plain", header: "Rol", cell: (user) => labelOf(roles, user.roleId) },
-          { key: "identity", header: "Identificación", cell: (user) => user.identityDocument ?? "—" },
+          { key: "username", header: "Usuario", cell: (user) => user.username ?? "—" },
+          { key: "identity", hideOnMobile: true, header: "Identificación", cell: (user) => user.identityDocument ?? "—" },
           { key: "status", mobile: "aside", header: "Estado", cell: (user) => <ActiveBadge active={user.isActive} /> },
         ]}
         empty={<ListEmpty filtered={hasFilters(params, FILTERS)} icon={Users} noun="usuarios registrados" />}

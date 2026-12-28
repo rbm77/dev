@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Loader2, ShieldCheck, TriangleAlert, UserMinus } from "lucide-react";
+import { ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EntityCombobox } from "@/components/shared/entity-combobox";
+import { SaveBar } from "@/components/shared/save-bar";
 import { DEFAULT_SEARCH_BY } from "@/lib/enums";
 import { fullName } from "@/lib/format";
 import { saveCriticalProcessUsers } from "../actions";
@@ -42,17 +43,30 @@ export function CriticalUsersEditor({ initial, readOnly }: { initial: CriticalPr
 
   return (
     <div className="flex flex-col gap-4">
-      <Alert>
-        <ShieldCheck aria-hidden />
-        <AlertDescription>
-          Solo estos usuarios pueden modificar o eliminar registros sensibles (pagos, gastos, estudiantes, usuarios,
-          permisos, entre otros), además de tener el permiso de escritura correspondiente.
-        </AlertDescription>
-      </Alert>
+      <Card>
+        <CardHeader>
+          <CardTitle>Para qué sirve</CardTitle>
+          <CardDescription className="max-w-prose">
+            Protege los datos importantes, como pagos, gastos, estudiantes, usuarios y permisos. Para modificarlos o
+            eliminarlos hay que estar en esta lista y, además, tener un rol con permiso de escritura en esa sección.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      {entries.length === 0 && (
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden />
+          <AlertDescription>
+            {saved.length > 0
+              ? "Si guardas la lista vacía, nadie podrá modificar ni eliminar registros sensibles."
+              : "La lista está vacía: nadie puede modificar ni eliminar registros sensibles."}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Card className="gap-4">
         <CardHeader>
-          <CardTitle className="text-base">Usuarios autorizados ({entries.length})</CardTitle>
+          <CardTitle>Usuarios autorizados ({entries.length})</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {!readOnly && (
@@ -67,48 +81,38 @@ export function CriticalUsersEditor({ initial, readOnly }: { initial: CriticalPr
           )}
 
           {entries.length === 0 ? (
-            <EmptyState icon={ShieldCheck} title="No hay usuarios de proceso crítico" className="py-8" />
+            <EmptyState icon={ShieldCheck} title="No hay usuarios autorizados" className="py-8" />
           ) : (
             <ul className="divide-y rounded-lg border">
               {entries.map((entry) => (
-                <li key={entry.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <span className="truncate text-sm font-medium">{entry.label}</span>
+                <li key={entry.id} className="flex items-center justify-between gap-3 py-1 pr-1 pl-3">
+                  <span className="min-w-0 py-2 font-medium break-words">{entry.label}</span>
                   {!readOnly && (
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="text-muted-foreground hover:text-destructive"
                       aria-label={`Quitar a ${entry.label}`}
                       onClick={() => setEntries((current) => current.filter((item) => item.id !== entry.id))}
                     >
-                      <UserMinus aria-hidden />
+                      <X aria-hidden />
                     </Button>
                   )}
                 </li>
               ))}
             </ul>
           )}
-
-          {!readOnly && entries.length === 0 && saved.length > 0 && (
-            <Alert variant="destructive">
-              <TriangleAlert aria-hidden />
-              <AlertDescription>
-                Si guardas la lista vacía, nadie podrá modificar ni eliminar registros sensibles.
-              </AlertDescription>
-            </Alert>
-          )}
         </CardContent>
       </Card>
 
       {!readOnly && (
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="outline" disabled={!dirty || pending} onClick={() => setEntries(saved)}>
-            Descartar cambios
-          </Button>
-          <Button disabled={!dirty || pending} onClick={save}>
-            {pending && <Loader2 className="animate-spin" aria-hidden />}
-            {pending ? "Guardando…" : "Guardar lista"}
-          </Button>
-        </div>
+        <SaveBar
+          submitLabel="Guardar lista"
+          dirty={dirty}
+          pending={pending}
+          onSave={save}
+          onDiscard={() => setEntries(saved)}
+        />
       )}
     </div>
   );

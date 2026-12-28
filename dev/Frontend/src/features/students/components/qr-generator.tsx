@@ -46,7 +46,11 @@ export function QrGenerator() {
     setSelected((current) => (current.length >= MAX ? current : [...current, { id, label }]));
   };
 
-  const generate = () =>
+  const generate = () => {
+    if (selected.length === 0) {
+      toast.info("Agrega al menos un estudiante.");
+      return;
+    }
     startTransition(async () => {
       const result = await generateQrCodes({ studentIds: selected.map((entry) => entry.id), size: Number(size) });
       if (result.ok) {
@@ -55,6 +59,7 @@ export function QrGenerator() {
         toast.error(result.error);
       }
     });
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -117,7 +122,7 @@ export function QrGenerator() {
                 </SelectContent>
               </Select>
             </Field>
-            <Button onClick={generate} disabled={selected.length === 0 || pending}>
+            <Button onClick={generate} disabled={pending}>
               {pending ? <Loader2 className="animate-spin" aria-hidden /> : <QrCodeIcon aria-hidden />}
               {pending ? "Generando…" : "Generar códigos"}
             </Button>

@@ -28,10 +28,10 @@ export default async function RolePermissionsPage({ params }: PageProps<"/settin
   return (
     <>
       <PageHeader
-        title={`Permisos: ${role.description ?? `Rol #${role.id}`}`}
-        description="Define qué puede ver y modificar este rol en cada sección."
+        title={role.description ?? `Rol #${role.id}`}
+        description="Lo que pueden ver y modificar los usuarios con este rol."
         backHref="/settings/roles"
-        backLabel="Roles"
+        backLabel="Roles y permisos"
       />
       <PermissionsEditor roleId={role.id} permissions={permissions} readOnly={!can(session.permissions, "ROLE", "WRITE")} />
     </>

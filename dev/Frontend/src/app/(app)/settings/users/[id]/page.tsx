@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Card, CardContent } from "@/components/ui/card";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
-import { getRoleOptions } from "@/features/catalogs/lookups";
+import { ActiveBadge } from "@/components/shared/status-badge";
+import { getRoleOptions, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { deleteUser } from "@/features/users/actions";
 import { getUser } from "@/features/users/api";
 import { UserForm } from "@/features/users/components/user-form";
@@ -29,12 +31,16 @@ export default async function UserPage({ params }: PageProps<"/settings/users/[i
   }
   const canWrite = can(session.permissions, "USER", "WRITE");
   const name = fullName(user.name, user.lastName);
+  const facts = [
+    { label: "Rol", value: labelOf(toLabelMap(roleOptions), user.roleId) },
+    { label: "Usuario", value: user.username ?? "—" },
+    { label: "Estado", value: <ActiveBadge active={user.isActive} /> },
+  ];
 
   return (
     <>
       <PageHeader
         title={name}
-        description={user.username ? `Usuario: ${user.username}` : undefined}
         backHref="/settings/users"
         backLabel="Usuarios"
         actions={
@@ -43,6 +49,18 @@ export default async function UserPage({ params }: PageProps<"/settings/users/[i
           )
         }
       />
+      <Card className="mb-5">
+        <CardContent>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:flex md:flex-wrap md:gap-x-10">
+            {facts.map((fact) => (
+              <div key={fact.label} className="min-w-0">
+                <dt className="text-sm text-muted-foreground">{fact.label}</dt>
+                <dd className="font-medium break-words">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </CardContent>
+      </Card>
       <UserForm user={user} roleOptions={roleOptions} readOnly={!canWrite} />
     </>
   );

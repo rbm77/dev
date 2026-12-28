@@ -127,7 +127,7 @@ export function EntityList<T>({
         {rows.map((row) => (
           <li key={rowKey(row)} className="relative px-4 py-3">
             <div className="flex min-h-7 items-start justify-between gap-3">
-              <div className="min-w-0 flex-1 font-medium">
+              <div className="min-w-0 flex-1 font-medium break-words">
                 {rowHref ? (
                   <Link href={rowHref(row)} className={rowLinkClass}>
                     {primary.cell(row)}

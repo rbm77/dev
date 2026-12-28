@@ -6,7 +6,7 @@ import { CriticalUsersEditor } from "@/features/users/components/critical-users-
 import { can } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Usuarios de proceso crítico" };
+export const metadata: Metadata = { title: "Proceso crítico" };
 
 export default async function CriticalUsersPage() {
   const session = await verifySession();
@@ -17,8 +17,8 @@ export default async function CriticalUsersPage() {
   return (
     <>
       <PageHeader
-        title="Usuarios de proceso crítico"
-        description="Usuarios autorizados para cambios sensibles."
+        title="Proceso crítico"
+        description="Usuarios que pueden modificar o eliminar registros sensibles."
       />
       <CriticalUsersEditor
         initial={await listCriticalProcessUsers()}

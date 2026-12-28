@@ -36,7 +36,17 @@ export function UserForm({ user, roleOptions, readOnly = false }: UserFormProps)
   return (
     <form onSubmit={onSubmit} noValidate>
       <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
-        <FormSection title="Acceso" description="Usuario con el que inicia sesión y rol asignado.">
+        <FormSection title="Datos personales">
+          <PersonalDataFields control={control} />
+        </FormSection>
+        <FormSection
+          title="Acceso al sistema"
+          description={
+            user
+              ? "Usuario con el que inicia sesión y rol que define lo que puede hacer."
+              : "Usuario con el que inicia sesión y rol que define lo que puede hacer. La contraseña inicial la genera el sistema."
+          }
+        >
           <TextField control={control} name="username" label="Usuario" required maxLength={LIMITS.user.username} autoComplete="off" />
           <SelectField control={control} name="roleId" label="Rol" required options={roleOptions} />
           <SwitchField
@@ -46,9 +56,6 @@ export function UserForm({ user, roleOptions, readOnly = false }: UserFormProps)
             description="Los usuarios inactivos no pueden iniciar sesión."
             className="md:col-span-2"
           />
-        </FormSection>
-        <FormSection title="Datos personales">
-          <PersonalDataFields control={control} />
         </FormSection>
       </fieldset>
       {!readOnly && (

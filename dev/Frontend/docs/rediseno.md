@@ -72,6 +72,8 @@ Es un acento: indica **qué hacer** o **dónde estás**. Como referencia, no deb
 - En las listas, el nombre que abre el detalle va en carbón, no en terracota. Así una tabla de 20 filas no se llena de color.
 - Las acciones repetidas en cada fila (Validar, Aprobar) son botones neutros con borde. Rechazar va sin borde y en rojo. Todos son compactos y miden exactamente lo mismo.
 - **Todo se ve consistente:** los elementos del mismo tipo miden y se ven igual en todas las pantallas. Solo cambia lo que significa algo distinto, como Rechazar o Eliminar en rojo.
+- El botón principal siempre va en terracota pleno, también mientras dice "Guardando…". No se aclara ni cambia de color.
+- El negro no se usa para marcar una opción elegida. El nivel de cada permiso se elige con el mismo selector de los formularios, sin colores.
 - Sobre fondo marfil, el terracota normal no alcanza el contraste mínimo para texto: ahí se usa terracota oscuro.
 
 ### 3.3 Colores de estado
@@ -212,7 +214,7 @@ El orden va de lo que afecta a todo hacia lo más específico, y pone antes lo q
 | 5 | Configuración de cobros | 12 | Aprobada |
 | 6 | Flota | 12 | Aprobada |
 | 7 | Personal y gastos | 6 | Aprobada |
-| 8 | Administración | 8 | Pendiente |
+| 8 | Administración | 8 | Aprobada |
 | 9 | Revisión final | Todas | Pendiente |
 
 Estados: Pendiente, En curso, En revisión, Aprobada.

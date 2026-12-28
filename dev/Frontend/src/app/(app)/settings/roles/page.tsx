@@ -32,7 +32,7 @@ export default async function RolesPage({ searchParams }: PageProps<"/settings/r
     <>
       <PageHeader
         title="Roles y permisos"
-        description="Cada usuario tiene un rol que define a qué secciones puede acceder."
+        description="El rol define qué puede ver y modificar cada usuario. Abre un rol para cambiar sus permisos."
         actions={canWrite && <CreateRoleButton />}
       />
       <FilterBar
@@ -54,11 +54,12 @@ async function RolesResults({ params, canWrite }: { params: SearchParams; canWri
       <EntityList
         rows={data.items}
         rowKey={(role) => role.id}
+        rowHref={(role) => `${PATH}/${role.id}`}
         caption="Roles"
         columns={[{ key: "description", header: "Rol", primary: true, cell: (role) => role.description ?? `#${role.id}` }]}
-        rowActions={(role) => (
-          <RoleRowActions role={role} canWrite={canWrite} deleteAction={deleteRole.bind(null, role.id)} />
-        )}
+        rowActions={
+          canWrite ? (role) => <RoleRowActions role={role} deleteAction={deleteRole.bind(null, role.id)} /> : undefined
+        }
         empty={<ListEmpty filtered={hasFilters(params, ["description"])} icon={KeyRound} noun="roles registrados" />}
       />
       <Pagination page={page} pageSize={PAGE_SIZE} totalCount={data.totalCount} pathname={PATH} searchParams={params} />

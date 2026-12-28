@@ -12,6 +12,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { ActiveBadge } from "@/components/shared/status-badge";
 import { TabLinks, type TabLink } from "@/components/shared/tab-links";
 import { listEmailAccounts, listEmailSenders, listWhatsAppAccounts } from "@/features/integrations/api";
+import { ChannelStatus } from "@/features/integrations/components/channel-status";
 import {
   CreateEmailAccountButton,
   CreateEmailSenderButton,
@@ -20,6 +21,7 @@ import {
   EmailSenderRowActions,
   WhatsAppAccountRowActions,
 } from "@/features/integrations/components/integration-dialogs";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ACTIVE_FILTER_OPTIONS } from "@/lib/enums";
 import { can, type Permission, type Resource } from "@/lib/permissions";
 import { getBoolParam, getOptionParam, getPage, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
@@ -29,7 +31,7 @@ export const metadata: Metadata = { title: "Integraciones" };
 
 const PATH = "/settings/integrations";
 const TABS = [
-  { value: "email", label: "Cuentas de correo", resource: "EMAIL_ACCOUNT" },
+  { value: "email", label: "Correo", resource: "EMAIL_ACCOUNT" },
   { value: "senders", label: "Remitentes", resource: "EMAIL_SENDER" },
   { value: "whatsapp", label: "WhatsApp", resource: "WHATSAPP_ACCOUNT" },
 ] as const satisfies ReadonlyArray<{ value: string; label: string; resource: Resource }>;
@@ -58,7 +60,7 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/set
     <>
       <PageHeader
         title="Integraciones"
-        description="Canales por los que llegan los comprobantes de pago: correo del banco y WhatsApp."
+        description="Canales por los que llegan los comprobantes de pago."
         actions={
           canWrite &&
           (active === "email" ? (
@@ -70,6 +72,9 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/set
           ))
         }
       />
+      <Suspense fallback={<Skeleton className="mb-5 h-20 w-full rounded-xl" />}>
+        <ChannelStatus permissions={session.permissions} />
+      </Suspense>
       {links.length > 1 && <TabLinks tabs={links} active={active} label="Tipos de integración" />}
       <FilterBar fields={[{ type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS }]} />
       <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
@@ -149,7 +154,7 @@ async function WhatsAppAccountsResults({ params, canWrite }: ResultsProps) {
         rowKey={(item) => item.id}
         caption="Cuentas de WhatsApp"
         columns={[
-          { key: "phone", header: "Phone Number ID", primary: true, cell: (item) => item.phoneNumberId ?? `#${item.id}` },
+          { key: "phone", header: "Identificador del número", primary: true, cell: (item) => item.phoneNumberId ?? `#${item.id}` },
           { key: "status", mobile: "aside", header: "Estado", cell: (item) => <ActiveBadge active={item.isActive} feminine /> },
         ]}
         rowActions={canWrite ? (item) => <WhatsAppAccountRowActions item={item} /> : undefined}
