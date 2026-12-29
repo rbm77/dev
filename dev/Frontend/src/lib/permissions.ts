@@ -28,6 +28,7 @@ export const RESOURCES = [
   "EMAIL_ACCOUNT",
   "EMAIL_SENDER",
   "WHATSAPP_ACCOUNT",
+  "SMS_DEVICE",
 ] as const;
 
 export type Resource = (typeof RESOURCES)[number];
@@ -84,6 +85,8 @@ const CODE_TO_PERMISSION: Readonly<Record<string, Permission>> = {
   "48": "EMAIL_SENDER.READ",
   "49": "WHATSAPP_ACCOUNT.WRITE",
   "50": "WHATSAPP_ACCOUNT.READ",
+  "51": "SMS_DEVICE.WRITE",
+  "52": "SMS_DEVICE.READ",
 };
 
 const KNOWN_PERMISSIONS: readonly Permission[] = Object.values(CODE_TO_PERMISSION);
@@ -120,6 +123,7 @@ export const RESOURCE_LABELS: Readonly<Record<Resource, string>> = {
   EMAIL_ACCOUNT: "Cuentas de correo",
   EMAIL_SENDER: "Remitentes de correo",
   WHATSAPP_ACCOUNT: "Cuentas de WhatsApp",
+  SMS_DEVICE: "Dispositivos SMS",
 };
 
 /** Converts the comma-separated `permissions` claim of the JWT into permission names. */

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { useState, useTransition } from "react";
+import { Pencil, QrCode } from "lucide-react";
+import { toast } from "sonner";
 import { IntegerField, PasswordField, SwitchField, TextField } from "@/components/forms/fields";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { useActionForm } from "@/components/forms/use-action-form";
@@ -10,22 +11,31 @@ import { DeleteButton } from "@/components/shared/delete-button";
 import { RowAction } from "@/components/shared/row-action";
 import { LIMITS } from "@/lib/db-limits";
 import {
+  createSmsDevice,
   deleteEmailAccount,
   deleteEmailSender,
+  deleteSmsDevice,
   deleteWhatsAppAccount,
+  generateSmsDeviceLinkCode,
   saveEmailAccount,
   saveEmailSender,
   saveWhatsAppAccount,
+  updateSmsDevice,
 } from "../actions";
 import {
   emailAccountSchema,
   emailSenderSchema,
+  smsDeviceSchema,
+  smsDeviceUpdateSchema,
   whatsAppAccountSchema,
   type EmailAccountFormValues,
   type EmailSenderFormValues,
+  type SmsDeviceFormValues,
+  type SmsDeviceUpdateFormValues,
   type WhatsAppAccountFormValues,
 } from "../schema";
-import type { EmailAccount, EmailSender, WhatsAppAccount } from "../types";
+import type { EmailAccount, EmailSender, SmsDevice, SmsDeviceLinkCode, WhatsAppAccount } from "../types";
+import { linkCodeActionLabel, SmsDeviceCodeDialog } from "./sms-device-code-dialog";
 
 type DialogProps<T> = { item?: T; open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -255,6 +265,119 @@ export function WhatsAppAccountRowActions({ item }: { item: WhatsAppAccount }) {
       <RowAction icon={Pencil} label={`Editar ${name}`} onClick={() => setOpen(true)} />
       <DeleteButton action={() => deleteWhatsAppAccount(item.id)} entityLabel={`la cuenta ${name}`} compact />
       <WhatsAppAccountDialog item={item} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- SMS devices
+
+const smsDeviceDescriptionProps = {
+  name: "description",
+  label: "Descripción",
+  required: true,
+  maxLength: LIMITS.smsDevice.description,
+  placeholder: "Ej.: Teléfono de la oficina",
+} as const;
+
+export function CreateSmsDeviceButton() {
+  const [open, setOpen] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [created, setCreated] = useState<{ code: SmsDeviceLinkCode; description: string } | null>(null);
+  // No success message: the code dialog opens right after saving.
+  const { form, control, pending, onSubmit } = useActionForm<SmsDeviceFormValues, SmsDeviceLinkCode>({
+    schema: smsDeviceSchema,
+    defaultValues: { description: "" },
+    submit: createSmsDevice,
+    onSuccess: (code) => {
+      setCreated({ code, description: form.getValues("description").trim() });
+      setOpen(false);
+      setCodeOpen(true);
+      form.reset();
+    },
+  });
+
+  return (
+    <>
+      <CreateButton label="Nuevo dispositivo SMS" onClick={() => setOpen(true)} />
+      <FormDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Nuevo dispositivo SMS"
+        description="Teléfono que reenvía al sistema los mensajes de pago del banco. Al guardar verás el código para vincularlo."
+        onSubmit={onSubmit}
+        pending={pending}
+      >
+        <TextField control={control} {...smsDeviceDescriptionProps} />
+      </FormDialog>
+      {created && (
+        <SmsDeviceCodeDialog
+          code={created.code}
+          description={created.description}
+          isLinked={false}
+          open={codeOpen}
+          onOpenChange={setCodeOpen}
+        />
+      )}
+    </>
+  );
+}
+
+function EditSmsDeviceDialog({ item, open, onOpenChange }: DialogProps<SmsDevice> & { item: SmsDevice }) {
+  const { control, pending, onSubmit } = useActionForm<SmsDeviceUpdateFormValues>({
+    schema: smsDeviceUpdateSchema,
+    defaultValues: {
+      description: item.description ?? "",
+      // The API ignores it until the device is linked. If a phone was linked after this list loaded, true keeps it enabled.
+      isEnabled: item.isLinked ? item.isEnabled : true,
+    },
+    submit: (values) => updateSmsDevice(item.id, values),
+    successMessage: "Dispositivo SMS actualizado.",
+    onSuccess: () => onOpenChange(false),
+  });
+
+  return (
+    <FormDialog open={open} onOpenChange={onOpenChange} title="Editar dispositivo SMS" onSubmit={onSubmit} pending={pending}>
+      <TextField control={control} {...smsDeviceDescriptionProps} />
+      {item.isLinked && (
+        <SwitchField
+          control={control}
+          name="isEnabled"
+          label="Dispositivo activo"
+          description="Un dispositivo inactivo deja de enviar. Después de activarlo de nuevo, usa «Generar acceso» para que el teléfono se reanude."
+        />
+      )}
+    </FormDialog>
+  );
+}
+
+export function SmsDeviceRowActions({ item }: { item: SmsDevice }) {
+  const [editOpen, setEditOpen] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState<SmsDeviceLinkCode | null>(null);
+  const [generating, startGenerating] = useTransition();
+  const name = item.description ?? `#${item.id}`;
+
+  function generate() {
+    startGenerating(async () => {
+      const result = await generateSmsDeviceLinkCode(item.id);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      setCode(result.data);
+      setCodeOpen(true);
+    });
+  }
+
+  return (
+    <>
+      <RowAction icon={QrCode} label={`${linkCodeActionLabel(item.isLinked)}: ${name}`} onClick={generate} pending={generating} />
+      <RowAction icon={Pencil} label={`Editar ${name}`} onClick={() => setEditOpen(true)} />
+      <DeleteButton action={() => deleteSmsDevice(item.id)} entityLabel={`el dispositivo ${name}`} compact />
+      <EditSmsDeviceDialog item={item} open={editOpen} onOpenChange={setEditOpen} />
+      {code && (
+        <SmsDeviceCodeDialog code={code} description={name} isLinked={item.isLinked} open={codeOpen} onOpenChange={setCodeOpen} />
+      )}
     </>
   );
 }

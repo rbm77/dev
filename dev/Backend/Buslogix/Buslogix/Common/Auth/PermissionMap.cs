@@ -52,7 +52,9 @@
             { "47", $"{Resources.EMAIL_SENDER}.{PermissionMode.WRITE}" },
             { "48", $"{Resources.EMAIL_SENDER}.{PermissionMode.READ}" },
             { "49", $"{Resources.WHATSAPP_ACCOUNT}.{PermissionMode.WRITE}" },
-            { "50", $"{Resources.WHATSAPP_ACCOUNT}.{PermissionMode.READ}" }
+            { "50", $"{Resources.WHATSAPP_ACCOUNT}.{PermissionMode.READ}" },
+            { "51", $"{Resources.SMS_DEVICE}.{PermissionMode.WRITE}" },
+            { "52", $"{Resources.SMS_DEVICE}.{PermissionMode.READ}" }
 
         };
 

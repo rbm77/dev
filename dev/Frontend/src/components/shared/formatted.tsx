@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/dates";
+import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +23,18 @@ export function DateText({ value, className }: { value: string | null | undefine
   return (
     <time dateTime={value} className={cn("tabular-nums whitespace-nowrap", className)}>
       {formatDate(value)}
+    </time>
+  );
+}
+
+/** "yyyy-MM-ddTHH:mm:ss" rendered as dd/mm/aaaa HH:mm. */
+export function DateTimeText({ value, className }: { value: string | null | undefined; className?: string }) {
+  if (!value) {
+    return <span className={className}>—</span>;
+  }
+  return (
+    <time dateTime={value} className={cn("tabular-nums whitespace-nowrap", className)}>
+      {formatDateTime(value)}
     </time>
   );
 }

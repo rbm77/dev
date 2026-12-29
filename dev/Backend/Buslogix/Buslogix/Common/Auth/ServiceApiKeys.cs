@@ -4,7 +4,6 @@ namespace Buslogix.Common.Auth
     {
         private static readonly string[] _serviceNames =
         [
-            "SmsIngestionService",
             "EmailRetrievalService",
             "PaymentMatchingService",
             "PaymentAutoApprovalService",

@@ -18,7 +18,7 @@ const AREA_RESOURCES: Readonly<Record<NavGroup["id"], readonly Resource[]>> = {
   fleet: ["VEHICLE", "MAINTENANCE", "INCIDENT", "CUSTOM_TRANSPORT"],
   staff: ["EMPLOYEE", "SALARY"],
   expenses: ["EXPENSE"],
-  admin: ["COMPANY", "USER", "ROLE", "EMAIL_ACCOUNT", "EMAIL_SENDER", "WHATSAPP_ACCOUNT", "OWN_USER"],
+  admin: ["COMPANY", "USER", "ROLE", "EMAIL_ACCOUNT", "EMAIL_SENDER", "WHATSAPP_ACCOUNT", "SMS_DEVICE", "OWN_USER"],
 };
 
 export type PermissionArea = { id: string; label: string; permissions: RolePermission[] };

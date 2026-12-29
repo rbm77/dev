@@ -29,6 +29,7 @@
         public const string EMAIL_ACCOUNT = "EMAIL_ACCOUNT";
         public const string EMAIL_SENDER = "EMAIL_SENDER";
         public const string WHATSAPP_ACCOUNT = "WHATSAPP_ACCOUNT";
+        public const string SMS_DEVICE = "SMS_DEVICE";
 
     }
 }

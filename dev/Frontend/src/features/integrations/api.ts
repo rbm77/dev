@@ -1,9 +1,15 @@
 import "server-only";
 
 import type * as z from "zod";
-import { apiGet, apiSend, type Paged } from "@/lib/api";
-import type { emailAccountSchema, emailSenderSchema, whatsAppAccountSchema } from "./schema";
-import type { EmailAccount, EmailSender, WhatsAppAccount } from "./types";
+import { apiGet, apiPostJson, apiSend, type Paged } from "@/lib/api";
+import type {
+  emailAccountSchema,
+  emailSenderSchema,
+  smsDeviceSchema,
+  smsDeviceUpdateSchema,
+  whatsAppAccountSchema,
+} from "./schema";
+import type { EmailAccount, EmailSender, SmsDevice, SmsDeviceLinkCode, WhatsAppAccount } from "./types";
 
 type ListFilters = { isActive?: boolean; page: number; pageSize: number };
 
@@ -56,4 +62,25 @@ export function updateWhatsAppAccount(id: number, input: z.output<typeof whatsAp
 
 export function deleteWhatsAppAccount(id: number) {
   return apiSend("DELETE", `/whatsapp-accounts/${id}`);
+}
+
+// SMS devices (phones that forward the bank messages)
+export function listSmsDevices({ isActive, ...paging }: ListFilters) {
+  return apiGet<Paged<SmsDevice>>("/sms-devices", { isEnabled: isActive, ...paging });
+}
+
+export function createSmsDevice(input: z.output<typeof smsDeviceSchema>) {
+  return apiPostJson<SmsDeviceLinkCode>("/sms-devices", input);
+}
+
+export function updateSmsDevice(id: number, input: z.output<typeof smsDeviceUpdateSchema>) {
+  return apiSend("PUT", `/sms-devices/${id}`, input);
+}
+
+export function generateSmsDeviceLinkCode(id: number) {
+  return apiPostJson<SmsDeviceLinkCode>(`/sms-devices/${id}/link-code`, undefined);
+}
+
+export function deleteSmsDevice(id: number) {
+  return apiSend("DELETE", `/sms-devices/${id}`);
 }

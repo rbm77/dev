@@ -36,3 +36,17 @@ export const whatsAppAccountSchema = z.object({
 });
 
 export type WhatsAppAccountFormValues = z.input<typeof whatsAppAccountSchema>;
+
+/** POST /sms-devices */
+export const smsDeviceSchema = z.object({
+  description: requiredText(LIMITS.smsDevice.description),
+});
+
+export type SmsDeviceFormValues = z.input<typeof smsDeviceSchema>;
+
+/** PUT /sms-devices/{id} */
+export const smsDeviceUpdateSchema = smsDeviceSchema.extend({
+  isEnabled: z.boolean(),
+});
+
+export type SmsDeviceUpdateFormValues = z.input<typeof smsDeviceUpdateSchema>;

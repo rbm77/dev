@@ -24,6 +24,7 @@ export const LIMITS = {
   emailAccount: { emailAddress: 50, appPassword: 30, imapHost: 50 },
   emailSender: { senderAddress: 50, description: 50 },
   whatsappAccount: { phoneNumberId: 32, accessToken: 512 },
+  smsDevice: { description: 50 },
 } as const;
 
 export const NUMBER_LIMITS = {

@@ -104,6 +104,8 @@ builder.Services.AddReports();
 builder.Services.AddEmailAccounts();
 builder.Services.AddEmailSenders();
 builder.Services.AddWhatsAppAccounts();
+builder.Services.AddSystemConfigurations();
+builder.Services.AddSmsDevices();
 
 string secretKey = builder.Configuration["JWT:SecretKey"] ?? "";
 byte[] key = Encoding.UTF8.GetBytes(secretKey);
@@ -129,7 +131,8 @@ builder.Services.AddAuthentication(options =>
         ClockSkew = TimeSpan.Zero
     };
 })
-.AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ServiceAuth.SchemeName, _ => { });
+.AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ServiceAuth.SchemeName, _ => { })
+.AddScheme<AuthenticationSchemeOptions, SmsDeviceAuthenticationHandler>(SmsDeviceAuthenticationHandler.SchemeName, _ => { });
 
 builder.Services.AddAuthorization(options =>
 {

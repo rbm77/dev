@@ -28,6 +28,10 @@ Falta decidir:
 
 La documentación de Anthropic dice que la falta de crédito (`billing_error`) llega con HTTP 402, pero `ClaudeChatCompletionClient` solo la reconoce con 403. Con 402 quedaría una advertencia común en el log, no el error que pide recargar. Falta decidir si se corrige; se comprueba con SMS-11.
 
+### 1.4 Adaptar la app Android a los dispositivos SMS
+
+La app actual todavía envía la clave anterior, que el backend ya no acepta, así que **no puede enviar SMS hasta que se actualice**. Lo que hay que hacer está en la [sección 8 del diseño](vinculacion-dispositivos.md#8-app-android-para-otra-sesión) y las decisiones que faltan (P13, P16 y P24), en la [sección 10](vinculacion-dispositivos.md#10-decisiones-pendientes).
+
 ---
 
 ## 2. Qué hace falta para probar
@@ -37,11 +41,14 @@ La documentación de Anthropic dice que la falta de crédito (`billing_error`) l
 | IA | Clave de Anthropic con crédito en `LlmFallback:ApiKey` y un modelo válido en `LlmFallback:Model` |
 | Gmail | Cuenta con IMAP y contraseña de aplicación, más otra casilla que haga de remitente del banco |
 | WhatsApp | App de Meta con número de prueba, `phone_number_id`, token de acceso, `WhatsApp:AppSecret`, `WhatsApp:VerifyToken` y un teléfono registrado como destinatario. Para escribir desde un teléfono real, también una dirección HTTPS pública hacia el backend |
-| Android | App SMS Bridge en un teléfono con SIM, permiso para leer SMS y acceso HTTPS al backend |
+| Android | App SMS Bridge ya adaptada (ver 1.4) en un teléfono con SIM, permiso para leer SMS y acceso HTTPS al backend |
 
 **Cómo simular sin el teléfono**
 
-- **SMS:** `POST /sms-ingestion/receive` con el encabezado `X-Api-Key` (clave `SmsIngestionService`) y el cuerpo `{"companyId": 1, "messageText": "..."}`.
+- **SMS:** hace falta un dispositivo SMS vinculado.
+  1. Crear el dispositivo en **Integraciones → Dispositivos SMS** y copiar el código de 10 dígitos.
+  2. Antes de 3 minutos, `POST /sms-devices/link` con el cuerpo `{"linkCode": "<código>"}`. Responde `smsDeviceId` y `token`, que sirven para todos los envíos siguientes.
+  3. `POST /sms-ingestion/receive` con los encabezados `X-Sms-Device-Id` y `X-Sms-Device-Token` y el cuerpo `{"messageText": "..."}`.
 - **Revisión de correos:** `POST /email-ingestion/poll` con la clave `EmailRetrievalService`.
 - **WhatsApp:** `POST /whatsapp-webhook` con el encabezado `X-Hub-Signature-256: sha256=<HMAC-SHA256 del cuerpo exacto con WhatsApp:AppSecret>`.
 
@@ -124,11 +131,13 @@ La documentación de Anthropic dice que la falta de crédito (`billing_error`) l
 
 ### 3.6 App Android
 
+Estos casos se prueban cuando la app esté adaptada (ver 1.4).
+
 - [ ] **AND-01 — Reenvío de un SMS.** El backend guarda el aviso y el SMS desaparece de los pendientes de la app.
-- [ ] **AND-02 — Configuración inválida.** Con URL `http://`, clave vacía, empresa 0 o reintento 0, la app no se activa.
+- [ ] **AND-02 — Configuración inválida.** Con dirección `http://` o reintento 0, la app no guarda la configuración. Un teléfono sin vincular no puede enviar.
 - [ ] **AND-03 — Sin conexión.** Un SMS recibido en modo avión se envía al volver la red.
-- [ ] **AND-04 — Rechazo del backend.** Con una clave incorrecta, reintenta una sola vez tras los minutos configurados y luego descarta el SMS.
-- [ ] **AND-05 — Desactivar la app.** No guarda ni envía SMS nuevos y borra los pendientes.
+- [ ] **AND-04 — Rechazo del backend.** Con un rechazo normal (por ejemplo, un `500`), reintenta una sola vez tras los minutos configurados, luego descarta el SMS y sigue con los demás.
+- [ ] **AND-05 — Detener el teléfono a distancia.** Deshabilitar el dispositivo SMS en el frontend. En el siguiente envío, la app recibe `403` con `SMS_DEVICE_STOPPED`, deja de guardar y enviar SMS, borra los pendientes y explica el motivo.
 - [ ] **AND-06 ⚠️ — SMS personales.** La app no filtra por remitente: un SMS personal llega al backend y a la IA. Revisar el costo y la privacidad.
 - [ ] **AND-07 — SMS largo.** Un aviso de más de 160 caracteres se une en orden y se lee bien.
 

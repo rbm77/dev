@@ -15,24 +15,23 @@ namespace Buslogix.Features.MessageExtraction
         ILogHandler logHandler) : ControllerBase
     {
 
-        [Authorize(AuthenticationSchemes = ServiceAuth.SchemeName)]
+        [Authorize(AuthenticationSchemes = SmsDeviceAuthenticationHandler.SchemeName)]
         [HttpPost("receive")]
         public async Task<IActionResult> Receive([FromBody] SmsMessageDto dto)
         {
-            if (HttpContext.GetServiceName() != "SmsIngestionService") return Forbid();
             if (string.IsNullOrWhiteSpace(dto.MessageText)) return BadRequest();
 
-            // An SMS for an unknown or inactive company is discarded. The 202 tells the phone not to retry it.
-            Company? company = await companyRepository.GetCompany(dto.CompanyId);
-            if (company == null || !company.IsActive)
+            // An SMS for an inactive company is discarded. The 202 tells the phone not to retry it.
+            int companyId = HttpContext.GetCompanyId();
+            Company? company = await companyRepository.GetCompany(companyId);
+            if (company is not { IsActive: true })
             {
-                string reason = company == null ? "does not exist" : "is inactive";
-                await logHandler.WriteLog($"SMS discarded: company {dto.CompanyId} {reason}.", LogType.Warning);
+                await logHandler.WriteLog($"SMS discarded: company {companyId} is inactive.", LogType.Warning);
                 return Accepted();
             }
 
             await messageIngestionQueue.Enqueue(
-                new IngestionItem(IngestionSource.Sms, dto.CompanyId, dto.MessageText, DateTime.UtcNow));
+                new IngestionItem(IngestionSource.Sms, companyId, dto.MessageText, DateTime.UtcNow));
 
             return Accepted();
         }

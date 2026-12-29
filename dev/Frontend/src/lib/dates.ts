@@ -1,8 +1,10 @@
-// The API exchanges every date as "yyyy-MM-dd" (DateOnlyJsonConverter).
+// The API exchanges every date as "yyyy-MM-dd" (DateOnlyJsonConverter), except the
+// few with time, sent as "yyyy-MM-ddTHH:mm:ss" (DateTimeJsonConverter).
 // Dates are handled as plain strings so no time zone can shift the day.
 
 const TIME_ZONE = "America/Costa_Rica";
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_DATE_TIME = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}$/;
 
 /** Today in Costa Rica as "yyyy-MM-dd", independent of the server time zone. */
 export function todayIso(): string {
@@ -52,4 +54,10 @@ export function formatDate(value: string | null | undefined): string {
   }
   const match = ISO_DATE.exec(value);
   return match ? `${match[3]}/${match[2]}/${match[1]}` : "—";
+}
+
+/** "yyyy-MM-ddTHH:mm:ss" → "dd/mm/aaaa HH:mm". Returns "—" when there is no date. */
+export function formatDateTime(value: string | null | undefined): string {
+  const match = ISO_DATE_TIME.exec(value ?? "");
+  return match ? `${formatDate(match[1])} ${match[2]}` : "—";
 }

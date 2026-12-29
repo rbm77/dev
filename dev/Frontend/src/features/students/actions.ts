@@ -5,14 +5,13 @@ import type { ActionResult } from "@/lib/action-result";
 import { ApiError } from "@/lib/api";
 import { explainIdentityInUse, invalidInput, runAction } from "@/lib/actions";
 import { authorize } from "@/lib/authorize";
+import { isQrImage } from "@/lib/qr-image";
 import { parseId } from "@/lib/validation";
 import * as api from "./api";
 import { contactSchema, qrCodesSchema, studentSchema } from "./schema";
 import type { QrCode } from "./types";
 
 const INVALID_ID: ActionResult<never> = { ok: false, error: "Registro no válido." };
-const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
-const MAX_QR_BASE64_LENGTH = 2_000_000;
 
 /** Backend text of the 409 for an inactive route (InactiveRouteException.cs). */
 const INACTIVE_ROUTE_DETAIL = "The route is inactive.";
@@ -102,7 +101,6 @@ export async function deleteContact(studentId: unknown, contactId: unknown): Pro
   });
 }
 
-/** Only well-formed base64 PNG data is passed to the client to be rendered as an image. */
 export async function generateQrCodes(input: unknown): Promise<ActionResult<QrCode[]>> {
   const parsed = qrCodesSchema.safeParse(input);
   if (!parsed.success) return invalidInput(parsed.error);
@@ -111,7 +109,7 @@ export async function generateQrCodes(input: unknown): Promise<ActionResult<QrCo
     await authorize("STUDENT", "READ");
     const codes = await api.generateQrCodes(parsed.data);
     return codes
-      .filter((code) => code.qrCodeBase64.length <= MAX_QR_BASE64_LENGTH && BASE64.test(code.qrCodeBase64))
+      .filter((code) => isQrImage(code.qrCodeBase64))
       .map((code) => ({ description: code.description, qrCodeBase64: code.qrCodeBase64 }));
   });
 }

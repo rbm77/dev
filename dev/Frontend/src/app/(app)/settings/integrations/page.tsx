@@ -1,24 +1,26 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Mail, MessageCircle, Send } from "lucide-react";
+import { Mail, MessageCircle, Send, Smartphone } from "lucide-react";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
-import { DateText } from "@/components/shared/formatted";
+import { DateText, DateTimeText } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
 import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
-import { ActiveBadge } from "@/components/shared/status-badge";
+import { ActiveBadge, StatusBadge } from "@/components/shared/status-badge";
 import { TabLinks, type TabLink } from "@/components/shared/tab-links";
-import { listEmailAccounts, listEmailSenders, listWhatsAppAccounts } from "@/features/integrations/api";
+import { listEmailAccounts, listEmailSenders, listSmsDevices, listWhatsAppAccounts } from "@/features/integrations/api";
 import { ChannelStatus } from "@/features/integrations/components/channel-status";
 import {
   CreateEmailAccountButton,
   CreateEmailSenderButton,
+  CreateSmsDeviceButton,
   CreateWhatsAppAccountButton,
   EmailAccountRowActions,
   EmailSenderRowActions,
+  SmsDeviceRowActions,
   WhatsAppAccountRowActions,
 } from "@/features/integrations/components/integration-dialogs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,6 +36,7 @@ const TABS = [
   { value: "email", label: "Correo", resource: "EMAIL_ACCOUNT" },
   { value: "senders", label: "Remitentes", resource: "EMAIL_SENDER" },
   { value: "whatsapp", label: "WhatsApp", resource: "WHATSAPP_ACCOUNT" },
+  { value: "sms", label: "Dispositivos SMS", resource: "SMS_DEVICE" },
 ] as const satisfies ReadonlyArray<{ value: string; label: string; resource: Resource }>;
 
 type Tab = (typeof TABS)[number]["value"];
@@ -67,8 +70,10 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/set
             <CreateEmailAccountButton />
           ) : active === "senders" ? (
             <CreateEmailSenderButton />
-          ) : (
+          ) : active === "whatsapp" ? (
             <CreateWhatsAppAccountButton />
+          ) : (
+            <CreateSmsDeviceButton />
           ))
         }
       />
@@ -82,8 +87,10 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/set
           <EmailAccountsResults params={params} canWrite={canWrite} />
         ) : active === "senders" ? (
           <EmailSendersResults params={params} canWrite={canWrite} />
-        ) : (
+        ) : active === "whatsapp" ? (
           <WhatsAppAccountsResults params={params} canWrite={canWrite} />
+        ) : (
+          <SmsDevicesResults params={params} canWrite={canWrite} />
         )}
       </Suspense>
     </>
@@ -159,6 +166,46 @@ async function WhatsAppAccountsResults({ params, canWrite }: ResultsProps) {
         ]}
         rowActions={canWrite ? (item) => <WhatsAppAccountRowActions item={item} /> : undefined}
         empty={<ListEmpty filtered={hasFilters(params, ["isActive"])} icon={MessageCircle} noun="cuentas de WhatsApp configuradas" />}
+      />
+      <Pagination page={query.page} pageSize={PAGE_SIZE} totalCount={data.totalCount} pathname={PATH} searchParams={params} />
+    </>
+  );
+}
+
+async function SmsDevicesResults({ params, canWrite }: ResultsProps) {
+  const query = filters(params);
+  const data = await listSmsDevices(query);
+
+  return (
+    <>
+      <EntityList
+        rows={data.items}
+        rowKey={(item) => item.id}
+        caption="Dispositivos SMS"
+        columns={[
+          {
+            key: "description",
+            header: "Descripción",
+            primary: true,
+            // Wraps even without spaces, so a long text never pushes the actions out of the table.
+            cell: (item) => <span className="inline-block min-w-32 whitespace-normal wrap-anywhere">{item.description ?? "—"}</span>,
+          },
+          { key: "id", header: "ID", cell: (item) => item.id },
+          {
+            key: "lastSms",
+            header: "Último SMS",
+            cell: (item) => (item.lastSmsAt ? <DateTimeText value={item.lastSmsAt} /> : "—"),
+          },
+          // Below the title on phones: the three actions already take the room next to it.
+          {
+            key: "status",
+            mobile: "plain",
+            header: "Estado",
+            cell: (item) => (item.isLinked ? <ActiveBadge active={item.isEnabled} /> : <StatusBadge tone="warning">Por vincular</StatusBadge>),
+          },
+        ]}
+        rowActions={canWrite ? (item) => <SmsDeviceRowActions item={item} /> : undefined}
+        empty={<ListEmpty filtered={hasFilters(params, ["isActive"])} icon={Smartphone} noun="dispositivos SMS registrados" />}
       />
       <Pagination page={query.page} pageSize={PAGE_SIZE} totalCount={data.totalCount} pathname={PATH} searchParams={params} />
     </>

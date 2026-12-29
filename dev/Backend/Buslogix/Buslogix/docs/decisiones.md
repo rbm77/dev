@@ -1,7 +1,7 @@
 # Buslogix — Decisiones
 
 Por qué el sistema funciona así. Cada punto es una decisión tomada a propósito, no un descuido.
-Las decisiones se tomaron entre el 23 y el 27 de diciembre de 2026.
+Las decisiones se tomaron entre el 23 y el 29 de diciembre de 2026.
 
 ## Acceso y seguridad
 
@@ -11,7 +11,7 @@ Las decisiones se tomaron entre el 23 y el 27 de diciembre de 2026.
 - **Con la empresa inactiva nadie inicia sesión.** Los tokens ya emitidos siguen hasta que vencen.
 - **Una empresa puede no tener usuarios críticos.** La lista se puede guardar vacía y no se revisa quién queda en ella. Mientras esté vacía, cualquier usuario con escritura sobre usuarios puede nombrar a los primeros.
 - **Deudores y Solicitudes de pago solo admiten lectura; Aprobación de pagos, solo escritura.** Son los únicos modos que existen para esos recursos.
-- **Las claves de los 7 servicios son obligatorias y distintas.** Si una falta o se repite, el backend no arranca, para que el error se vea de inmediato.
+- **Las claves de los 6 servicios son obligatorias y distintas.** Si una falta o se repite, el backend no arranca, para que el error se vea de inmediato.
 - **Las claves de WhatsApp son opcionales al arrancar.** No todas las instalaciones usan WhatsApp, así que solo queda una advertencia en el log.
 
 ## Datos
@@ -50,8 +50,14 @@ Las decisiones se tomaron entre el 23 y el 27 de diciembre de 2026.
 
 ## SMS, correos y comprobantes
 
-- **Hay una sola clave de SMS para todas las empresas.** El proveedor configura los teléfonos y la empresa cliente no ve la clave.
-- **Un SMS de una empresa inactiva o inexistente se descarta**, pero se responde 202 para que el teléfono no lo reintente. El log no guarda el texto del SMS.
+- **Cada teléfono tiene su propio token y la empresa sale del dispositivo SMS.** Un teléfono no puede enviar avisos a nombre de otra empresa y se puede detener sin afectar a los demás. No hay una clave común.
+- **El token se guarda en texto plano y nunca llega al navegador.** No tiene que ser único, porque siempre se valida junto con el ID del dispositivo SMS.
+- **El código para vincular dura 3 minutos y sirve una sola vez.** El API no limita los intentos; el límite estará en la app.
+- **Otro teléfono puede usar el código de un dispositivo ya vinculado** y recibe el mismo token. Sirve para reemplazar un teléfono.
+- **Un teléfono deshabilitado se detiene en su siguiente envío, no al instante.** Al habilitarlo de nuevo hay que usar **Generar acceso** para que se reanude.
+- **La fecha del último SMS también cuenta los rechazados.** Si sigue avanzando en un dispositivo deshabilitado, ese teléfono no se detuvo.
+- **La dirección del API se cambia directamente en la base de datos.** No hay pantalla.
+- **Un SMS de una empresa inactiva se descarta**, pero se responde 202 para que el teléfono no lo reintente ni se detenga. El log no guarda el texto del SMS.
 - **Un mensaje sin fecha válida se guarda con la fecha en que se lee** (hora de Costa Rica). Nunca se descarta por la fecha.
 - **La cola de SMS y correos vive en memoria.** Si el backend se cae, lo que estaba en cola se pierde y esas solicitudes se revisan a mano. Se acepta porque un SMS conocido se procesa casi al instante.
 
@@ -71,4 +77,4 @@ Las decisiones se tomaron entre el 23 y el 27 de diciembre de 2026.
 - **El backend usa .NET 11.** .NET 9 dejó de tener soporte el 10 de noviembre de 2026; .NET 11 lo tiene hasta el 14 de noviembre de 2028.
 - **`Microsoft.Bcl.Cryptography` está fijada en `Buslogix.csproj`** porque `JwtBearer` trae una versión vulnerable.
 
-Las decisiones de diseño de los procesos en segundo plano están en [worker-design-notes.md](worker-design-notes.md).
+Las decisiones de diseño de los procesos en segundo plano están en [worker-design-notes.md](worker-design-notes.md) y las de los dispositivos SMS, completas, en [vinculacion-dispositivos.md](vinculacion-dispositivos.md#11-decisiones-tomadas).

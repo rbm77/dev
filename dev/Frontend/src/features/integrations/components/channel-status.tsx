@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Paged } from "@/lib/api";
 import { can, type Permission } from "@/lib/permissions";
-import { listEmailAccounts, listEmailSenders, listWhatsAppAccounts } from "../api";
+import { listEmailAccounts, listEmailSenders, listSmsDevices, listWhatsAppAccounts } from "../api";
 
 type Status = "active" | "inactive" | "missing";
 
@@ -24,10 +24,11 @@ function ChannelBadge({ status, plural = false }: { status: Status; plural?: boo
 
 /** Whether each channel is ready to receive receipts, above the tabs. Only the ones the user can see. */
 export async function ChannelStatus({ permissions }: { permissions: readonly Permission[] }) {
-  const [email, senders, whatsapp] = await Promise.all([
+  const [email, senders, whatsapp, smsDevices] = await Promise.all([
     can(permissions, "EMAIL_ACCOUNT", "READ") ? statusOf(listEmailAccounts) : null,
     can(permissions, "EMAIL_SENDER", "READ") ? statusOf(listEmailSenders) : null,
     can(permissions, "WHATSAPP_ACCOUNT", "READ") ? statusOf(listWhatsAppAccounts) : null,
+    can(permissions, "SMS_DEVICE", "READ") ? statusOf(listSmsDevices) : null,
   ]);
   // The mail reader skips the companies without an active sender, and the other way around.
   const emailIncomplete = email !== null && senders !== null && (email === "active") !== (senders === "active");
@@ -35,10 +36,11 @@ export async function ChannelStatus({ permissions }: { permissions: readonly Per
   return (
     <Card className="mb-5">
       <CardContent className="gap-3">
-        <dl className="grid grid-cols-3 gap-x-3 md:flex md:gap-x-10">
+        <dl className="grid grid-cols-2 gap-3 md:flex md:gap-x-10">
           {email && <Channel label="Correo" value={<ChannelBadge status={email} />} />}
           {senders && <Channel label="Remitentes" value={<ChannelBadge status={senders} plural />} />}
           {whatsapp && <Channel label="WhatsApp" value={<ChannelBadge status={whatsapp} />} />}
+          {smsDevices && <Channel label="Dispositivos SMS" value={<ChannelBadge status={smsDevices} plural />} />}
         </dl>
         {emailIncomplete && (
           <p className="text-sm text-pretty text-muted-foreground">

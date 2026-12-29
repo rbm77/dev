@@ -109,6 +109,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
           ["EMAIL_ACCOUNT", "READ"],
           ["EMAIL_SENDER", "READ"],
           ["WHATSAPP_ACCOUNT", "READ"],
+          ["SMS_DEVICE", "READ"],
         ],
       },
     ],

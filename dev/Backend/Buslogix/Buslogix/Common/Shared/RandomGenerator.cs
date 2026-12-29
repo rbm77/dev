@@ -21,5 +21,10 @@ namespace Buslogix.Common.Shared
 
             return new string(result);
         }
+
+        public static string GenerateRandomDigits(int length)
+        {
+            return RandomNumberGenerator.GetString("0123456789", length);
+        }
     }
 }

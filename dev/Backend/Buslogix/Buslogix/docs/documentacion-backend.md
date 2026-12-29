@@ -107,6 +107,7 @@ flowchart LR
 | **Pago** | Dinero oficialmente registrado a favor de un estudiante. |
 | **Referencia** | El número de transacción/folio del comprobante bancario. Es la "huella" que permite emparejar comprobante con notificación del banco. |
 | **Notificación bancaria / extracción** | El aviso del banco (correo o SMS) del que el sistema "extrae" monto, referencia y fecha. |
+| **Dispositivo SMS** | Teléfono Android con la app SMS Bridge, vinculado a una empresa, que reenvía los SMS del banco. |
 | **Conciliación (matching)** | Comparar el comprobante del padre con la notificación del banco. |
 | **Moroso (deudor)** | Estudiante que debe más de lo que ha pagado. |
 
@@ -169,6 +170,7 @@ Recursos disponibles:
 | PAYMENT_APPROVAL | Validar, aprobar o rechazar solicitudes de pago (solo escritura) |
 | EMAIL_ACCOUNT / EMAIL_SENDER | Correos que el sistema lee y remitentes bancarios permitidos |
 | WHATSAPP_ACCOUNT | Números de WhatsApp de la empresa |
+| SMS_DEVICE | Dispositivos SMS: teléfonos que reenvían los SMS del banco |
 
 ### 4.3 Usuarios de proceso crítico (doble candado)
 
@@ -187,25 +189,26 @@ Acciones protegidas con este doble candado:
 
 | Tipo | Acciones |
 |---|---|
-| **Borrar** | Usuarios, roles, empleados, salarios, estudiantes, contactos, vehículos, rutas, grados, mantenimientos, incidentes, transportes especiales, gastos, pagos, vacaciones, exoneraciones, reglas de cobro, cuentas de correo, remitentes, cuentas de WhatsApp |
+| **Borrar** | Usuarios, roles, empleados, salarios, estudiantes, contactos, vehículos, rutas, grados, mantenimientos, incidentes, transportes especiales, gastos, pagos, vacaciones, exoneraciones, reglas de cobro, cuentas de correo, remitentes, cuentas de WhatsApp, dispositivos SMS |
 | **Modificar** | Usuarios, permisos de un rol, pagos, gastos (todos los tipos), vacaciones, exoneraciones, reglas de cobro, transportes especiales |
 | **Cambiar la lista de usuarios críticos** | Solo un usuario crítico. *Excepción:* si la empresa todavía no tiene ninguno, cualquier usuario con permiso de escritura sobre usuarios puede nombrar a los primeros. La lista puede quedar vacía. |
 
 **Borrar algo que está en uso:** si el registro tiene otros asociados (ej. una ruta con estudiantes o un vehículo con mantenimientos), la API responde 409 y no borra nada.
 
-### 4.4 Servicios automáticos (clave de servicio)
+### 4.4 Servicios automáticos y dispositivos SMS
 
-Algunas direcciones no las usan personas, sino **programas** (la app de SMS o el programador de tareas). Estos se identifican con una **clave secreta de servicio** (`X-Api-Key`). Cada clave tiene un nombre y **solo sirve para su tarea**:
+Algunas direcciones no las usan personas, sino un **programa** (el programador de tareas). Este se identifica con una **clave secreta de servicio** (`X-Api-Key`). Cada clave tiene un nombre y **solo sirve para su tarea**:
 
 | Nombre del servicio | Única tarea que puede disparar |
 |---|---|
-| SmsIngestionService | Enviar SMS bancarios |
 | EmailRetrievalService | Revisar correos bancarios |
 | PaymentMatchingService | Barrido de conciliación |
 | PaymentAutoApprovalService | Barrido de aprobación automática |
 | PaymentPeriodSchedulingService | Generar el siguiente periodo de cobro |
 | MessageExtractionRetryService | Reintentar notificaciones que fallaron |
 | MessageExtractionPurgeService | Limpiar registros viejos |
+
+Los **dispositivos SMS** no usan una clave de servicio. Cada teléfono envía su ID (`X-Sms-Device-Id`) y su propio token (`X-Sms-Device-Token`), y el sistema comprueba que correspondan al mismo dispositivo y que esté habilitado. Si no, responde `403` con el código `SMS_DEVICE_STOPPED`, que le indica a la app que deje de enviar. El token se obtiene al vincular el teléfono (ver [5.12](#512-configuración-de-canales-automáticos)).
 
 El **webhook de WhatsApp** se protege de otra forma: Meta firma cada mensaje y el sistema verifica esa firma; si no coincide, lo rechaza.
 
@@ -295,6 +298,14 @@ Todos los tipos se pueden crear, ver, modificar y borrar, pero solo desde su pro
 - **Cuentas de correo:** el buzón donde llegan los avisos del banco (dirección, contraseña de aplicación, servidor y puerto IMAP, activo). Al listarlas **nunca** se muestra la contraseña.
 - **Remitentes de correo:** las direcciones del banco de las que se aceptan correos (ej. `notificaciones@banco.com`). Correos de otros remitentes se ignoran.
 - **Cuentas de WhatsApp:** el número de WhatsApp Business de la empresa (identificador de Meta + token de acceso, activo). Al listarlas **nunca** se muestra el token. El identificador no se puede repetir, ni siquiera entre empresas: la API responde 409 y no guarda nada.
+- **Dispositivos SMS:** los teléfonos que reenvían los SMS del banco (descripción de hasta 50 caracteres, que se puede repetir). La lista muestra el estado y la fecha y hora del último SMS que llegó, aunque se haya rechazado. **Nunca** muestra el código ni el token.
+  - **Vincular dispositivo:** al crear el dispositivo se muestra un **código de 10 dígitos**, como QR y como texto. Vence a los **3 minutos** y sirve **una sola vez**. Cuando el teléfono lo envía, recibe su token y queda habilitado. Si venció, se genera otro.
+  - **Generar acceso:** para un dispositivo ya vinculado se genera otro código, que servirá para entrar a la configuración de la app. No cambia el token ni el estado.
+  - **Deshabilitar:** el teléfono se detiene la próxima vez que intenta enviar, y ese SMS no se procesa. Al habilitarlo de nuevo hay que usar **Generar acceso** para que se reanude.
+  - **Dirección del API:** el QR la incluye y sale de la tabla `system_configuration`. Si falta, la API responde 409 y no crea el dispositivo ni genera el código.
+  - Si no se logra un código libre tras 5 intentos, la API responde 503 y no guarda nada; basta con repetir la acción.
+
+El diseño completo, con los mensajes exactos, está en [vinculacion-dispositivos.md](vinculacion-dispositivos.md).
 
 ---
 
@@ -492,7 +503,7 @@ sequenceDiagram
 | Canal | Cómo llega |
 |---|---|
 | **Correo** | Cuando el programador externo lo ordena, el sistema entra a cada buzón configurado, busca correos **de los remitentes bancarios registrados** que **no** tengan la etiqueta `Buslogix/Processed` y que sean desde la última revisión (con una hora de margen). Convierte el correo en texto, lo envía a extracción y le pone la etiqueta para no volver a leerlo. |
-| **SMS** | Un celular Android con la app **SMS Bridge** recibe los SMS del banco y los reenvía al backend junto con el número de empresa. |
+| **SMS** | Un celular Android con la app **SMS Bridge** recibe los SMS del banco y los reenvía al backend con el ID y el token del dispositivo SMS. La empresa sale de ese dispositivo. Si la empresa está inactiva, el SMS se descarta. |
 
 **Extracción de datos (qué dice el mensaje):**
 
@@ -625,12 +636,21 @@ sequenceDiagram
 | Conexión a MySQL | Base de datos |
 | `TimeoutSeconds` | Segundos máximos de espera de cada solicitud y de la base de datos (30 si no se indica). Debe ser igual a `API_TIMEOUT_SECONDS` del frontend |
 | JWT (clave, emisor, audiencia) | Firmar los pases de acceso de los usuarios |
-| `ServiceApiKeys` | Las claves de los 7 servicios automáticos. Son obligatorias y distintas entre sí: si alguna está vacía, falta o se repite, el sistema deja el error en el log y no arranca |
+| `ServiceApiKeys` | Las claves de los 6 servicios automáticos. Son obligatorias y distintas entre sí: si alguna está vacía, falta o se repite, el sistema deja el error en el log y no arranca |
 | `LlmFallback:ApiKey` | Clave de Anthropic para usar la IA (obligatoria: sin ella el sistema no arranca) |
 | `LlmFallback:Model` y `PromptTemplate` | Modelo de IA y la instrucción usada para leer avisos bancarios |
 | `WhatsApp:VerifyToken`, `AppSecret`, `ApiVersion` | Conexión con WhatsApp Business (verificación del webhook y de las firmas). `VerifyToken` y `AppSecret` son obligatorias para usar WhatsApp: sin la primera, Meta no puede verificar el webhook (403); sin la segunda, se rechazan todos los mensajes (401). Si falta alguna, el sistema arranca igual y deja una advertencia en el log |
 | `extraction-patterns.json` | Plantillas de mensajes bancarios conocidos |
 | `FileLogging` | Ubicación y cantidad de días de los logs |
+
+**Datos iniciales de la base de datos.** Los archivos de `dev/Database/Schemas` no guardan datos. Una instalación nueva necesita también estas filas para los dispositivos SMS:
+
+| Tabla | Fila | Para qué |
+|---|---|---|
+| `resource` | `id` 27, `description` `SMS_DEVICE` | Permiso **Dispositivos SMS**. Después se asigna a los roles desde Roles y permisos |
+| `system_configuration` | `id` 1, `api_url` con la dirección del API | Dirección que va en el QR: con `https` y sin barra final. Ejemplo: `https://api.ejemplo.com` |
+
+`system_configuration` es global, no por empresa, y solo admite una fila. No tiene pantalla: se cambia en la base de datos. Los teléfonos ya vinculados siguen con la dirección anterior hasta que lean un QR nuevo o se edite en la app.
 
 ---
 
@@ -645,13 +665,13 @@ Esto **no** es una auditoría completa; son puntos que saltaron a la vista al le
 5. **Tareas automáticas sin programador:** las claves de servicio están vacías y no hay en el repositorio ningún programador que llame a las tareas periódicas; hay que configurarlo aparte.
 6. **Conversaciones de WhatsApp en memoria:** se pierden si el servidor se reinicia.
 7. **Referencias únicas entre todas las empresas:** una referencia bancaria no puede repetirse ni siquiera entre empresas distintas. Es poco probable que choquen, pero si pasara, el segundo comprobante sería rechazado como duplicado.
-8. **El SMS indica a qué empresa pertenece:** la app de SMS envía el número de empresa y el backend confía en él; cualquiera con la clave del servicio SMS podría enviar avisos a nombre de otra empresa.
+8. **El SMS indica a qué empresa pertenece:** la app de SMS envía el número de empresa y el backend confía en él; cualquiera con la clave del servicio SMS podría enviar avisos a nombre de otra empresa. ✅ *Corregido (2026-12-29): cada teléfono tiene su propio token y la empresa sale del dispositivo SMS (ver [4.4](#44-servicios-automáticos-y-dispositivos-sms)).*
 
 ---
 
 ## 12. Anexo: lista de direcciones (endpoints)
 
-**Leyenda:** 🔓 sin sesión · 👤 requiere sesión y permiso · 🔒 además requiere usuario de proceso crítico · 🤖 solo servicio automático (clave de servicio) · 📲 solo WhatsApp (firma de Meta)
+**Leyenda:** 🔓 sin sesión · 👤 requiere sesión y permiso · 🔒 además requiere usuario de proceso crítico · 🤖 solo servicio automático (clave de servicio) · 📲 solo WhatsApp (firma de Meta) · 📱 solo un dispositivo SMS (ID y token)
 
 | Módulo | Acción | Dirección | Acceso |
 |---|---|---|---|
@@ -709,7 +729,11 @@ Esto **no** es una auditoría completa; son puntos que saltaron a la vista al le
 | | Remitentes (listar, crear, modificar) | `/email-senders` | 👤 EMAIL_SENDER |
 | | Borrar cuenta / remitente | `DELETE .../{id}` | 🔒 |
 | | Revisar correos | `POST /email-ingestion/poll` | 🤖 |
-| SMS | Recibir SMS bancario | `POST /sms-ingestion/receive` | 🤖 |
+| SMS | Dispositivos (listar, crear, modificar) | `/sms-devices` | 👤 SMS_DEVICE |
+| | Generar otro código | `POST /sms-devices/{id}/link-code` | 👤 SMS_DEVICE.WRITE |
+| | Borrar dispositivo | `DELETE /sms-devices/{id}` | 🔒 |
+| | Vincular el teléfono | `POST /sms-devices/link` | 🔓 (código temporal) |
+| | Recibir SMS bancario | `POST /sms-ingestion/receive` | 📱 |
 | Extracción | Reintentar / limpiar | `POST /message-extraction/retry-failures`, `/purge-history` | 🤖 |
 | WhatsApp | Cuentas (listar, crear, modificar) | `/whatsapp-accounts` | 👤 WHATSAPP_ACCOUNT |
 | | Borrar cuenta | `DELETE /whatsapp-accounts/{id}` | 🔒 |
