@@ -78,9 +78,9 @@ sequenceDiagram
     rect rgb(240, 240, 240)
     Note over U,D: Paso 1. Crear el dispositivo
     U->>F: Escribe la descripción
-    F->>A: POST /devices
+    F->>A: POST /sms-devices
     A->>D: Lee la dirección del API
-    A->>D: insert_device
+    A->>D: insert_sms_device
     D-->>A: ID, código, segundos de vigencia
     A-->>F: 201 con ID, código, dirección y QR
     F-->>U: Muestra ID, QR y código (3 minutos)
@@ -89,8 +89,8 @@ sequenceDiagram
     rect rgb(240, 240, 240)
     Note over U,M: Paso 2. Vincular el teléfono
     U->>M: Escanea el QR o escribe el código
-    M->>A: POST /devices/link
-    A->>D: link_device
+    M->>A: POST /sms-devices/link
+    A->>D: link_sms_device
     D-->>A: ID, empresa, token y estado
     A-->>M: 200 con ID, empresa, token y estado
     M->>M: Guarda token y estado
@@ -99,22 +99,22 @@ sequenceDiagram
     rect rgb(240, 240, 240)
     Note over A,M: Paso 3. Enviar cada SMS
     M->>A: POST /sms-ingestion/receive con ID y token
-    A->>D: get_device_by_credentials
+    A->>D: get_sms_device_by_credentials
     D-->>A: Empresa y estado
-    A->>D: update_device_last_sms (fecha y hora)
+    A->>D: update_sms_device_last_sms (fecha y hora)
     A-->>M: 202
     end
 
     rect rgb(240, 240, 240)
     Note over U,M: Pasos 4 y 5. Detener a distancia
     U->>F: Deshabilita el dispositivo
-    F->>A: PUT /devices/{id}
-    A->>D: update_device
+    F->>A: PUT /sms-devices/{id}
+    A->>D: update_sms_device
     A-->>F: 204
     M->>A: POST /sms-ingestion/receive con ID y token
-    A->>D: get_device_by_credentials
+    A->>D: get_sms_device_by_credentials
     D-->>A: Deshabilitado
-    A->>D: update_device_last_sms (fecha y hora)
+    A->>D: update_sms_device_last_sms (fecha y hora)
     A-->>M: Código de detención
     M->>M: Detiene el envío por completo
     end
@@ -133,15 +133,15 @@ sequenceDiagram
     U->>M: Abre la app
     M-->>U: Pide QR o código (ya no hay PIN)
     U->>F: Elige el dispositivo y pulsa Generar acceso
-    F->>A: POST /devices/{id}/link-code
+    F->>A: POST /sms-devices/{id}/link-code
     A->>D: Lee la dirección del API
-    A->>D: renew_device_link_code
+    A->>D: renew_sms_device_link_code
     Note over D: Cambian solo el código y su vencimiento
     A-->>F: 200 con código, dirección y QR
     F-->>U: Muestra QR y código (3 minutos)
     U->>M: Escanea el QR, o escribe código y dirección
-    M->>A: POST /devices/link
-    A->>D: link_device
+    M->>A: POST /sms-devices/link
+    A->>D: link_sms_device
     Note over D: Borra el código. Token y estado no cambian
     D-->>A: ID, empresa, token y estado ya existentes
     A-->>M: 200 con ID, empresa, token y estado
@@ -220,16 +220,16 @@ flowchart LR
         UI["Pestaña Dispositivos SMS"] --> ACT["actions.ts"] --> FAPI["api.ts"]
     end
     subgraph API
-        DC["DevicesController"] --> DS["DeviceService"]
-        DS --> DR["DeviceRepository"]
+        DC["SmsDevicesController"] --> DS["SmsDeviceService"]
+        DS --> DR["SmsDeviceRepository"]
         DS --> SCR["SystemConfigurationRepository"]
         DS --> QR["QrCodeService (ya existe)"]
-        AH["DeviceAuthenticationHandler"] --> DR
+        AH["SmsDeviceAuthenticationHandler"] --> DR
         AH --> SMS["SmsIngestionController"]
         SMS --> Q["Cola de mensajes (ya existe)"]
     end
     subgraph MySQL
-        SP["Procedimientos almacenados"] --> T1[("device")]
+        SP["Procedimientos almacenados"] --> T1[("sms_device")]
         SP --> T2[("system_configuration")]
     end
     APP["App Android"]
@@ -242,21 +242,21 @@ flowchart LR
 
 ## 4. Base de datos
 
-### Tabla nueva `device`
+### Tabla nueva `sms_device`
 
 ```mermaid
 erDiagram
-    company ||--o{ device : "tiene"
+    company ||--o{ sms_device : "tiene"
     company {
         int id PK
     }
-    device {
+    sms_device {
         int id PK "Consecutivo en todo el sistema"
         int company_id FK
         varchar description "50"
         char link_code UK "10 dígitos"
         datetime link_code_expires_at
-        char token UK "16 letras y números"
+        char token "16 letras y números"
         tinyint is_enabled
         datetime last_sms_at
     }
@@ -276,7 +276,7 @@ erDiagram
 Definición, con el mismo estilo de las tablas actuales:
 
 ```sql
-CREATE TABLE `device` (
+CREATE TABLE `sms_device` (
   `id` int NOT NULL AUTO_INCREMENT,
   `company_id` int NOT NULL,
   `description` varchar(50) NOT NULL,
@@ -286,16 +286,16 @@ CREATE TABLE `device` (
   `is_enabled` tinyint(1) NOT NULL DEFAULT '0',
   `last_sms_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_device_link_code` (`link_code`),
-  UNIQUE KEY `uq_device_token` (`token`),
-  KEY `fk_device_company` (`company_id`),
-  CONSTRAINT `fk_device_company` FOREIGN KEY (`company_id`) REFERENCES `company` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+  UNIQUE KEY `uq_sms_device_link_code` (`link_code`),
+  KEY `fk_sms_device_company` (`company_id`),
+  CONSTRAINT `fk_sms_device_company` FOREIGN KEY (`company_id`) REFERENCES `company` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 ```
 
 - Las demás tablas de cada empresa usan clave primaria `(company_id, id)`. Esta es distinta por decisión tomada (P1).
 - Como el ID no depende de la empresa, **los procedimientos que usa el frontend también filtran por `company_id`**. Así una empresa no puede ver ni cambiar dispositivos de otra adivinando el ID.
-- Los índices únicos garantizan que no se repitan códigos ni tokens. Si el valor generado ya existe, se genera otro.
+- El índice único garantiza que no se repitan los códigos. Si el código generado ya existe, se genera otro.
+- El token **no** es único ni lleva índice: nunca se busca solo por él. Se busca el dispositivo por su ID y se compara el token.
 - `ascii_bin` es necesario: la comparación normal de la base de datos no distingue mayúsculas de minúsculas, y `aB3…` y `Ab3…` serían el mismo token.
 - El vencimiento se calcula y se compara siempre con la hora de la base de datos.
 
@@ -317,32 +317,32 @@ CREATE TABLE `system_configuration` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 ```
 
-- Es la dirección **base**. La app le agrega `/devices/link` o `/sms-ingestion/receive`. Hoy la app guarda la dirección completa del envío.
+- Es la dirección **base**. La app le agrega `/sms-devices/link` o `/sms-ingestion/receive`. Hoy la app guarda la dirección completa del envío.
 - Se cambia directamente en la base de datos; no hay pantalla. Los teléfonos ya vinculados siguen con la dirección anterior hasta que lean un QR nuevo o se edite a mano en la app.
 
 ### Procedimientos nuevos
 
 | Procedimiento | Recibe | Devuelve | Qué hace |
 |---|---|---|---|
-| `insert_device` | empresa, descripción, dígitos aleatorios | ID, código, segundos de vigencia | En una transacción: inserta la fila, obtiene el ID y con él arma y guarda el código |
-| `get_devices` | empresa, estado (opcional), página, tamaño | Lista y total | Lista, sin código ni token. El filtro por estado es el mismo de las otras pestañas |
-| `renew_device_link_code` | empresa, ID, dígitos aleatorios | Código, segundos de vigencia | Genera otro código y reemplaza al anterior. No toca el token ni el estado |
-| `link_device` | código, token nuevo | ID, empresa, token y estado | En una sola operación: busca el código vigente y lo borra. **Si el dispositivo no tenía token**, guarda el nuevo y habilita. **Si ya tenía**, ignora el nuevo y devuelve el existente |
+| `insert_sms_device` | empresa, descripción, dígitos aleatorios | ID, código, segundos de vigencia | En una transacción: inserta la fila, obtiene el ID y con él arma y guarda el código |
+| `get_sms_devices` | empresa, estado (opcional), página, tamaño | Lista y total | Lista, sin código ni token. El filtro por estado es el mismo de las otras pestañas |
+| `renew_sms_device_link_code` | empresa, ID, dígitos aleatorios | Código, segundos de vigencia | Genera otro código y reemplaza al anterior. No toca el token ni el estado |
+| `link_sms_device` | código, token nuevo | ID, empresa, token y estado | En una sola operación: busca el código vigente y lo borra. **Si el dispositivo no tenía token**, guarda el nuevo y habilita. **Si ya tenía**, ignora el nuevo y devuelve el existente |
 | `get_system_configuration` | — | Dirección del API | Lee la configuración global |
-| `get_device_by_credentials` | ID, token | Empresa y estado | Se usa con cada SMS. Solo devuelve datos si el token es el de ese dispositivo |
-| `update_device_last_sms` | ID | — | Guarda en `last_sms_at` la hora de la base de datos |
-| `update_device` | empresa, ID, descripción, estado | Filas cambiadas | Cambia la descripción y el estado. Sin token, el estado se queda en 0 |
-| `delete_device` | empresa, ID | Filas borradas | Borra el dispositivo |
+| `get_sms_device_by_credentials` | ID, token | Empresa y estado | Se usa con cada SMS. Solo devuelve datos si el token es el de ese dispositivo |
+| `update_sms_device_last_sms` | ID | — | Guarda en `last_sms_at` la hora de la base de datos |
+| `update_sms_device` | empresa, ID, descripción, estado | Filas cambiadas | Cambia la descripción y el estado. Sin token, el estado se queda en 0 |
+| `delete_sms_device` | empresa, ID | Filas borradas | Borra el dispositivo |
 
 **Quién genera los valores aleatorios:** el API, con el generador criptográfico que ya usa (`RandomGenerator`). El de MySQL es predecible. El API envía 10 dígitos aleatorios y el procedimiento usa solo los que hacen falta después de la empresa y el ID.
 
-**Si un código o token ya existe:** el índice único rechaza el guardado, y el API lo intenta de nuevo con otro valor, hasta 5 veces.
+**Si un código ya existe:** el índice único rechaza el guardado, y el API lo intenta de nuevo con otro valor, hasta 5 veces. Si los 5 intentos chocan, no se guarda nada y el API responde `503`: «No se pudo generar el código. Inténtalo de nuevo.». El frontend muestra ese mensaje y el usuario repite la acción. Un dispositivo existente conserva su código anterior, su token y su estado.
 
 ### Datos iniciales
 
 | Tabla | Fila | Nota |
 |---|---|---|
-| `resource` | 26, `DEVICE` | Permiso de **lectura** (52) y de **escritura** (51), siguiendo la numeración actual |
+| `resource` | 26, `SMS_DEVICE` | Permiso de **lectura** (52) y de **escritura** (51), siguiendo la numeración actual |
 | `system_configuration` | 1, dirección del API | Se carga con la dirección local de pruebas |
 
 Los archivos de esquema no guardan datos, así que estas filas se documentan en `documentacion-backend.md` para las instalaciones nuevas. Después, cada empresa asigna el permiso a sus roles desde **Roles y permisos**.
@@ -367,21 +367,21 @@ Los valores son de ejemplo. Los errores usan el formato actual del API: `{ "mess
 
 | Paso | Quién llama | Mensaje | Aprobado |
 |---|---|---|---|
-| 1 | Frontend | `POST /devices` | Pendiente |
-| 2 | App | `POST /devices/link` | Pendiente |
+| 1 | Frontend | `POST /sms-devices` | Pendiente |
+| 2 | App | `POST /sms-devices/link` | Pendiente |
 | 3 | App | `POST /sms-ingestion/receive`, aceptado | Pendiente |
-| 4 | Frontend | `PUT /devices/{id}` | Pendiente |
+| 4 | Frontend | `PUT /sms-devices/{id}` | Pendiente |
 | 5 | App | `POST /sms-ingestion/receive`, detenido | Pendiente |
-| 6 | Frontend y app | Generar acceso: `POST /devices/{id}/link-code` y `POST /devices/link` | Pendiente |
-| 7 | Frontend | `GET /devices` | Pendiente |
-| 8 | Frontend | `DELETE /devices/{id}` | Pendiente |
+| 6 | Frontend y app | Generar acceso: `POST /sms-devices/{id}/link-code` y `POST /sms-devices/link` | Pendiente |
+| 7 | Frontend | `GET /sms-devices` | Pendiente |
+| 8 | Frontend | `DELETE /sms-devices/{id}` | Pendiente |
 
 ### Paso 1. Crear el dispositivo
 
 El usuario escribe la descripción y pulsa crear. La empresa sale de su sesión.
 
 ```http
-POST /devices
+POST /sms-devices
 Authorization: Bearer <sesión del usuario>
 Content-Type: application/json
 
@@ -421,7 +421,7 @@ La fila queda así:
 La app toma la dirección y el código del QR. Sin QR, la persona escribe los dos. No lleva autenticación: el código es la prueba.
 
 ```http
-POST /devices/link
+POST /sms-devices/link
 Content-Type: application/json
 
 { "linkCode": "3124850917" }
@@ -431,7 +431,7 @@ Respuesta `200`:
 
 ```json
 {
-  "deviceId": 12,
+  "smsDeviceId": 12,
   "companyId": 3,
   "token": "aB3xK9mQ2pL7wR4t",
   "isEnabled": true
@@ -459,8 +459,8 @@ La fila queda así:
 
 ```http
 POST /sms-ingestion/receive
-X-Device-Id: 12
-X-Device-Token: aB3xK9mQ2pL7wR4t
+X-Sms-Device-Id: 12
+X-Sms-Device-Token: aB3xK9mQ2pL7wR4t
 Content-Type: application/json
 
 { "messageText": "Recibiste $150.000 de Ana…" }
@@ -478,7 +478,7 @@ Respuesta `202`, sin cuerpo.
 ### Paso 4. Deshabilitar o habilitar
 
 ```http
-PUT /devices/12
+PUT /sms-devices/12
 Authorization: Bearer <sesión del usuario>
 Content-Type: application/json
 
@@ -501,12 +501,12 @@ La app envía el mismo mensaje del paso 3. El API responde el código de detenci
 Content-Type: application/json
 
 {
-  "code": "DEVICE_STOPPED",
+  "code": "SMS_DEVICE_STOPPED",
   "message": "El dispositivo no está autorizado para enviar."
 }
 ```
 
-- La app se detiene solo si recibe **las dos cosas**: el `403` y `"code": "DEVICE_STOPPED"`. Un `403` sin ese código, por ejemplo de un cortafuegos, es un rechazo normal.
+- La app se detiene solo si recibe **las dos cosas**: el `403` y `"code": "SMS_DEVICE_STOPPED"`. Un `403` sin ese código, por ejemplo de un cortafuegos, es un rechazo normal.
 - Al detenerse, apaga el envío por completo y borra los SMS pendientes.
 - Solo hay dos motivos: el ID y el token no corresponden, o el dispositivo está deshabilitado. Una falla interna responde `500` y **no** detiene la app; si no, una caída pasajera apagaría todos los teléfonos.
 - La detención no es inmediata: ocurre cuando el teléfono intenta enviar el siguiente SMS. Ese SMS no se procesa.
@@ -526,7 +526,7 @@ Los ejemplos siguientes son de **Generar acceso**.
 **6a. El frontend pide otro código:**
 
 ```http
-POST /devices/12/link-code
+POST /sms-devices/12/link-code
 Authorization: Bearer <sesión del usuario>
 ```
 
@@ -551,7 +551,7 @@ Solo cambian dos columnas de la fila:
 **6b. La app envía el código.** Es el mismo mensaje del paso 2:
 
 ```http
-POST /devices/link
+POST /sms-devices/link
 Content-Type: application/json
 
 { "linkCode": "3127304486" }
@@ -561,7 +561,7 @@ Respuesta `200`, con el token y el estado **que ya existían**:
 
 ```json
 {
-  "deviceId": 12,
+  "smsDeviceId": 12,
   "companyId": 3,
   "token": "aB3xK9mQ2pL7wR4t",
   "isEnabled": true
@@ -579,7 +579,7 @@ Respuesta `200`, con el token y el estado **que ya existían**:
 ### Paso 7. Ver la lista
 
 ```http
-GET /devices?isEnabled=true&page=1&pageSize=20
+GET /sms-devices?isEnabled=true&page=1&pageSize=20
 Authorization: Bearer <sesión del usuario>
 ```
 
@@ -603,7 +603,7 @@ Respuesta `200`:
 ### Paso 8. Borrar
 
 ```http
-DELETE /devices/12
+DELETE /sms-devices/12
 Authorization: Bearer <sesión del usuario>
 ```
 
@@ -617,15 +617,15 @@ Respuesta `204`. Si ese teléfono intenta enviar después, su token ya no existe
 
 | Archivo | Qué es |
 |---|---|
-| `Features/Devices/Device.cs` | Modelo, con sus validaciones |
-| `Features/Devices/DeviceSummary.cs` | Lo que ve el frontend en la lista: sin código ni token |
-| `Features/Devices/DeviceLinkCode.cs` | Respuesta al crear y al generar acceso |
-| `Features/Devices/LinkDeviceRequest.cs`, `LinkedDevice.cs` | Mensaje y respuesta de `POST /devices/link` |
-| `Features/Devices/IDeviceRepository.cs`, `DeviceRepository.cs` | Llamadas a los procedimientos |
-| `Features/Devices/IDeviceService.cs`, `DeviceService.cs` | Lógica: valores aleatorios, reintentos si se repiten, dirección y QR |
-| `Features/Devices/DevicesController.cs` | Endpoints |
-| `Features/Devices/DeviceAuthenticationHandler.cs` | Valida el ID y el token en cada SMS |
-| `Features/Devices/ServiceCollectionExtensions.cs` | Registro, `AddDevices()` |
+| `Features/SmsDevices/SmsDevice.cs` | Modelo, con sus validaciones |
+| `Features/SmsDevices/SmsDeviceSummary.cs` | Lo que ve el frontend en la lista: sin código ni token |
+| `Features/SmsDevices/SmsDeviceLinkCode.cs` | Respuesta al crear y al generar acceso |
+| `Features/SmsDevices/LinkSmsDeviceRequest.cs`, `LinkedSmsDevice.cs` | Mensaje y respuesta de `POST /sms-devices/link` |
+| `Features/SmsDevices/ISmsDeviceRepository.cs`, `SmsDeviceRepository.cs` | Llamadas a los procedimientos |
+| `Features/SmsDevices/ISmsDeviceService.cs`, `SmsDeviceService.cs` | Lógica: valores aleatorios, reintentos si se repiten, dirección y QR |
+| `Features/SmsDevices/SmsDevicesController.cs` | Endpoints |
+| `Features/SmsDevices/SmsDeviceAuthenticationHandler.cs` | Valida el ID y el token en cada SMS |
+| `Features/SmsDevices/ServiceCollectionExtensions.cs` | Registro, `AddSmsDevices()` |
 | `Features/SystemConfigurations/` | Modelo, repositorio y registro de la configuración global |
 | `Common/Shared/DateTimeJsonConverter.cs` | Fecha con hora, solo para el campo que la necesita. Las demás fechas no cambian |
 
@@ -633,7 +633,7 @@ Respuesta `204`. Si ese teléfono intenta enviar después, su token ya no existe
 
 | Archivo | Cambio |
 |---|---|
-| `Common/Auth/Resources.cs`, `PermissionMap.cs` | Permiso `DEVICE`, códigos 51 y 52 |
+| `Common/Auth/Resources.cs`, `PermissionMap.cs` | Permiso `SMS_DEVICE`, códigos 51 y 52 |
 | `Common/Auth/ServiceApiKeys.cs` | Se quita `SmsIngestionService`. Las otras 6 claves no cambian |
 | `Common/Shared/RandomGenerator.cs` | Método nuevo para generar solo dígitos |
 | `Features/MessageExtraction/SmsIngestionController.cs` | Usa la autenticación del dispositivo y toma de ahí la empresa |
@@ -643,9 +643,9 @@ Respuesta `204`. Si ese teléfono intenta enviar después, su token ya no existe
 
 ### Detalles que hay que cuidar
 
-- `DeviceAuthenticationHandler` funciona como el actual `ApiKeyAuthenticationHandler`, pero solo se aplica a `POST /sms-ingestion/receive`. Comprueba el ID y el token, guarda la fecha del SMS y, si no está habilitado, responde `403` con `DEVICE_STOPPED`.
-- Encabezados vacíos o un ID que no es número cuentan como credenciales incorrectas: `403` con `DEVICE_STOPPED`.
-- `POST /devices/link` es el único endpoint nuevo sin autenticación.
+- `SmsDeviceAuthenticationHandler` funciona como el actual `ApiKeyAuthenticationHandler`, pero solo se aplica a `POST /sms-ingestion/receive`. Comprueba el ID y el token, guarda la fecha del SMS y, si no está habilitado, responde `403` con `SMS_DEVICE_STOPPED`.
+- Encabezados vacíos o un ID que no es número cuentan como credenciales incorrectas: `403` con `SMS_DEVICE_STOPPED`.
+- `POST /sms-devices/link` es el único endpoint nuevo sin autenticación.
 - Ni el token ni el código se escriben en los registros (logs).
 
 **Se parte de cero:** no queda nada del mecanismo anterior ni compatibilidad con él. La app actual no podrá enviar SMS hasta que se actualice en la otra sesión.
@@ -696,10 +696,10 @@ Se usan «Activo» e «Inactivo» porque son las etiquetas de todas las demás l
 |---|---|
 | `features/integrations/types.ts`, `schema.ts`, `api.ts`, `actions.ts` | Se agregan los dispositivos, junto a los otros canales |
 | `features/integrations/components/integration-dialogs.tsx` | Crear, editar y acciones de la fila |
-| `features/integrations/components/device-code-dialog.tsx` | Nuevo: ventana del código |
+| `features/integrations/components/sms-device-code-dialog.tsx` | Nuevo: ventana del código |
 | `features/integrations/components/channel-status.tsx` | Dispositivos SMS en el resumen |
 | `app/(app)/settings/integrations/page.tsx` | Pestaña nueva |
-| `lib/permissions.ts`, `lib/navigation.ts`, `features/roles/permission-areas.ts` | Permiso `DEVICE` |
+| `lib/permissions.ts`, `lib/navigation.ts`, `features/roles/permission-areas.ts` | Permiso `SMS_DEVICE` |
 | `lib/db-limits.ts` | Límite de 50 caracteres |
 | `lib/dates.ts`, `components/shared/formatted.tsx` | Mostrar fecha con hora |
 
@@ -724,7 +724,7 @@ No se toca en esta etapa. Lo que tendrá que hacer:
 - **Permisos de Android:** los botones para conceder el permiso de SMS, el de notificaciones y la exclusión de batería deben quedarse; sin ellos la app no funciona.
 - **Activación:** solo puede enviar un teléfono vinculado y habilitado (P24).
 - **Dirección:** se mantiene la regla de aceptar solo `https`.
-- **Envío:** mandar `X-Device-Id` y `X-Device-Token` en lugar de `X-Api-Key`, quitar `companyId` del cuerpo y leer el cuerpo de la respuesta; hoy solo lee el código HTTP. Resultado nuevo, «detenido», además de aceptado, rechazado y sin conexión.
+- **Envío:** mandar `X-Sms-Device-Id` y `X-Sms-Device-Token` en lugar de `X-Api-Key`, quitar `companyId` del cuerpo y leer el cuerpo de la respuesta; hoy solo lee el código HTTP. Resultado nuevo, «detenido», además de aceptado, rechazado y sin conexión.
 - **Al recibir el código de detención:** apagar el receptor de SMS, el servicio y los trabajos en cola, borrar los SMS pendientes y explicar el motivo en pantalla. `ActivationController.disable()` ya hace todo menos el aviso.
 - **Sin conexión no se puede entrar:** el código se valida en el API, así que sin internet o con el API caído no se abre la configuración. El envío de SMS no depende de esa pantalla.
 - **Límite de intentos, solo en la app:** tras 4 intentos fallidos de vinculación hay que esperar 10 minutos para volver a intentar. Cuentan los códigos que el API rechaza, no las fallas de conexión. El contador vuelve a cero al vincular o al cumplirse la espera, y se guarda localmente para que cerrar la app no lo borre.
@@ -767,7 +767,7 @@ Se responden al final; no bloquean esta etapa.
 | **P11** | 2026-12-29 | El QR lleva el código y la dirección del API, que sale de una tabla nueva de configuración global. Sin QR, la dirección se escribe a mano en la app. |
 | — | 2026-12-29 | En la configuración de la app solo se editan la dirección del API y los minutos de reintento. El ID de la empresa y el del dispositivo solo se ven. El token nunca se muestra. Los mensajes guardados siguen igual. |
 | **P2** | 2026-12-29 | La descripción admite hasta 50 caracteres y se puede repetir entre dispositivos. |
-| **P3** | 2026-12-29 | La app se detiene al recibir un 403 con el código propio `DEVICE_STOPPED` en el cuerpo. |
+| **P3** | 2026-12-29 | La app se detiene al recibir un 403 con el código propio `SMS_DEVICE_STOPPED` en el cuerpo. |
 | **P25** | 2026-12-29 | La entrada a la configuración de la app dura 10 minutos, controlados localmente. Al cumplirse se pide otro código. |
 | **P4** | 2026-12-29 | El API no limita los intentos de vinculación. La app sí, localmente: 4 intentos fallidos y 10 minutos de espera. Cuentan los códigos que el API rechaza, no las fallas de conexión, y cerrar la app no reinicia la cuenta. |
 | **P18** | 2026-12-29 | Se guarda en el dispositivo la fecha y la hora del último SMS que llegó, aunque se haya rechazado, y se muestra en la lista del frontend. No se guarda la fecha de vinculación. |
@@ -788,6 +788,9 @@ Se responden al final; no bloquean esta etapa.
 | — | 2026-12-29 | Se respetan los patrones y buenas prácticas que ya usa el sistema. La base de datos se cambia directamente y también en los archivos de esquema. |
 | — | 2026-12-29 | Se crea el permiso **Dispositivos SMS** con lectura y escritura, y se asigna a los roles desde Roles y permisos. |
 | — | 2026-12-29 | Los estados de la lista son «Por vincular», «Activo» e «Inactivo», y el resumen de canales incluye Dispositivos SMS. |
+| — | 2026-12-29 | El token no tiene que ser único: siempre se valida junto con el ID del dispositivo. Solo el código temporal es único. |
+| — | 2026-12-29 | Si los 5 intentos de generar el código chocan, el API responde `503` con un mensaje claro y no guarda nada. |
+| — | 2026-12-29 | En inglés, todo se nombra «SMS device» y no solo «device»: tabla, procedimientos, archivos, clases, endpoints, encabezados, permiso y código de detención. |
 
 ## 12. Reglas de desarrollo
 
@@ -796,7 +799,7 @@ El cambio debe parecer escrito por la misma mano que el resto del sistema. Antes
 ### Base de datos
 
 - Cada cambio se aplica **directamente en MySQL** y en los archivos de `dev/Database/Schemas`, y al final se compara que sean idénticos.
-- Un archivo por tabla, como hasta ahora: se agregan `buslogix_device.sql` y `buslogix_system_configuration.sql`. Los procedimientos van en `buslogix_routines.sql`, en su orden alfabético. En `buslogix_resource.sql` avanza el consecutivo. No se crean archivos de migración.
+- Un archivo por tabla, como hasta ahora: se agregan `buslogix_sms_device.sql` y `buslogix_system_configuration.sql`. Los procedimientos van en `buslogix_routines.sql`, en su orden alfabético. En `buslogix_resource.sql` avanza el consecutivo. No se crean archivos de migración.
 - Nombres en minúscula con guion bajo; parámetros `p_`, variables `v_`, índices `uq_`, claves foráneas `fk_` y restricciones `chk_`.
 - Todo acceso es por procedimiento almacenado. Los que cambian varias cosas usan transacción y deshacen todo si hay un error.
 - Las listas devuelven la página y el total, igual que las actuales.
@@ -835,11 +838,12 @@ La app Android no se toca, así que sus mensajes se simulan llamando al API dire
 - [ ] Dos llamadas simultáneas con el mismo código: solo una funciona.
 - [ ] Generar acceso: devuelve el mismo token y el mismo estado, también con el dispositivo deshabilitado.
 - [ ] SMS correcto: `202`, se procesa y actualiza la fecha.
-- [ ] SMS de un dispositivo deshabilitado: `403` con `DEVICE_STOPPED`, y también actualiza la fecha.
-- [ ] SMS con token incorrecto, con mayúsculas cambiadas o con el token de otro dispositivo: `403` con `DEVICE_STOPPED`, sin cambiar la fecha.
-- [ ] Falla de la base de datos: `500`, sin `DEVICE_STOPPED`.
+- [ ] SMS de un dispositivo deshabilitado: `403` con `SMS_DEVICE_STOPPED`, y también actualiza la fecha.
+- [ ] SMS con token incorrecto, con mayúsculas cambiadas o con el token de otro dispositivo: `403` con `SMS_DEVICE_STOPPED`, sin cambiar la fecha.
+- [ ] Falla de la base de datos: `500`, sin `SMS_DEVICE_STOPPED`.
 - [ ] Empresa inactiva: `202` y se descarta.
 - [ ] Un usuario de otra empresa no puede ver, cambiar ni borrar el dispositivo.
 - [ ] Borrar sin ser usuario de proceso crítico: `403`.
 - [ ] Sin dirección del API configurada: `409` al crear y al generar acceso.
+- [ ] Cinco códigos repetidos seguidos: `503` con el mensaje, sin crear ni cambiar el dispositivo.
 - [ ] La clave anterior `X-Api-Key` ya no sirve para enviar SMS, y los otros 6 servicios siguen funcionando.
