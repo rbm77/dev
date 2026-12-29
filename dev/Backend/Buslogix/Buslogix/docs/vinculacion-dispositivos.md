@@ -820,16 +820,24 @@ El cambio debe parecer escrito por la misma mano que el resto del sistema. Antes
 
 ### Orden de trabajo
 
-| # | Etapa | Termina cuando |
-|---|---|---|
-| 1 | Base de datos | Tablas y procedimientos probados en MySQL, e iguales a los archivos de esquema |
-| 2 | API | Compila sin advertencias nuevas y pasan las pruebas de abajo |
-| 3 | Frontend | Compila, pasa el revisor de código y se probó en celular y computadora |
-| 4 | Documentos | Actualizados los de la sección 9 |
+| # | Etapa | Prueba de la etapa | Prueba de integración |
+|---|---|---|---|
+| 1 | Base de datos | Cada tabla, restricción y procedimiento en MySQL, con casos correctos y de error. Los archivos de esquema son idénticos a la base | No aplica: es la primera etapa |
+| 2 | API | Compila sin advertencias nuevas. Cada dirección responde los códigos y mensajes de la sección 5 | API + base de datos: el flujo completo llamando al API y revisando lo que queda guardado |
+| 3 | Frontend | Compila y pasa el revisor de código. Cada pantalla y mensaje, en celular y computadora | Frontend + API + base de datos: el flujo completo desde el navegador, simulando el teléfono con llamadas al API |
+| 4 | Documentos | Lo escrito coincide con lo que quedó hecho | Repaso final de toda la lista de pruebas, con las tres partes juntas |
+
+En cada etapa:
+
+1. Se programa solo lo de esa etapa.
+2. Se prueba la etapa por separado y luego junto con las anteriores.
+3. Se compara el resultado con este documento. Lo que falle o se salga de lo estipulado se corrige, aunque sea de una etapa anterior, y se repiten las pruebas afectadas.
+4. Si surge una duda o algo que este documento no cubre, se consulta al usuario antes de decidir. Lo que se acuerde se anota aquí.
+5. Al terminar, se informa qué se hizo, qué se probó, qué se corrigió y qué quedó sin probar. **No se pasa a la siguiente etapa hasta que el usuario lo autorice.**
 
 ### Pruebas
 
-La app Android no se toca, así que sus mensajes se simulan llamando al API directamente.
+La app Android no se toca, así que sus mensajes se simulan llamando al API directamente. Cada punto se prueba en cuanto existe la etapa que lo permite y se repite en las pruebas de integración siguientes.
 
 - [ ] Crear un dispositivo: el código empieza con empresa e ID, tiene 10 dígitos y vence a los 3 minutos.
 - [ ] El QR contiene la dirección y el código correctos.
