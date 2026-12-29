@@ -1,32 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Borde de un globo de mensaje redondo con un bus, en marfil. Es el ícono de la app y el logo del PIN.
+  Va sobre fondo terracota. El parabrisas y los faros son huecos (evenOdd), así también sirve como ícono monocromo.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Carrocería del autobús -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,32H70A6,6 0 0 1 76,38V60A6,6 0 0 1 70,66H38A6,6 0 0 1 32,60V38A6,6 0 0 1 38,32Z" />
-    <!-- Ventanas -->
-    <path
-        android:fillColor="#006A6A"
-        android:pathData="M37,39H47V48H37Z" />
-    <path
-        android:fillColor="#006A6A"
-        android:pathData="M50,39H58V48H50Z" />
-    <path
-        android:fillColor="#006A6A"
-        android:pathData="M61,39H71V48H61Z" />
-    <!-- Franja -->
-    <path
-        android:fillColor="#006A6A"
-        android:pathData="M32,53H76V56H32Z" />
-    <!-- Ruedas -->
-    <path
-        android:fillColor="#003C3C"
-        android:pathData="M42,68.5m-5.5,0a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0Z" />
-    <path
-        android:fillColor="#003C3C"
-        android:pathData="M66,68.5m-5.5,0a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0Z" />
+    <group
+        android:pivotX="54.5"
+        android:pivotY="54"
+        android:scaleX="0.84"
+        android:scaleY="0.84"
+        android:translateX="-0.5">
+        <path
+            android:pathData="M33.35,64.5A25,25 0 1 1 44.43,74.66L33,77Z"
+            android:strokeWidth="4.5"
+            android:strokeColor="#F7F0E5"
+            android:strokeLineJoin="round" />
+        <group
+            android:translateX="1"
+            android:translateY="2">
+            <path
+                android:fillColor="#F7F0E5"
+                android:fillType="evenOdd"
+                android:pathData="M47,37H61A4.5,4.5 0 0 1 65.5,41.5V58A2,2 0 0 1 63.5,60V62.2A0.8,0.8 0 0 1 62.7,63H59.8A0.8,0.8 0 0 1 59,62.2V60H49V62.2A0.8,0.8 0 0 1 48.2,63H45.3A0.8,0.8 0 0 1 44.5,62.2V60A2,2 0 0 1 42.5,58V41.5A4.5,4.5 0 0 1 47,37ZM47.5,41h13a1.5,1.5 0 0 1 1.5,1.5v6a1.5,1.5 0 0 1 -1.5,1.5h-13a1.5,1.5 0 0 1 -1.5,-1.5v-6a1.5,1.5 0 0 1 1.5,-1.5ZM46.9,53.6h1.9a1.3,1.3 0 0 1 1.3,1.3v0a1.3,1.3 0 0 1 -1.3,1.3h-1.9a1.3,1.3 0 0 1 -1.3,-1.3v0a1.3,1.3 0 0 1 1.3,-1.3ZM59.199999999999996,53.6h1.9a1.3,1.3 0 0 1 1.3,1.3v0a1.3,1.3 0 0 1 -1.3,1.3h-1.9a1.3,1.3 0 0 1 -1.3,-1.3v0a1.3,1.3 0 0 1 1.3,-1.3Z" />
+        </group>
+    </group>
 </vector>

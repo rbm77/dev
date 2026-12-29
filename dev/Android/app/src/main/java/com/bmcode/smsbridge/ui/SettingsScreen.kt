@@ -10,43 +10,45 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -59,8 +61,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.bmcode.smsbridge.R
 import com.bmcode.smsbridge.domain.ActivationResult
+import com.bmcode.smsbridge.ui.theme.Success
+import com.bmcode.smsbridge.ui.theme.Warning
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
@@ -69,6 +73,8 @@ fun SettingsScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val connectionSection = remember { BringIntoViewRequester() }
     val snackbarHostState = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.settings_saved)
     val invalidSettingsMessage = stringResource(R.string.enable_error_settings)
@@ -119,18 +125,30 @@ fun SettingsScreen(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) },
+        // El teclado empuja toda la pantalla, así Guardar queda visible también al escribir.
+        modifier = modifier
+            .fillMaxSize()
+            .imePadding(),
+        topBar = { AppTopBar(title = stringResource(R.string.settings_title)) },
+        bottomBar = {
+            SaveBar(
+                onSave = {
+                    viewModel.save()
+                    // Guardar está siempre a mano: si falla un campo, se sube hasta mostrarlo.
+                    if (viewModel.state.value.errors.isNotEmpty()) {
+                        scope.launch { connectionSection.bringIntoView() }
+                    }
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                // Evita que el teclado tape los campos o el botón Guardar.
-                .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SectionCard(title = stringResource(R.string.section_status)) {
@@ -154,27 +172,27 @@ fun SettingsScreen(
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (state.enabled) {
-                                MaterialTheme.colorScheme.primary
+                                Success
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                MaterialTheme.colorScheme.onSurface
                             },
                         )
                     }
-                    Switch(
-                        checked = state.enabled,
-                        onCheckedChange = viewModel::onEnabledToggled,
-                    )
+                    SoftSwitch(checked = state.enabled, onCheckedChange = viewModel::onEnabledToggled)
                 }
                 if (state.enabled != state.appliedEnabled) {
                     Text(
                         text = stringResource(R.string.toggle_pending_hint),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = Warning,
                     )
                 }
             }
 
-            SectionCard(title = stringResource(R.string.section_connection)) {
+            SectionCard(
+                title = stringResource(R.string.section_connection),
+                modifier = Modifier.bringIntoViewRequester(connectionSection),
+            ) {
                 FormField(
                     label = stringResource(R.string.field_url),
                     value = state.url,
@@ -206,13 +224,13 @@ fun SettingsScreen(
                         PasswordVisualTransformation()
                     },
                     trailingIcon = {
-                        TextButton(onClick = { showApiKey = !showApiKey }) {
-                            Text(
-                                text = stringResource(
-                                    if (showApiKey) R.string.hide_api_key else R.string.show_api_key
-                                )
-                            )
-                        }
+                        AppIconButton(
+                            icon = if (showApiKey) R.drawable.ic_eye_off else R.drawable.ic_eye,
+                            description = stringResource(
+                                if (showApiKey) R.string.hide_api_key else R.string.show_api_key
+                            ),
+                            onClick = { showApiKey = !showApiKey },
+                        )
                     },
                 )
 
@@ -255,12 +273,11 @@ fun SettingsScreen(
                     missingText = stringResource(R.string.status_missing),
                 )
                 if (!hasSmsPermission) {
-                    OutlinedButton(
+                    SecondaryButton(
+                        text = stringResource(R.string.action_grant_sms),
                         onClick = { smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS) },
                         modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.action_grant_sms))
-                    }
+                    )
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     StatusLine(
@@ -270,14 +287,13 @@ fun SettingsScreen(
                         missingText = stringResource(R.string.notification_missing),
                     )
                     if (!hasNotificationPermission) {
-                        OutlinedButton(
+                        SecondaryButton(
+                            text = stringResource(R.string.action_grant_notifications),
                             onClick = {
                                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             },
                             modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.action_grant_notifications))
-                        }
+                        )
                     }
                 }
             }
@@ -290,7 +306,8 @@ fun SettingsScreen(
                     missingText = stringResource(R.string.battery_not_excluded),
                 )
                 if (!ignoringBattery) {
-                    OutlinedButton(
+                    SecondaryButton(
+                        text = stringResource(R.string.action_exclude_battery),
                         onClick = {
                             val intent = Intent(
                                 Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
@@ -299,38 +316,48 @@ fun SettingsScreen(
                             batteryLauncher.launch(intent)
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.action_exclude_battery))
-                    }
+                    )
                 }
             }
 
-            Button(
-                onClick = viewModel::save,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.action_save))
-            }
-
-            OutlinedButton(
+            SecondaryButton(
+                text = stringResource(R.string.action_view_messages),
                 onClick = onOpenMessages,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.action_view_messages))
-            }
+            )
+        }
+    }
+}
 
-            Spacer(Modifier.height(8.dp))
+/** Barra fija con la única acción principal de la pantalla. */
+@Composable
+private fun SaveBar(onSave: () -> Unit) {
+    Column(modifier = Modifier.background(Color.White)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Button(
+            onClick = onSave,
+            modifier = Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+            shape = MaterialTheme.shapes.small,
+        ) {
+            Text(stringResource(R.string.action_save))
         }
     }
 }
 
 @Composable
-private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun SectionCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -339,7 +366,7 @@ private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Un
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             content()
         }
@@ -370,6 +397,7 @@ private fun FormField(
         keyboardOptions = keyboardOptions,
         visualTransformation = visualTransformation,
         trailingIcon = trailingIcon,
+        shape = MaterialTheme.shapes.small,
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -381,7 +409,7 @@ private fun StatusLine(title: String, ok: Boolean, okText: String, missingText: 
         Text(
             text = if (ok) okText else missingText,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            color = if (ok) Success else MaterialTheme.colorScheme.error,
         )
     }
 }

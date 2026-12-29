@@ -58,12 +58,11 @@
     <string name="delete_title">¿Eliminar este mensaje?</string>
     <string name="delete_message">Se borrará y no se enviará.</string>
     <string name="message_id">Mensaje %1$d</string>
-    <string name="message_status">Estado</string>
-    <string name="status_first_attempt">Esperando el primer envío</string>
-    <string name="status_retry_scheduled">Reintento programado</string>
-    <string name="message_attempts">Intentos de envío</string>
-    <string name="message_job">En cola de envío</string>
+    <string name="status_first_attempt">Por enviar</string>
+    <string name="status_retry_scheduled">Reintento</string>
+    <string name="message_attempts">Intentos de envío: %1$d</string>
+    <string name="message_job">En cola de envío: %1$s</string>
     <string name="job_yes">Sí</string>
     <string name="job_no">No</string>
-    <string name="message_created">Recibido</string>
+    <string name="message_created">Recibido: %1$s</string>
 </resources>

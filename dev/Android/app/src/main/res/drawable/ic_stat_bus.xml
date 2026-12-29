@@ -1,31 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Ícono de notificación: el mismo autobús de ic_launcher_foreground en versión monocroma.
-  Android solo usa el canal alfa, así que ventanas y franja son huecos (evenOdd).
+  Ícono de notificación: el globo redondo de solo borde con el bus, como el ícono de la app, simplificado.
+  Android solo usa el canal alfa, así que el parabrisas y los faros son huecos (evenOdd).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4.33,16.1A9.2,9.2 0 1 1 8.41,19.84L3.6,20.8Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="round" />
     <group
-        android:translateX="-30"
-        android:translateY="-29">
-        <!-- Carrocería con ventanas y franja recortadas -->
+        android:translateX="0.3"
+        android:translateY="1.4">
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"
-            android:pathData="M38,32H70A6,6 0 0 1 76,38V60A6,6 0 0 1 70,66H38A6,6 0 0 1 32,60V38A6,6 0 0 1 38,32Z
-                M37,39H47V48H37Z
-                M50,39H58V48H50Z
-                M61,39H71V48H61Z
-                M32,53H76V56H32Z" />
-        <!-- Ruedas -->
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M42,68.5m-5.5,0a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0Z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M66,68.5m-5.5,0a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0Z" />
+            android:pathData="M9.7,5.2H14.3A1.7,1.7 0 0 1 16,6.900V13.600A0.7,0.7 0 0 1 15.3,14.300V15.300H13.600V14.300H10.400V15.300H8.700V14.300A0.7,0.7 0 0 1 8,13.600V6.900A1.7,1.7 0 0 1 9.7,5.2ZM9.500,6.900V10.500H14.500V6.900ZM9.300,11.800V12.900H10.700V11.800ZM13.300,11.800V12.900H14.700V11.800Z" />
     </group>
 </vector>
