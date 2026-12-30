@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useBusyAction } from "@/components/shared/busy";
 import { SaveBar } from "@/components/shared/save-bar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { RolePermission } from "@/features/catalogs/types";
@@ -37,7 +38,7 @@ type PermissionsEditorProps = {
 export function PermissionsEditor({ roleId, permissions, readOnly }: PermissionsEditorProps) {
   const [saved, setSaved] = useState(() => initialLevels(permissions));
   const [levels, setLevels] = useState(saved);
-  const [pending, startTransition] = useTransition();
+  const startSaving = useBusyAction("Guardando…");
 
   const areas = useMemo(() => groupByArea(permissions), [permissions]);
   const dirty = useMemo(() => permissions.some((p) => levels[p.resourceId] !== saved[p.resourceId]), [permissions, levels, saved]);
@@ -47,7 +48,7 @@ export function PermissionsEditor({ roleId, permissions, readOnly }: Permissions
       .filter((permission) => levels[permission.resourceId] !== "NONE")
       .map((permission) => ({ resourceId: permission.resourceId, isEditable: levels[permission.resourceId] === "WRITE" }));
 
-    startTransition(async () => {
+    startSaving(async () => {
       const result = await saveRolePermissions(roleId, payload);
       if (result.ok) {
         setSaved(levels);
@@ -104,7 +105,7 @@ export function PermissionsEditor({ roleId, permissions, readOnly }: Permissions
                       onValueChange={(value) =>
                         setLevels((current) => ({ ...current, [permission.resourceId]: value as Level }))
                       }
-                      disabled={readOnly || pending}
+                      disabled={readOnly}
                     >
                       <SelectTrigger
                         aria-labelledby={labelId}
@@ -132,7 +133,6 @@ export function PermissionsEditor({ roleId, permissions, readOnly }: Permissions
         <SaveBar
           submitLabel="Guardar permisos"
           dirty={dirty}
-          pending={pending}
           onSave={save}
           onDiscard={() => setLevels(saved)}
         />

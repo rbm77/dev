@@ -1,11 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useWatch } from "react-hook-form";
 import { DateField, SwitchField, TextField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { PersonalDataFields } from "@/components/forms/personal-data-fields";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import type { Employee } from "@/features/catalogs/types";
 import { LIMITS } from "@/lib/db-limits";
@@ -14,8 +14,8 @@ import { createEmployee, updateEmployee } from "../actions";
 import { employeeSchema, type EmployeeFormValues } from "../schema";
 
 export function EmployeeForm({ employee, readOnly = false }: { employee?: Employee; readOnly?: boolean }) {
-  const router = useRouter();
-  const { control, pending, onSubmit } = useActionForm<EmployeeFormValues, unknown>({
+  const router = useAppRouter();
+  const { control, onSubmit } = useActionForm<EmployeeFormValues, unknown>({
     schema: employeeSchema,
     defaultValues: {
       ...personalDataDefaults(employee),
@@ -37,7 +37,7 @@ export function EmployeeForm({ employee, readOnly = false }: { employee?: Employ
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
         <FormSection title="Datos personales">
           <PersonalDataFields control={control} />
         </FormSection>
@@ -68,7 +68,7 @@ export function EmployeeForm({ employee, readOnly = false }: { employee?: Employ
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={employee ? "Guardar cambios" : "Registrar empleado"} pending={pending} cancelHref="/employees" />
+        <FormActions submitLabel={employee ? "Guardar cambios" : "Registrar empleado"} cancelHref="/employees" />
       )}
     </form>
   );

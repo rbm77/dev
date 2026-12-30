@@ -296,6 +296,31 @@
   }
 }
 
+/*
+ * Waiting screen (components/shared/busy.tsx). It blocks at once but takes a moment to be
+ * seen, so quick answers do not flash.
+ */
+@keyframes busy-appear {
+  from {
+    opacity: 0;
+  }
+}
+.busy-screen {
+  animation: busy-appear 150ms ease-out 150ms backwards;
+}
+/* A ring of light: a faint full circle and, over it, a terracotta trail with a bright tip. */
+.busy-ring {
+  background:
+    conic-gradient(transparent 15%, #e08a62 75%, #ffe3d1),
+    rgb(255 255 255 / 0.18);
+  mask: radial-gradient(closest-side, transparent calc(100% - 5.5px), #000 calc(100% - 4.5px));
+  animation-duration: 1.2s;
+}
+/* A soft shade around the word only, so the white stands out over the page. */
+.busy-label {
+  text-shadow: 0 0 6px var(--foreground), 0 0 14px var(--foreground);
+}
+
 /* Spinners keep moving: they are the only sign that an action is in progress. */
 @media (prefers-reduced-motion: reduce) {
   *:not(.animate-spin),

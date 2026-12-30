@@ -20,7 +20,7 @@ type CompleteButtonProps = {
 /** "Marcar como completado" with the completion date (today by default). */
 export function CompleteButton({ action, title, description }: CompleteButtonProps) {
   const [open, setOpen] = useState(false);
-  const { control, pending, onSubmit } = useActionForm<CompleteFormValues>({
+  const { control, onSubmit } = useActionForm<CompleteFormValues>({
     schema: completeSchema,
     defaultValues: { completedDate: todayIso() },
     submit: action,
@@ -40,7 +40,6 @@ export function CompleteButton({ action, title, description }: CompleteButtonPro
         title={title}
         description={description}
         onSubmit={onSubmit}
-        pending={pending}
         submitLabel="Completar"
       >
         <DateField control={control} name="completedDate" label="Fecha de realización" required max={todayIso()} />

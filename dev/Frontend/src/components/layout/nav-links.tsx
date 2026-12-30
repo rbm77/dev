@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Link from "@/components/shared/link";
 import { HOME_ITEM, isActiveItem, isActivePath, type NavGroup } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 

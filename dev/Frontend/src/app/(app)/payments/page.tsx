@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Banknote } from "lucide-react";
 import { ActiveFilter } from "@/components/shared/active-filter";
@@ -7,7 +6,6 @@ import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { DateText, Money } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -23,7 +21,6 @@ import {
   hasFilters,
   hrefWith,
   PAGE_SIZE,
-  paramsKey,
   type SearchParams,
 } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -65,9 +62,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
           { type: "date", name: "date", label: "Fecha" },
         ]}
       />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <PaymentsResults params={params} />
-      </Suspense>
+      <PaymentsResults params={params} />
     </>
   );
 }

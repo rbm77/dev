@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Check, ChevronsUpDown, Loader2, X } from "lucide-react";
+import { Check, ChevronsUpDown, X } from "lucide-react";
+import { TYPING_WHILE_BUSY, useAppRouter, useBusy } from "@/components/shared/busy";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -54,7 +54,8 @@ export function EntityCombobox({
   const [items, setItems] = useState<ComboboxItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
+  const router = useAppRouter();
+  useBusy(open && loading, "Buscando…");
 
   useEffect(() => {
     if (!open) {
@@ -145,7 +146,7 @@ export function EntityCombobox({
                 onValueChange={setQuery}
                 placeholder="Escribe para buscar"
                 maxLength={50}
-                
+                {...TYPING_WHILE_BUSY}
               />
             </div>
             {/* Keep the select's keys away from the results list. */}
@@ -165,17 +166,12 @@ export function EntityCombobox({
             </div>
           </div>
           <CommandList>
-            {loading ? (
-              <div className="flex items-center justify-center gap-2 py-6 text-base text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-                Buscando…
-              </div>
-            ) : error ? (
+            {error ? (
               <p role="alert" className="px-4 py-6 text-center text-base">
                 {error}
               </p>
             ) : (
-              <CommandEmpty>{emptyText}</CommandEmpty>
+              !loading && <CommandEmpty>{emptyText}</CommandEmpty>
             )}
             {!loading && (
               <CommandGroup>

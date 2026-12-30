@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { Loader2, Printer, QrCode as QrCodeIcon, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Printer, QrCode as QrCodeIcon, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useBusyAction } from "@/components/shared/busy";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EntityCombobox } from "@/components/shared/entity-combobox";
 import { RowAction } from "@/components/shared/row-action";
@@ -28,7 +29,7 @@ export function QrGenerator() {
   const [selected, setSelected] = useState<Entry[]>([]);
   const [size, setSize] = useState("20");
   const [codes, setCodes] = useState<QrCode[] | null>(null);
-  const [pending, startTransition] = useTransition();
+  const startGenerating = useBusyAction("Generando…");
 
   const resultRef = useRef<HTMLElement>(null);
 
@@ -52,7 +53,7 @@ export function QrGenerator() {
       toast.info("Agrega al menos un estudiante.");
       return;
     }
-    startTransition(async () => {
+    startGenerating(async () => {
       const result = await generateQrCodes({ studentIds: selected.map((entry) => entry.id), size: Number(size) });
       if (result.ok) {
         setCodes(result.data);
@@ -121,9 +122,9 @@ export function QrGenerator() {
                 </SelectContent>
               </Select>
             </Field>
-            <Button onClick={generate} disabled={pending}>
-              {pending ? <Loader2 className="animate-spin" aria-hidden /> : <QrCodeIcon aria-hidden />}
-              {pending ? "Generando…" : "Generar códigos"}
+            <Button onClick={generate}>
+              <QrCodeIcon aria-hidden />
+              Generar códigos
             </Button>
           </div>
         </CardContent>

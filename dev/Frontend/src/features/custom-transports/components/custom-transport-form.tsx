@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { DateField, MoneyField, SelectField, TextareaField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
 import { createCustomTransport, updateCustomTransport, updateUnscheduledCustomTransport } from "../actions";
@@ -18,10 +18,10 @@ type CustomTransportFormProps = {
 };
 
 export function CustomTransportForm({ transport, vehicleOptions, driverOptions, readOnly = false }: CustomTransportFormProps) {
-  const router = useRouter();
+  const router = useAppRouter();
   // Records completed before the scheduled date was preserved have none to show or edit.
   const withoutSchedule = Boolean(transport?.completedDate && !transport.scheduledDate);
-  const { control, pending, onSubmit } = useActionForm<CustomTransportFormValues, unknown>({
+  const { control, onSubmit } = useActionForm<CustomTransportFormValues, unknown>({
     schema: withoutSchedule ? unscheduledCustomTransportSchema : customTransportSchema,
     defaultValues: {
       scheduledDate: transport?.scheduledDate ?? "",
@@ -42,7 +42,7 @@ export function CustomTransportForm({ transport, vehicleOptions, driverOptions, 
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
         <FormSection title="Servicio">
           <TextareaField
             control={control}
@@ -63,7 +63,6 @@ export function CustomTransportForm({ transport, vehicleOptions, driverOptions, 
       {!readOnly && (
         <FormActions
           submitLabel={transport ? "Guardar cambios" : "Programar transporte"}
-          pending={pending}
           cancelHref="/custom-transports"
         />
       )}

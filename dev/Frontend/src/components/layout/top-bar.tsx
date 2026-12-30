@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Brand } from "@/components/shared/brand";
+import Link from "@/components/shared/link";
 import { can, type Permission } from "@/lib/permissions";
 import { UserMenu } from "./user-menu";
 

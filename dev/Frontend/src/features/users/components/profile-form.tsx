@@ -12,7 +12,7 @@ import { ownUserSchema, type OwnUserFormValues } from "../schema";
 import type { User } from "../types";
 
 export function ProfileForm({ user, readOnly }: { user: User; readOnly: boolean }) {
-  const { control, pending, onSubmit } = useActionForm<OwnUserFormValues>({
+  const { control, onSubmit } = useActionForm<OwnUserFormValues>({
     schema: ownUserSchema,
     defaultValues: { username: user.username ?? "", ...personalDataDefaults(user) },
     submit: updateProfile,
@@ -21,7 +21,7 @@ export function ProfileForm({ user, readOnly }: { user: User; readOnly: boolean 
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="min-w-0">
+      <fieldset disabled={readOnly} className="min-w-0">
         <FormSection title="Datos personales">
           <PersonalDataFields control={control} />
           <TextField
@@ -35,7 +35,7 @@ export function ProfileForm({ user, readOnly }: { user: User; readOnly: boolean 
           />
         </FormSection>
       </fieldset>
-      {!readOnly && <FormActions submitLabel="Guardar cambios" pending={pending} />}
+      {!readOnly && <FormActions submitLabel="Guardar cambios" />}
     </form>
   );
 }

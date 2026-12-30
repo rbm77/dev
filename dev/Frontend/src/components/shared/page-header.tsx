@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { SectionNav } from "@/components/layout/section-nav";
+import Link from "@/components/shared/link";
 
 type PageHeaderProps = {
   title: string;

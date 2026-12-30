@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { X } from "lucide-react";
+import Link from "@/components/shared/link";
 
 type ActiveFilterProps = {
   label: string;

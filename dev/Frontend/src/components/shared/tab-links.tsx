@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/link";
 import { cn } from "@/lib/utils";
 import { useCurrentInView } from "./use-current-in-view";
 

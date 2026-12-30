@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Banknote, BusFront } from "lucide-react";
+import Link from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 import { formatLongDate, greeting, todayIso } from "@/lib/dates";
 import { cn } from "@/lib/utils";

@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -15,6 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useAppRouter, useBusyAction } from "@/components/shared/busy";
 import type { ActionResult } from "@/lib/action-result";
 
 type ConfirmDialogProps = {
@@ -25,6 +24,8 @@ type ConfirmDialogProps = {
   /** Data of the record, to check it before confirming. */
   details?: readonly { label: string; value: string }[];
   confirmLabel: string;
+  /** Text of the waiting screen. */
+  busyLabel?: string;
   destructive?: boolean;
   /** Server Action (usually bound to an id) executed on confirm. */
   action: () => Promise<ActionResult<unknown>>;
@@ -43,6 +44,7 @@ export function ConfirmDialog({
   description,
   details,
   confirmLabel,
+  busyLabel = "Procesando…",
   destructive = false,
   action,
   successMessage,
@@ -50,14 +52,14 @@ export function ConfirmDialog({
   successLink,
   onSuccess,
 }: ConfirmDialogProps) {
-  const router = useRouter();
+  const router = useAppRouter();
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const startAction = useBusyAction(busyLabel);
 
   function confirm(event: React.MouseEvent) {
     // Keep the dialog open while the action runs.
     event.preventDefault();
-    startTransition(async () => {
+    startAction(async () => {
       const result = await action();
       if (result.ok) {
         const warning = warningMessage?.(result.data);
@@ -79,7 +81,7 @@ export function ConfirmDialog({
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -97,10 +99,9 @@ export function ConfirmDialog({
           </dl>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant={destructive ? "destructive" : "default"} disabled={isPending} onClick={confirm}>
-            {isPending && <Loader2 className="animate-spin" aria-hidden />}
-            {isPending ? "Procesando…" : confirmLabel}
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction variant={destructive ? "destructive" : "default"} onClick={confirm}>
+            {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

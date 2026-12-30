@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { Brand } from "@/components/shared/brand";
+import Link from "@/components/shared/link";
 import { visibleNavGroups } from "@/lib/navigation";
 import type { Permission } from "@/lib/permissions";
 import { NavLinks } from "./nav-links";

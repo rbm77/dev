@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { SelectField, SwitchField, TextField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import type { Student } from "@/features/catalogs/types";
 import { LIMITS } from "@/lib/db-limits";
@@ -18,8 +18,8 @@ type StudentFormProps = {
 };
 
 export function StudentForm({ student, routeOptions, gradeOptions, readOnly = false }: StudentFormProps) {
-  const router = useRouter();
-  const { control, pending, onSubmit } = useActionForm<StudentFormValues, unknown>({
+  const router = useAppRouter();
+  const { control, onSubmit } = useActionForm<StudentFormValues, unknown>({
     schema: studentSchema,
     defaultValues: {
       name: student?.name ?? "",
@@ -42,7 +42,7 @@ export function StudentForm({ student, routeOptions, gradeOptions, readOnly = fa
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
         <FormSection title="Datos personales">
           <TextField control={control} name="name" label="Nombre" required maxLength={LIMITS.student.name} />
           <TextField control={control} name="lastName" label="Apellidos" required maxLength={LIMITS.student.lastName} />
@@ -62,7 +62,7 @@ export function StudentForm({ student, routeOptions, gradeOptions, readOnly = fa
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={student ? "Guardar cambios" : "Registrar estudiante"} pending={pending} cancelHref="/students" />
+        <FormActions submitLabel={student ? "Guardar cambios" : "Registrar estudiante"} cancelHref="/students" />
       )}
     </form>
   );

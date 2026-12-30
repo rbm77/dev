@@ -10,7 +10,7 @@ import { companySchema, type CompanyFormValues } from "../schema";
 import type { Company } from "../types";
 
 export function CompanyForm({ company, readOnly }: { company: Company; readOnly: boolean }) {
-  const { control, pending, onSubmit } = useActionForm<CompanyFormValues>({
+  const { control, onSubmit } = useActionForm<CompanyFormValues>({
     schema: companySchema,
     defaultValues: {
       name: company.name ?? "",
@@ -24,7 +24,7 @@ export function CompanyForm({ company, readOnly }: { company: Company; readOnly:
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
         <FormSection title="Datos de la empresa" description="Nombre y medios de contacto.">
           <TextField control={control} name="name" label="Nombre" required maxLength={LIMITS.company.name} className="md:col-span-2" />
           <PhoneField
@@ -56,7 +56,7 @@ export function CompanyForm({ company, readOnly }: { company: Company; readOnly:
           />
         </FormSection>
       </fieldset>
-      {!readOnly && <FormActions submitLabel="Guardar cambios" pending={pending} />}
+      {!readOnly && <FormActions submitLabel="Guardar cambios" />}
     </form>
   );
 }

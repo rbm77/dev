@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Link from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 
 /** Way out of a list left empty by its filters: the same page without any of them. */

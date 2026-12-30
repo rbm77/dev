@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { DateField, SelectField, TextareaField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import type { Incident } from "@/features/catalogs/types";
 import { todayIso } from "@/lib/dates";
@@ -23,8 +23,8 @@ type IncidentFormProps = {
 const idValue = (id: number | undefined) => (id ? String(id) : NO_ENTITY);
 
 export function IncidentForm({ incident, vehicleOptions, driverOptions, readOnly = false }: IncidentFormProps) {
-  const router = useRouter();
-  const { control, pending, onSubmit } = useActionForm<IncidentFormValues, unknown>({
+  const router = useAppRouter();
+  const { control, onSubmit } = useActionForm<IncidentFormValues, unknown>({
     schema: incidentSchema,
     defaultValues: {
       // Incidents are usually registered the day they happen.
@@ -44,7 +44,7 @@ export function IncidentForm({ incident, vehicleOptions, driverOptions, readOnly
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
         <FormSection title="Qué pasó">
           <SelectField control={control} name="type" label="Tipo" required options={INCIDENT_TYPES} />
           <DateField control={control} name="date" label="Fecha" required />
@@ -70,7 +70,7 @@ export function IncidentForm({ incident, vehicleOptions, driverOptions, readOnly
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={incident ? "Guardar cambios" : "Registrar incidente"} pending={pending} cancelHref="/incidents" />
+        <FormActions submitLabel={incident ? "Guardar cambios" : "Registrar incidente"} cancelHref="/incidents" />
       )}
     </form>
   );

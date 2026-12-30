@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter } from "@/components/shared/busy";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ResponsiveDialogContent } from "@/components/shared/responsive-dialog";
 import type { SmsDeviceLinkCode } from "../types";
@@ -21,7 +21,7 @@ type SmsDeviceCodeDialogProps = {
 
 /** Code for the phone. It does not know when the code is used: the list reloads when the user closes it. */
 export function SmsDeviceCodeDialog({ code, description, isLinked, open, onOpenChange }: SmsDeviceCodeDialogProps) {
-  const router = useRouter();
+  const router = useAppRouter();
   const title = linkCodeActionLabel(isLinked);
 
   function changeOpen(value: boolean) {

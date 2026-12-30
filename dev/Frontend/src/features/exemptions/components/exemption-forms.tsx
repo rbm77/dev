@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { ComboboxField } from "@/components/forms/combobox-field";
 import { DateField, PercentageField, SelectField, TextField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
 import { DEFAULT_SEARCH_BY } from "@/lib/enums";
@@ -31,8 +31,8 @@ type SpecificProps = {
 };
 
 export function SpecificExemptionForm({ exemption, studentLabel, presetStudent, periodOptions, readOnly = false }: SpecificProps) {
-  const router = useRouter();
-  const { control, pending, onSubmit } = useActionForm<SpecificExemptionFormValues>({
+  const router = useAppRouter();
+  const { control, onSubmit } = useActionForm<SpecificExemptionFormValues>({
     schema: specificExemptionSchema,
     defaultValues: {
       studentId: exemption ? String(exemption.studentId) : presetStudent ? String(presetStudent.id) : "",
@@ -49,7 +49,7 @@ export function SpecificExemptionForm({ exemption, studentLabel, presetStudent, 
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="min-w-0">
+      <fieldset disabled={readOnly} className="min-w-0">
         <FormSection title="Datos de la exención" description="El descuento se aplica solo a la fecha de cobro elegida.">
           <ComboboxField
             control={control}
@@ -76,7 +76,7 @@ export function SpecificExemptionForm({ exemption, studentLabel, presetStudent, 
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={exemption ? "Guardar cambios" : "Registrar exención"} pending={pending} cancelHref="/exemptions/specific" />
+        <FormActions submitLabel={exemption ? "Guardar cambios" : "Registrar exención"} cancelHref="/exemptions/specific" />
       )}
     </form>
   );
@@ -90,8 +90,8 @@ type PeriodicProps = {
 };
 
 export function PeriodicExemptionForm({ exemption, studentLabel, presetStudent, readOnly = false }: PeriodicProps) {
-  const router = useRouter();
-  const { control, pending, onSubmit } = useActionForm<PeriodicExemptionFormValues>({
+  const router = useAppRouter();
+  const { control, onSubmit } = useActionForm<PeriodicExemptionFormValues>({
     schema: periodicExemptionSchema,
     defaultValues: {
       studentId: exemption ? String(exemption.studentId) : presetStudent ? String(presetStudent.id) : "",
@@ -109,7 +109,7 @@ export function PeriodicExemptionForm({ exemption, studentLabel, presetStudent, 
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="min-w-0">
+      <fieldset disabled={readOnly} className="min-w-0">
         <FormSection title="Datos de la exención" description="El descuento se aplica a todas las fechas de cobro dentro del rango.">
           <ComboboxField
             control={control}
@@ -130,7 +130,7 @@ export function PeriodicExemptionForm({ exemption, studentLabel, presetStudent, 
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={exemption ? "Guardar cambios" : "Registrar exención"} pending={pending} cancelHref="/exemptions/periodic" />
+        <FormActions submitLabel={exemption ? "Guardar cambios" : "Registrar exención"} cancelHref="/exemptions/periodic" />
       )}
     </form>
   );

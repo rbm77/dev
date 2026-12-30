@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Receipt } from "lucide-react";
+import Link from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 import { CompleteButton } from "@/components/shared/complete-button";
 import { DeleteButton } from "@/components/shared/delete-button";

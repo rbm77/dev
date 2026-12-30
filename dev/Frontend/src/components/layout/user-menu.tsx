@@ -1,8 +1,7 @@
 "use client";
 
-import { useTransition } from "react";
-import Link from "next/link";
 import { ChevronDown, LogOut, UserCog } from "lucide-react";
+import Link from "@/components/shared/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useBusyAction } from "@/components/shared/busy";
 import { logout } from "@/features/auth/actions";
 
 type UserMenuProps = {
@@ -21,7 +21,7 @@ type UserMenuProps = {
 };
 
 export function UserMenu({ username, canViewProfile }: UserMenuProps) {
-  const [isPending, startTransition] = useTransition();
+  const startLogout = useBusyAction("Saliendo…");
   const initials = (username.slice(0, 2) || "?").toUpperCase();
 
   return (
@@ -52,8 +52,7 @@ export function UserMenu({ username, canViewProfile }: UserMenuProps) {
         <DropdownMenuItem
           variant="destructive"
           className="py-2.5 md:py-1.5"
-          disabled={isPending}
-          onSelect={() => startTransition(() => logout())}
+          onSelect={() => startLogout(() => logout())}
         >
           <LogOut aria-hidden />
           Cerrar sesión

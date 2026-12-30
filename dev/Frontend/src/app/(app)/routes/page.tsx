@@ -1,10 +1,8 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { MapIcon } from "lucide-react";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -15,7 +13,7 @@ import { CreateRouteButton, RouteRowActions } from "@/features/routes/components
 import { LIMITS } from "@/lib/db-limits";
 import { ACTIVE_FILTER_OPTIONS } from "@/lib/enums";
 import { can } from "@/lib/permissions";
-import { getBoolParam, getPage, getParam, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getBoolParam, getPage, getParam, hasFilters, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Rutas" };
@@ -39,9 +37,7 @@ export default async function RoutesPage({ searchParams }: PageProps<"/routes">)
           { type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS },
         ]}
       />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <RoutesResults params={params} canWrite={canWrite} />
-      </Suspense>
+      <RoutesResults params={params} canWrite={canWrite} />
     </>
   );
 }

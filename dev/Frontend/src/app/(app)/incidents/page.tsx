@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { TriangleAlert } from "lucide-react";
 import { CreateButton } from "@/components/shared/create-button";
@@ -6,7 +5,6 @@ import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { DateText } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -14,7 +12,7 @@ import { getDriverOptions, getVehicleOptions, getVehiclePlates, labelOf, toLabel
 import { listIncidents } from "@/features/incidents/api";
 import { INCIDENT_TYPES, incidentTypeLabel } from "@/lib/enums";
 import { can } from "@/lib/permissions";
-import { getIdParam, getPage, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getIdParam, getPage, hasFilters, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Incidentes" };
@@ -44,9 +42,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/incide
           { type: "select", name: "type", label: "Tipo", options: INCIDENT_TYPES },
         ]}
       />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <IncidentsResults params={params} />
-      </Suspense>
+      <IncidentsResults params={params} />
     </>
   );
 }

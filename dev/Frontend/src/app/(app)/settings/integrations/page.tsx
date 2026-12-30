@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Mail, MessageCircle, Send, Smartphone } from "lucide-react";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { DateText, DateTimeText } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -23,10 +21,9 @@ import {
   SmsDeviceRowActions,
   WhatsAppAccountRowActions,
 } from "@/features/integrations/components/integration-dialogs";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ACTIVE_FILTER_OPTIONS } from "@/lib/enums";
 import { can, type Permission, type Resource } from "@/lib/permissions";
-import { getBoolParam, getOptionParam, getPage, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getBoolParam, getOptionParam, getPage, hasFilters, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Integraciones" };
@@ -77,22 +74,18 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/set
           ))
         }
       />
-      <Suspense fallback={<Skeleton className="mb-5 h-20 w-full rounded-xl" />}>
-        <ChannelStatus permissions={session.permissions} />
-      </Suspense>
+      <ChannelStatus permissions={session.permissions} />
       {links.length > 1 && <TabLinks tabs={links} active={active} label="Tipos de integración" />}
       <FilterBar fields={[{ type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS }]} />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        {active === "email" ? (
-          <EmailAccountsResults params={params} canWrite={canWrite} />
-        ) : active === "senders" ? (
-          <EmailSendersResults params={params} canWrite={canWrite} />
-        ) : active === "whatsapp" ? (
-          <WhatsAppAccountsResults params={params} canWrite={canWrite} />
-        ) : (
-          <SmsDevicesResults params={params} canWrite={canWrite} />
-        )}
-      </Suspense>
+      {active === "email" ? (
+        <EmailAccountsResults params={params} canWrite={canWrite} />
+      ) : active === "senders" ? (
+        <EmailSendersResults params={params} canWrite={canWrite} />
+      ) : active === "whatsapp" ? (
+        <WhatsAppAccountsResults params={params} canWrite={canWrite} />
+      ) : (
+        <SmsDevicesResults params={params} canWrite={canWrite} />
+      )}
     </>
   );
 }

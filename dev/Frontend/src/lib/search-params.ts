@@ -51,11 +51,6 @@ export function hasFilters(params: SearchParams, keys: readonly string[]): boole
   return keys.some((key) => getParam(params, key) !== undefined);
 }
 
-/** Stable key of the current params, used to restart list Suspense boundaries. */
-export function paramsKey(params: SearchParams): string {
-  return JSON.stringify(Object.entries(params).sort(([a], [b]) => a.localeCompare(b)));
-}
-
 /** Builds an href keeping the current params and applying `changes` (undefined removes a key). */
 export function hrefWith(
   pathname: string,

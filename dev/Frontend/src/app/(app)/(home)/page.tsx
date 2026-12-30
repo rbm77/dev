@@ -1,12 +1,11 @@
-import { Suspense, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowRight, Compass, HandCoins, Inbox, Route, Wrench, type LucideIcon } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
+import Link from "@/components/shared/link";
 import { buttonVariants } from "@/components/ui/button";
 import { getPendingCounters, hasCounterPermissions, type Counter, type CounterKey } from "@/features/home/counters";
 import { HomeHero } from "@/features/home/home-hero";
-import { PENDING_ITEM, PENDING_LIST, PENDING_MAIN, PendingSkeleton } from "@/features/home/home-skeleton";
 import { visibleNavGroups, type NavGroup } from "@/lib/navigation";
 import { can, type Permission } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
@@ -25,6 +24,11 @@ const COUNTER_ICONS: Record<CounterKey, LucideIcon> = {
 /** The most frequent one, shown larger and with its action. */
 const MAIN_COUNTER: CounterKey = "payment-requests";
 
+// On phones the main card takes a full row and the others share the next one (two per row on very narrow phones).
+const PENDING_LIST = "flex flex-wrap gap-2.5 md:flex-nowrap md:gap-4";
+const PENDING_MAIN = "min-h-37 min-w-0 basis-full md:min-h-43 md:flex-[1.5_1_0%]";
+const PENDING_ITEM = "min-h-25 min-w-0 flex-1 max-[379px]:basis-[40%] md:min-h-43";
+
 const enterOrder = (order: number) => ({ "--order": order }) as CSSProperties;
 
 export default async function HomePage() {
@@ -40,9 +44,7 @@ export default async function HomePage() {
           <h2 id="pending-title" className="mb-3 text-lg font-semibold">
             Pendientes
           </h2>
-          <Suspense fallback={<PendingSkeleton />}>
-            <PendingCounters permissions={permissions} />
-          </Suspense>
+          <PendingCounters permissions={permissions} />
         </section>
       )}
 

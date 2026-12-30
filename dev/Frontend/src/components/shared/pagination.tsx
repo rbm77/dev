@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 import { hrefWith, type SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";

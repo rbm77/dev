@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ShieldX } from "lucide-react";
+import Link from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 import { SystemMessage } from "./system-message";
 

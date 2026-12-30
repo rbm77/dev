@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { DateField, IntegerField, MoneyField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import { createPaymentPeriodRequest, updatePaymentPeriodRequest } from "../actions";
 import { paymentPeriodRequestSchema, type PaymentPeriodRequestFormValues } from "../schema";
@@ -12,8 +12,8 @@ import type { PaymentPeriodRequest } from "../types";
 type Props = { request?: PaymentPeriodRequest; readOnly?: boolean };
 
 export function PaymentPeriodRequestForm({ request, readOnly = false }: Props) {
-  const router = useRouter();
-  const { control, pending, onSubmit } = useActionForm<PaymentPeriodRequestFormValues, unknown>({
+  const router = useAppRouter();
+  const { control, onSubmit } = useActionForm<PaymentPeriodRequestFormValues, unknown>({
     schema: paymentPeriodRequestSchema,
     defaultValues: {
       amount: request ? String(request.amount) : "",
@@ -29,7 +29,7 @@ export function PaymentPeriodRequestForm({ request, readOnly = false }: Props) {
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="min-w-0">
+      <fieldset disabled={readOnly} className="min-w-0">
         <FormSection
           title="Monto y frecuencia"
           description="A partir de la fecha de inicio, el sistema genera una fecha de cobro cada cierto número de días."
@@ -46,7 +46,7 @@ export function PaymentPeriodRequestForm({ request, readOnly = false }: Props) {
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={request ? "Guardar cambios" : "Crear configuración"} pending={pending} cancelHref="/payment-periods" />
+        <FormActions submitLabel={request ? "Guardar cambios" : "Crear configuración"} cancelHref="/payment-periods" />
       )}
     </form>
   );

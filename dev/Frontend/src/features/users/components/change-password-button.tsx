@@ -12,7 +12,7 @@ import { changePasswordSchema, type ChangePasswordFormValues } from "../schema";
 /** Changes the user's own password in a dialog, apart from the personal data form. */
 export function ChangePasswordButton({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
-  const { form, control, pending, onSubmit } = useActionForm<ChangePasswordFormValues>({
+  const { form, control, onSubmit } = useActionForm<ChangePasswordFormValues>({
     schema: changePasswordSchema,
     defaultValues: { password: "", confirmation: "" },
     submit: changePassword,
@@ -37,7 +37,6 @@ export function ChangePasswordButton({ className }: { className?: string }) {
         title="Cambiar contraseña"
         description={`Máximo ${LIMITS.user.password} caracteres.`}
         onSubmit={onSubmit}
-        pending={pending}
         submitLabel="Cambiar contraseña"
       >
         <PasswordField control={control} name="password" label="Nueva contraseña" required maxLength={LIMITS.user.password} />

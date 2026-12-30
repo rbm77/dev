@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useBusyAction } from "@/components/shared/busy";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EntityCombobox } from "@/components/shared/entity-combobox";
 import { RowAction } from "@/components/shared/row-action";
@@ -24,14 +25,14 @@ export function CriticalUsersEditor({ initial, readOnly }: { initial: CriticalPr
     initial.map((user) => ({ id: user.id, label: fullName(user.name, user.lastName) })),
   );
   const [entries, setEntries] = useState<Entry[]>(saved);
-  const [pending, startTransition] = useTransition();
+  const startSaving = useBusyAction("Guardando…");
   const dirty = !sameIds(entries, saved);
 
   const add = (id: number, label: string) =>
     setEntries((current) => (current.some((entry) => entry.id === id) ? current : [...current, { id, label }]));
 
   const save = () =>
-    startTransition(async () => {
+    startSaving(async () => {
       const result = await saveCriticalProcessUsers(entries.map((entry) => entry.id));
       if (result.ok) {
         setSaved(entries);
@@ -106,7 +107,6 @@ export function CriticalUsersEditor({ initial, readOnly }: { initial: CriticalPr
         <SaveBar
           submitLabel="Guardar lista"
           dirty={dirty}
-          pending={pending}
           onSave={save}
           onDiscard={() => setEntries(saved)}
         />

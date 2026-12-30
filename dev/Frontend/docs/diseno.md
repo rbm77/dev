@@ -35,7 +35,7 @@ Salen de las revisiones del rediseño. Lo de la columna "No" ya se probó y se d
 | Barra superior y menús | Barra superior y menú lateral en el mismo carbón, sin línea que los separe; la opción activa y la del cursor, en un carbón más claro; en celular, la barra inferior y el menú completo usan el mismo carbón | Menú lateral claro o en otro tono oscuro |
 | Marfil | Solo letras e íconos sobre carbón, el círculo del usuario y el fondo de las pestañas | Otros fondos, botones, etiquetas o rellenos marfil |
 | Encabezado de las listas | Blanco como las filas, con línea fina y sombra leve | Encabezado con fondo de color |
-| Botón principal | Terracota pleno siempre, también mientras guarda | Terracota aclarado o beige cuando está deshabilitado |
+| Botón principal | Terracota pleno siempre | Terracota aclarado o beige cuando está deshabilitado |
 | Segunda acción importante | Relleno gris neutro, letra carbón y borde fino | Otro botón terracota, verde o con letra terracota |
 | Pestañas y secciones de arriba que no caben en el celular | Mantienen su tamaño dentro de los márgenes y las opciones se deslizan dentro | Una caja o una fila que se sale de la pantalla |
 | Opción elegida en el contenido | El estilo ya usado en las pestañas | Rellenos negros o cafés |
@@ -46,6 +46,7 @@ Salen de las revisiones del rediseño. Lo de la columna "No" ya se probó y se d
 | Botones rojos al pasar el cursor | Fondo rojo claro `#FBE4E8`, como Eliminar y Cerrar sesión | Fondo gris |
 | Textos de ayuda de los botones | Fondo carbón y letra marfil, como la barra superior | Otros colores |
 | Pestaña abierta en la barra inferior | Igual que la opción activa del menú: fondo carbón más claro, letra marfil y marca terracota | Ícono y texto en terracota |
+| Espera | Una sola pantalla de espera para todo, que bloquea lo demás (sección 8.1) | Giros dentro de los botones, textos como "Guardando…" en el botón, campos deshabilitados o siluetas de carga |
 | Modo oscuro | Solo tema claro | Modo oscuro |
 
 ## 3. Colores
@@ -217,7 +218,7 @@ Es la única página con más diseño y con animaciones de entrada. Lleva, en es
 | Eliminar | Letra roja con borde; relleno rojo solo en la confirmación | Eliminar |
 | Crear | En computadora, arriba a la derecha; en celular, botón redondo flotante | Nuevo estudiante |
 
-El botón principal solo se deshabilita mientras guarda. Si falta algo, se deja presionar y se explica qué falta.
+El botón principal no se deshabilita: mientras guarda lo cubre la pantalla de espera (sección 8.1). Si falta algo, se deja presionar y se explica qué falta.
 
 ## 7. Listas, detalles y formularios
 
@@ -237,14 +238,23 @@ El botón principal solo se deshabilita mientras guarda. Si falta algo, se deja 
 3. **Mismo lugar, mismo nombre.** Una acción se llama igual en el botón, la confirmación y el mensaje final, y está en el mismo sitio en todos los módulos.
 4. **Áreas para tocar de 44 px o más** en celular, con separación entre ellas.
 5. **Siempre se sabe dónde se está:** título, sección activa y un regreso claro.
-6. **Respuesta inmediata:** toda acción muestra que está en curso y cómo terminó.
+6. **Respuesta inmediata:** toda acción muestra que está en curso, con la pantalla de espera, y cómo terminó.
 7. **Errores junto al campo,** con qué pasó y cómo corregirlo. No se pierde lo escrito.
 8. **Confirmar solo lo que no se puede deshacer,** diciendo qué se va a eliminar o registrar.
-9. **Carga sin saltos:** la silueta de carga ocupa el mismo espacio que el contenido.
+9. **Carga sin saltos:** al filtrar, buscar o cambiar de página, la lista anterior queda visible detrás de la pantalla de espera hasta que llega la nueva.
 10. **Vacío con salida:** explica qué irá ahí y ofrece crearlo, si el usuario tiene permiso. Si es por los filtros, ofrece limpiarlos.
 11. **Teclado correcto en celular:** numérico para montos, de teléfono para teléfonos y de correo para correos.
 12. **Accesible:** uso completo con teclado, foco visible, textos para lectores de pantalla y contraste AA.
 13. **Palabras sencillas,** sin términos técnicos cuando haya una forma común de decirlo.
+
+### 8.1 Pantalla de espera
+
+Todo lo que toma tiempo (base de datos, API u otros servicios) usa la misma: guardar, eliminar, iniciar y cerrar sesión, abrir una página, filtrar, buscar y reintentar.
+
+- **Aspecto:** un velo parejo al 50 %, sin desenfoque, que deja ver la pantalla en la que se estaba, y al centro, sin tarjeta ni ícono, un anillo de 72 px con una estela terracota que gira y, debajo, en blanco, lo que está pasando: "Guardando…", "Eliminando…", "Cargando…". Siempre una sola palabra, con una sombra muy sutil solo detrás de ella.
+- **Bloqueo:** desde el primer instante no responden los clics, los toques ni el teclado, tampoco en las ventanas abiertas. La única excepción son los campos que buscan mientras se escribe: se puede seguir escribiendo.
+- **Tiempos:** se ve a partir de 150 ms, para que lo inmediato no parpadee. Si tarda más, no cambia ni agrega otro mensaje.
+- **Cómo se usa** (`shared/busy.tsx`): `useActionForm` y `ConfirmDialog` ya la incluyen; su texto se cambia con `busyLabel`. Para otras acciones, `useBusyAction("Generando…")` en lugar de `useTransition`. Para navegar, `shared/link.tsx` y `useAppRouter` en lugar de los de Next. ESLint marca un error si se usan los otros. No se usa `loading.tsx`: borraría la página actual antes de tener la nueva.
 
 ## 9. Piezas que se reutilizan
 
@@ -262,7 +272,9 @@ Están en `src/components`. Usarlas mantiene todo igual.
 | Crear, eliminar y completar | `shared/create-button.tsx`, `shared/delete-button.tsx`, `shared/complete-button.tsx` |
 | Confirmaciones | `shared/confirm-dialog.tsx` |
 | Barra de guardar | `shared/form-actions.tsx`; `shared/save-bar.tsx` cuando se edita una lista completa. Las dos usan `shared/action-bar.tsx`, que las deja fijas |
-| Lista vacía y carga | `shared/list-empty.tsx`, `shared/list-skeleton.tsx` |
+| Lista vacía | `shared/list-empty.tsx` |
+| Pantalla de espera | `shared/busy.tsx` |
+| Enlaces a otra página | `shared/link.tsx` |
 | Fecha con calendario | `ui/date-picker.tsx` (en formularios, `DateField` de `forms/fields.tsx`) |
 | Secciones y campos de formulario | `forms/form-section.tsx`, `forms/fields.tsx` |
 

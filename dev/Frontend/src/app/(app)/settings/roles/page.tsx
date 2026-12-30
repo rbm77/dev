@@ -1,10 +1,8 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { KeyRound } from "lucide-react";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -13,7 +11,7 @@ import { listRoles } from "@/features/roles/api";
 import { CreateRoleButton, RoleRowActions } from "@/features/roles/components/role-dialog";
 import { LIMITS } from "@/lib/db-limits";
 import { can } from "@/lib/permissions";
-import { getPage, getParam, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getPage, getParam, hasFilters, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Roles y permisos" };
@@ -38,9 +36,7 @@ export default async function RolesPage({ searchParams }: PageProps<"/settings/r
       <FilterBar
         fields={[{ type: "search", name: "description", label: "Buscar rol", maxLength: LIMITS.role.description }]}
       />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <RolesResults params={params} canWrite={canWrite} />
-      </Suspense>
+      <RolesResults params={params} canWrite={canWrite} />
     </>
   );
 }

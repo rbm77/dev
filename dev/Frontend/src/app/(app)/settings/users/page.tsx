@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Users } from "lucide-react";
 import { CreateButton } from "@/components/shared/create-button";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -24,7 +22,6 @@ import {
   getSearchBy,
   hasFilters,
   PAGE_SIZE,
-  paramsKey,
   type SearchParams,
 } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -62,9 +59,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/settings/u
           { type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS },
         ]}
       />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <UsersResults params={params} />
-      </Suspense>
+      <UsersResults params={params} />
     </>
   );
 }

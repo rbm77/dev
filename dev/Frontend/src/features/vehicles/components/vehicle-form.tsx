@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { DateField, IntegerField, SwitchField, TextField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import type { Vehicle } from "@/features/catalogs/types";
 import { LIMITS } from "@/lib/db-limits";
@@ -11,8 +11,8 @@ import { createVehicle, updateVehicle } from "../actions";
 import { vehicleSchema, type VehicleFormValues } from "../schema";
 
 export function VehicleForm({ vehicle, readOnly = false }: { vehicle?: Vehicle; readOnly?: boolean }) {
-  const router = useRouter();
-  const { control, pending, onSubmit } = useActionForm<VehicleFormValues, unknown>({
+  const router = useAppRouter();
+  const { control, onSubmit } = useActionForm<VehicleFormValues, unknown>({
     schema: vehicleSchema,
     defaultValues: {
       licensePlate: vehicle?.licensePlate ?? "",
@@ -33,7 +33,7 @@ export function VehicleForm({ vehicle, readOnly = false }: { vehicle?: Vehicle; 
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
         <FormSection title="Identificación">
           <TextField control={control} name="licensePlate" label="Placa" required maxLength={LIMITS.vehicle.licensePlate} />
           <IntegerField control={control} name="manufactureYear" label="Año de fabricación" required />
@@ -54,7 +54,7 @@ export function VehicleForm({ vehicle, readOnly = false }: { vehicle?: Vehicle; 
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={vehicle ? "Guardar cambios" : "Registrar vehículo"} pending={pending} cancelHref="/vehicles" />
+        <FormActions submitLabel={vehicle ? "Guardar cambios" : "Registrar vehículo"} cancelHref="/vehicles" />
       )}
     </form>
   );

@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { SelectField, SwitchField, TextField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { PersonalDataFields } from "@/components/forms/personal-data-fields";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
 import { personalDataDefaults } from "@/lib/schemas";
@@ -19,8 +19,8 @@ type UserFormProps = {
 };
 
 export function UserForm({ user, roleOptions, readOnly = false }: UserFormProps) {
-  const router = useRouter();
-  const { control, pending, onSubmit } = useActionForm<UserFormValues, unknown>({
+  const router = useAppRouter();
+  const { control, onSubmit } = useActionForm<UserFormValues, unknown>({
     schema: userSchema,
     defaultValues: {
       username: user?.username ?? "",
@@ -35,7 +35,7 @@ export function UserForm({ user, roleOptions, readOnly = false }: UserFormProps)
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
         <FormSection title="Datos personales">
           <PersonalDataFields control={control} />
         </FormSection>
@@ -59,7 +59,7 @@ export function UserForm({ user, roleOptions, readOnly = false }: UserFormProps)
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={user ? "Guardar cambios" : "Crear usuario"} pending={pending} cancelHref="/settings/users" />
+        <FormActions submitLabel={user ? "Guardar cambios" : "Crear usuario"} cancelHref="/settings/users" />
       )}
     </form>
   );

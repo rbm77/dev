@@ -1,10 +1,10 @@
 "use client";
 
-import { useTransition } from "react";
 import { useForm, type DefaultValues, type FieldValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import type * as z from "zod";
+import { useBusyAction } from "@/components/shared/busy";
 import type { ActionResult } from "@/lib/action-result";
 import { applyFieldErrors } from "@/lib/forms";
 
@@ -13,19 +13,22 @@ type UseActionFormOptions<TInput extends FieldValues, TData> = {
   defaultValues: DefaultValues<TInput>;
   /** Server Action. Receives the raw form values; it validates them again with the same schema. */
   submit: (values: TInput) => Promise<ActionResult<TData>>;
+  /** Text of the waiting screen. */
+  busyLabel?: string;
   successMessage?: string;
   onSuccess?: (data: TData) => void;
 };
 
-/** react-hook-form + zod + Server Action with toasts and server-side field errors. */
+/** react-hook-form + zod + Server Action with the waiting screen, toasts and server-side field errors. */
 export function useActionForm<TInput extends FieldValues, TData = void>({
   schema,
   defaultValues,
   submit,
+  busyLabel = "Guardando…",
   successMessage,
   onSuccess,
 }: UseActionFormOptions<TInput, TData>) {
-  const [pending, startTransition] = useTransition();
+  const startAction = useBusyAction(busyLabel);
   // The transformed (output) values are not used client-side, hence `unknown`.
   const form = useForm<TInput, unknown, unknown>({
     resolver: zodResolver(schema),
@@ -36,7 +39,7 @@ export function useActionForm<TInput extends FieldValues, TData = void>({
   // are sent so the server can parse them with the very same schema.
   const onSubmit = form.handleSubmit(() => {
     const values = form.getValues();
-    startTransition(async () => {
+    startAction(async () => {
       const result = await submit(values);
       if (!result.ok) {
         toast.error(result.error);
@@ -50,5 +53,5 @@ export function useActionForm<TInput extends FieldValues, TData = void>({
     });
   });
 
-  return { form, control: form.control, pending, onSubmit };
+  return { form, control: form.control, onSubmit };
 }

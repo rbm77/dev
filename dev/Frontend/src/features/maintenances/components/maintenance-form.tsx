@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { DateField, SelectField, TextareaField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import type { Maintenance } from "@/features/catalogs/types";
 import { LIMITS } from "@/lib/db-limits";
@@ -14,10 +14,10 @@ import { maintenanceSchema, unscheduledMaintenanceSchema, type MaintenanceFormVa
 type MaintenanceFormProps = { maintenance?: Maintenance; vehicleOptions: Option[]; readOnly?: boolean };
 
 export function MaintenanceForm({ maintenance, vehicleOptions, readOnly = false }: MaintenanceFormProps) {
-  const router = useRouter();
+  const router = useAppRouter();
   // Records completed before the scheduled date was preserved have none to show or edit.
   const withoutSchedule = Boolean(maintenance?.completedDate && !maintenance.scheduledDate);
-  const { control, pending, onSubmit } = useActionForm<MaintenanceFormValues, unknown>({
+  const { control, onSubmit } = useActionForm<MaintenanceFormValues, unknown>({
     schema: withoutSchedule ? unscheduledMaintenanceSchema : maintenanceSchema,
     defaultValues: {
       vehicleId: maintenance ? String(maintenance.vehicleId) : "",
@@ -37,7 +37,7 @@ export function MaintenanceForm({ maintenance, vehicleOptions, readOnly = false 
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="min-w-0">
+      <fieldset disabled={readOnly} className="min-w-0">
         <FormSection title="Datos del mantenimiento">
           <SelectField
             control={control}
@@ -59,7 +59,7 @@ export function MaintenanceForm({ maintenance, vehicleOptions, readOnly = false 
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={maintenance ? "Guardar cambios" : "Programar mantenimiento"} pending={pending} cancelHref="/maintenances" />
+        <FormActions submitLabel={maintenance ? "Guardar cambios" : "Programar mantenimiento"} cancelHref="/maintenances" />
       )}
     </form>
   );

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import Link from "@/components/shared/link";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { HOME_ITEM, isActiveItem, isActivePath, visibleNavGroups, type NavGroup } from "@/lib/navigation";
 import type { Permission } from "@/lib/permissions";

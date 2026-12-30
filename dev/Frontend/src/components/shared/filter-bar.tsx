@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
+import { TYPING_WHILE_BUSY, useAppRouter } from "@/components/shared/busy";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -29,7 +30,7 @@ const DEBOUNCE_MS = 400;
 
 /** Replaces query params in the URL (empty removes) and resets pagination. */
 function useUpdateParams() {
-  const router = useRouter();
+  const router = useAppRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -61,10 +62,15 @@ function useParamValue(name: string) {
   const urlValue = searchParams.get(name) ?? "";
   const [value, setValue] = useState(urlValue);
   const [applied, setApplied] = useState(urlValue);
+  const [lastUrlValue, setLastUrlValue] = useState(urlValue);
 
-  if (urlValue !== applied) {
-    setApplied(urlValue);
-    setValue(urlValue);
+  // The URL only changes when the results arrive: until then the text typed stays.
+  if (urlValue !== lastUrlValue) {
+    setLastUrlValue(urlValue);
+    if (urlValue !== applied) {
+      setApplied(urlValue);
+      setValue(urlValue);
+    }
   }
 
   return { value, setValue, applied, markApplied: setApplied };
@@ -166,6 +172,7 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
         maxLength={field.maxLength}
         value={value}
         onChange={(event) => setValue(event.target.value)}
+        {...TYPING_WHILE_BUSY}
       />
       {value && (
         <InputGroupAddon align="inline-end">

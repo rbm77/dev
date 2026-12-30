@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { DateField, TextField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
 import { createVacation, updateVacation } from "../actions";
@@ -11,8 +11,8 @@ import type { Vacation } from "../types";
 import { vacationSchema, type VacationFormValues } from "../schema";
 
 export function VacationForm({ vacation, readOnly = false }: { vacation?: Vacation; readOnly?: boolean }) {
-  const router = useRouter();
-  const { control, pending, onSubmit } = useActionForm<VacationFormValues>({
+  const router = useAppRouter();
+  const { control, onSubmit } = useActionForm<VacationFormValues>({
     schema: vacationSchema,
     defaultValues: {
       description: vacation?.description ?? "",
@@ -28,7 +28,7 @@ export function VacationForm({ vacation, readOnly = false }: { vacation?: Vacati
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="min-w-0">
+      <fieldset disabled={readOnly} className="min-w-0">
         <FormSection
           title="Periodo de vacaciones"
           description="Las fechas de cobro dentro de este periodo no se cobran a los estudiantes."
@@ -46,7 +46,7 @@ export function VacationForm({ vacation, readOnly = false }: { vacation?: Vacati
           <DateField control={control} name="endDate" label="Hasta" required />
         </FormSection>
       </fieldset>
-      {!readOnly && <FormActions submitLabel={vacation ? "Guardar cambios" : "Registrar vacaciones"} pending={pending} cancelHref="/vacations" />}
+      {!readOnly && <FormActions submitLabel={vacation ? "Guardar cambios" : "Registrar vacaciones"} cancelHref="/vacations" />}
     </form>
   );
 }

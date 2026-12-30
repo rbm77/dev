@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/link";
 import { can, type Resource } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
 

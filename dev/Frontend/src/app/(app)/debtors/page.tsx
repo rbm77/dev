@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { HandCoins } from "lucide-react";
 import { ActiveFilter } from "@/components/shared/active-filter";
@@ -6,7 +5,6 @@ import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { Money } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -15,7 +13,7 @@ import { listDebtors } from "@/features/payments/api";
 import { ACTIVE_FILTER_OPTIONS } from "@/lib/enums";
 import { fullName } from "@/lib/format";
 import { can } from "@/lib/permissions";
-import { getBoolParam, getIdParam, getPage, hasFilters, hrefWith, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getBoolParam, getIdParam, getPage, hasFilters, hrefWith, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Deudores" };
@@ -53,9 +51,7 @@ export default async function DebtorsPage({ searchParams }: PageProps<"/debtors"
           { type: "select", name: "isActive", label: "Estado del estudiante", options: ACTIVE_FILTER_OPTIONS },
         ]}
       />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <DebtorsResults params={params} canOpenStudent={can(session.permissions, "STUDENT", "READ")} />
-      </Suspense>
+      <DebtorsResults params={params} canOpenStudent={can(session.permissions, "STUDENT", "READ")} />
     </>
   );
 }

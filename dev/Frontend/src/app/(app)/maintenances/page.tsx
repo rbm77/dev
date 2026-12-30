@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Wrench } from "lucide-react";
 import { CreateButton } from "@/components/shared/create-button";
@@ -6,7 +5,6 @@ import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { DateText } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -15,7 +13,7 @@ import { getVehicleOptions, getVehiclePlates, labelOf } from "@/features/catalog
 import { listCompletedMaintenances, listPendingMaintenances } from "@/features/maintenances/api";
 import { MAINTENANCE_TYPES, maintenanceTypeLabel } from "@/lib/enums";
 import { can } from "@/lib/permissions";
-import { getIdParam, getOptionParam, getPage, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getIdParam, getOptionParam, getPage, hasFilters, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Mantenimientos" };
@@ -51,9 +49,7 @@ export default async function MaintenancesPage({ searchParams }: PageProps<"/mai
           { type: "select", name: "type", label: "Tipo", options: MAINTENANCE_TYPES },
         ]}
       />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <MaintenancesResults params={params} completed={status === "completed"} />
-      </Suspense>
+      <MaintenancesResults params={params} completed={status === "completed"} />
     </>
   );
 }

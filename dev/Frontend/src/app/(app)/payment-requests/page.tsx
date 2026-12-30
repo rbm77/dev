@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inbox } from "lucide-react";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { DateText, Money } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -22,7 +20,6 @@ import {
   getParam,
   hasFilters,
   PAGE_SIZE,
-  paramsKey,
   type SearchParams,
 } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -61,9 +58,7 @@ export default async function PaymentRequestsPage({ searchParams }: PageProps<"/
           { type: "date", name: "requestedAt", label: "Recibida el" },
         ]}
       />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <PaymentRequestsResults params={params} canApprove={canApprove} />
-      </Suspense>
+      <PaymentRequestsResults params={params} canApprove={canApprove} />
     </>
   );
 }

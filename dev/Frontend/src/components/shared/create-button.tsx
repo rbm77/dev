@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { Plus } from "lucide-react";
+import Link from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 
 type CreateButtonProps = { label: string } & ({ href: string; onClick?: never } | { onClick: () => void; href?: never });

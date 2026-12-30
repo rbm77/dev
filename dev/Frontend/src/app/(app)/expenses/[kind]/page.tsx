@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Receipt } from "lucide-react";
@@ -7,7 +6,6 @@ import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
 import { DateText, Money } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -17,7 +15,7 @@ import { EXPENSE_KIND_INFO, EXPENSE_KINDS, toExpenseKind, type ExpenseKind } fro
 import { getExpenseOptions } from "@/features/expenses/options";
 import { formatWeekday } from "@/lib/dates";
 import { can } from "@/lib/permissions";
-import { getDateParam, getIdParam, getPage, hasFilters, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getDateParam, getIdParam, getPage, hasFilters, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Gastos" };
@@ -60,9 +58,7 @@ export default async function ExpensesPage({ params, searchParams }: PageProps<"
         tabs={EXPENSE_KINDS.map((value) => ({ value, label: EXPENSE_KIND_INFO[value].label, href: `/expenses/${value}` }))}
       />
       <FilterBar fields={fields} />
-      <Suspense key={paramsKey(query)} fallback={<ResultsSkeleton />}>
-        <ExpensesResults kind={kind} params={query} />
-      </Suspense>
+      <ExpensesResults kind={kind} params={query} />
     </>
   );
 }

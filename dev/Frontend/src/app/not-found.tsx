@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SearchX } from "lucide-react";
+import Link from "@/components/shared/link";
 import { SystemPage } from "@/components/shared/system-message";
 import { Button } from "@/components/ui/button";
 

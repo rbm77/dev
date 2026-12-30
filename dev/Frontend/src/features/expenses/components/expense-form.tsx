@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import type * as z from "zod";
 import { DateField, IntegerField, MoneyField, SelectField, TextareaField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
+import { useAppRouter } from "@/components/shared/busy";
 import { FormActions } from "@/components/shared/form-actions";
 import { todayIso } from "@/lib/dates";
 import { LIMITS } from "@/lib/db-limits";
@@ -33,11 +33,11 @@ type ExpenseFormProps = {
 const text = (value: number | undefined) => (value ? String(value) : "");
 
 export function ExpenseForm({ kind, expense, options, presetReference, readOnly = false }: ExpenseFormProps) {
-  const router = useRouter();
+  const router = useAppRouter();
   const listPath = `/expenses/${kind}`;
   const shortNoun = kind === "salary" ? "pago" : "gasto";
   const shortTitle = kind === "salary" ? "Pago" : "Gasto";
-  const { control, pending, onSubmit } = useActionForm<ExpenseFormValues>({
+  const { control, onSubmit } = useActionForm<ExpenseFormValues>({
     // Each kind validates only its own fields; the shared form type is a superset.
     schema: EXPENSE_SCHEMAS[kind] as unknown as z.ZodType<unknown, ExpenseFormValues>,
     defaultValues: {
@@ -61,7 +61,7 @@ export function ExpenseForm({ kind, expense, options, presetReference, readOnly 
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
         <FormSection title={`Datos del ${EXPENSE_KIND_INFO[kind].noun}`}>
           <MoneyField control={control} name="amount" label="Monto (₡)" required />
           <DateField control={control} name="date" label="Fecha" required />
@@ -93,7 +93,7 @@ export function ExpenseForm({ kind, expense, options, presetReference, readOnly 
         )}
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={expense ? "Guardar cambios" : `Registrar ${shortNoun}`} pending={pending} cancelHref={listPath} />
+        <FormActions submitLabel={expense ? "Guardar cambios" : `Registrar ${shortNoun}`} cancelHref={listPath} />
       )}
     </form>
   );

@@ -1,18 +1,16 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CalendarDays } from "lucide-react";
 import { CreateButton } from "@/components/shared/create-button";
 import { EntityList } from "@/components/shared/entity-list";
 import { DateText, Money } from "@/components/shared/formatted";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { listPaymentPeriodRequests } from "@/features/payment-periods/api";
 import { formatFrequency } from "@/lib/format";
 import { can } from "@/lib/permissions";
-import { getPage, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getPage, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Periodos de cobro" };
@@ -35,9 +33,7 @@ export default async function PaymentPeriodsPage({ searchParams }: PageProps<"/p
           can(session.permissions, "PAYMENT_PERIOD", "WRITE") && <CreateButton href={`${PATH}/new`} label="Nueva configuración" />
         }
       />
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <PaymentPeriodRequestsResults params={params} />
-      </Suspense>
+      <PaymentPeriodRequestsResults params={params} />
     </>
   );
 }

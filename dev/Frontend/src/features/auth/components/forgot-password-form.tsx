@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import Link from "next/link";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { useBusyAction } from "@/components/shared/busy";
+import Link from "@/components/shared/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -15,7 +16,7 @@ import { resetPassword } from "../actions";
 import { resetPasswordSchema, type ResetPasswordInput } from "../schema";
 
 export function ForgotPasswordForm() {
-  const [isPending, startTransition] = useTransition();
+  const startAction = useBusyAction("Enviando…");
   const [formError, setFormError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const form = useForm<ResetPasswordInput>({
@@ -26,7 +27,7 @@ export function ForgotPasswordForm() {
 
   const onSubmit = form.handleSubmit((values) => {
     setFormError(null);
-    startTransition(async () => {
+    startAction(async () => {
       const result = await resetPassword(values);
       if (result.ok) {
         setSent(true);
@@ -86,9 +87,8 @@ export function ForgotPasswordForm() {
         </Field>
 
         <div className="-mb-2 flex flex-col gap-1">
-          <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-            {isPending && <Loader2 className="animate-spin" aria-hidden />}
-            {isPending ? "Enviando…" : "Restablecer contraseña"}
+          <Button type="submit" size="lg" className="w-full">
+            Restablecer contraseña
           </Button>
           <Button asChild variant="link" size="lg" className="w-full">
             <Link href="/login">Volver a iniciar sesión</Link>

@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Percent } from "lucide-react";
 import { ActiveFilter } from "@/components/shared/active-filter";
 import { CreateButton } from "@/components/shared/create-button";
 import { EntityList } from "@/components/shared/entity-list";
 import { ListEmpty } from "@/components/shared/list-empty";
-import { ResultsSkeleton } from "@/components/shared/list-skeleton";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -15,7 +13,7 @@ import { listPeriodicExemptions } from "@/features/exemptions/api";
 import { exemptionTabs } from "@/features/exemptions/tabs";
 import { formatPercent } from "@/lib/format";
 import { can } from "@/lib/permissions";
-import { getIdParam, getPage, hasFilters, hrefWith, PAGE_SIZE, paramsKey, type SearchParams } from "@/lib/search-params";
+import { getIdParam, getPage, hasFilters, hrefWith, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Exenciones periódicas" };
@@ -56,9 +54,7 @@ export default async function PeriodicExemptionsPage({ searchParams }: PageProps
           clearHref={hrefWith(PATH, params, { studentId: undefined, page: undefined })}
         />
       )}
-      <Suspense key={paramsKey(params)} fallback={<ResultsSkeleton />}>
-        <PeriodicExemptionsResults params={params} />
-      </Suspense>
+      <PeriodicExemptionsResults params={params} />
     </>
   );
 }

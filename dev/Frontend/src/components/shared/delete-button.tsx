@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { useAppRouter } from "@/components/shared/busy";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
 import { ConfirmDialog } from "./confirm-dialog";
@@ -19,7 +19,7 @@ type DeleteButtonProps = {
 };
 
 export function DeleteButton({ action, entityLabel, redirectTo, compact = false }: DeleteButtonProps) {
-  const router = useRouter();
+  const router = useAppRouter();
 
   return (
     <ConfirmDialog
@@ -36,6 +36,7 @@ export function DeleteButton({ action, entityLabel, redirectTo, compact = false 
       title={`¿Eliminar ${entityLabel}?`}
       description="Esta acción no se puede deshacer. Si el registro está en uso, el sistema no permitirá eliminarlo."
       confirmLabel="Eliminar"
+      busyLabel="Eliminando…"
       destructive
       action={action}
       successMessage="Registro eliminado."

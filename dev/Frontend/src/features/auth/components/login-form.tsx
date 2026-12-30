@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import Link from "next/link";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { useBusyAction } from "@/components/shared/busy";
+import Link from "@/components/shared/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -16,7 +17,7 @@ import { login } from "../actions";
 import { loginSchema, type LoginInput } from "../schema";
 
 export function LoginForm({ next }: { next?: string }) {
-  const [isPending, startTransition] = useTransition();
+  const startAction = useBusyAction("Ingresando…");
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -26,7 +27,7 @@ export function LoginForm({ next }: { next?: string }) {
 
   const onSubmit = form.handleSubmit((values) => {
     setFormError(null);
-    startTransition(async () => {
+    startAction(async () => {
       // On success the action redirects, so a result only comes back on failure.
       const result = await login(values, next);
       if (result && !result.ok) {
@@ -75,9 +76,8 @@ export function LoginForm({ next }: { next?: string }) {
         </Field>
 
         <div className="-mb-2 flex flex-col gap-1">
-          <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-            {isPending && <Loader2 className="animate-spin" aria-hidden />}
-            {isPending ? "Ingresando…" : "Ingresar"}
+          <Button type="submit" size="lg" className="w-full">
+            Ingresar
           </Button>
           <Button asChild variant="link" size="lg" className="w-full">
             <Link href="/forgot-password">¿Olvidaste tu contraseña?</Link>
