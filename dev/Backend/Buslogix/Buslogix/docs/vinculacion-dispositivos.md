@@ -735,7 +735,7 @@ Al editar un dispositivo aún sin vincular se envía `isEnabled: true`. El API l
 | Token | No se muestra, ni siquiera oculto con puntos |
 
 - **Guardar configuración** aplica lo editado, también el interruptor.
-- **Actualizar con un código** trae otra vez los datos del sistema. Cancelar vuelve a la configuración.
+- **Actualizar** pide un código y trae otra vez los datos del sistema. Cancelar vuelve a la configuración.
 - Se mantienen los botones para conceder el permiso de SMS, el de notificaciones y la exclusión de batería, y la pantalla para ver y eliminar los mensajes guardados.
 
 ### Envío y detención
@@ -810,7 +810,7 @@ Ninguna.
 | — | 2026-12-29 | Una detención no mueve el interruptor. Tras habilitar el dispositivo y usar **Generar acceso**, la app se reanuda sola si estaba encendido. |
 | — | 2026-12-29 | La detención solo se ve en la configuración, como «Habilitado» o «Deshabilitado». No hay notificación ni aviso en la pantalla de acceso. |
 | — | 2026-12-29 | Al vincular el teléfono a otra empresa se borran los SMS pendientes. Si es otro dispositivo de la misma empresa, se conservan y se envían. |
-| — | 2026-12-29 | La configuración tiene la opción «Actualizar con un código» para traer otra vez los datos sin esperar a que se cierre la sesión. Cancelar vuelve a la configuración. |
+| — | 2026-12-29 | La configuración tiene la opción «Actualizar», que pide un código para traer otra vez los datos sin esperar a que se cierre la sesión. Cancelar vuelve a la configuración. |
 | — | 2026-12-29 | Al escribir el código a mano, la dirección aparece con la última guardada y se puede cambiar. |
 | — | 2026-12-29 | Al actualizar desde la versión anterior de la app se borra todo lo que tenía guardado. |
 
