@@ -28,10 +28,6 @@ Falta decidir:
 
 La documentación de Anthropic dice que la falta de crédito (`billing_error`) llega con HTTP 402, pero `ClaudeChatCompletionClient` solo la reconoce con 403. Con 402 quedaría una advertencia común en el log, no el error que pide recargar. Falta decidir si se corrige; se comprueba con SMS-11.
 
-### 1.4 Adaptar la app Android a los dispositivos SMS
-
-La app actual todavía envía la clave anterior, que el backend ya no acepta, así que **no puede enviar SMS hasta que se actualice**. Lo que hay que hacer está en la [sección 8 del diseño](vinculacion-dispositivos.md#8-app-android-para-otra-sesión) y las decisiones que faltan (P13, P16 y P24), en la [sección 10](vinculacion-dispositivos.md#10-decisiones-pendientes).
-
 ---
 
 ## 2. Qué hace falta para probar
@@ -41,7 +37,7 @@ La app actual todavía envía la clave anterior, que el backend ya no acepta, as
 | IA | Clave de Anthropic con crédito en `LlmFallback:ApiKey` y un modelo válido en `LlmFallback:Model` |
 | Gmail | Cuenta con IMAP y contraseña de aplicación, más otra casilla que haga de remitente del banco |
 | WhatsApp | App de Meta con número de prueba, `phone_number_id`, token de acceso, `WhatsApp:AppSecret`, `WhatsApp:VerifyToken` y un teléfono registrado como destinatario. Para escribir desde un teléfono real, también una dirección HTTPS pública hacia el backend |
-| Android | App SMS Bridge ya adaptada (ver 1.4) en un teléfono con SIM, permiso para leer SMS y acceso HTTPS al backend |
+| Android | App SMS Bridge en un teléfono con SIM, vinculado, con permiso para recibir SMS y acceso HTTPS al backend |
 
 **Cómo simular sin el teléfono**
 
@@ -131,15 +127,19 @@ La app actual todavía envía la clave anterior, que el backend ya no acepta, as
 
 ### 3.6 App Android
 
-Estos casos se prueban cuando la app esté adaptada (ver 1.4).
+La app ya está adaptada a los dispositivos SMS ([sección 8 del diseño](vinculacion-dispositivos.md#8-app-android)) y se comprobó con respuestas simuladas. Estos casos faltan en un teléfono.
 
 - [ ] **AND-01 — Reenvío de un SMS.** El backend guarda el aviso y el SMS desaparece de los pendientes de la app.
 - [ ] **AND-02 — Configuración inválida.** Con dirección `http://` o reintento 0, la app no guarda la configuración. Un teléfono sin vincular no puede enviar.
 - [ ] **AND-03 — Sin conexión.** Un SMS recibido en modo avión se envía al volver la red.
 - [ ] **AND-04 — Rechazo del backend.** Con un rechazo normal (por ejemplo, un `500`), reintenta una sola vez tras los minutos configurados, luego descarta el SMS y sigue con los demás.
-- [ ] **AND-05 — Detener el teléfono a distancia.** Deshabilitar el dispositivo SMS en el frontend. En el siguiente envío, la app recibe `403` con `SMS_DEVICE_STOPPED`, deja de guardar y enviar SMS, borra los pendientes y explica el motivo.
+- [ ] **AND-05 — Detener el teléfono a distancia.** Deshabilitar el dispositivo SMS en el frontend. En el siguiente envío, la app recibe `403` con `SMS_DEVICE_STOPPED`, deja de guardar y enviar SMS, borra los pendientes y la configuración muestra «Deshabilitado». El interruptor no cambia.
 - [ ] **AND-06 ⚠️ — SMS personales.** La app no filtra por remitente: un SMS personal llega al backend y a la IA. Revisar el costo y la privacidad.
 - [ ] **AND-07 — SMS largo.** Un aviso de más de 160 caracteres se une en orden y se lee bien.
+- [ ] **AND-08 — Vincular con el QR.** Leer con la cámara el QR del frontend. La app guarda los datos y abre la configuración, sin empezar a enviar.
+- [ ] **AND-09 — Permiso de cámara negado.** La app lo explica y permite escribir el código y la dirección. Si Android ya no vuelve a preguntar, el botón abre los ajustes de la app.
+- [ ] **AND-10 — Reanudar.** Después de AND-05, habilitar el dispositivo, pulsar **Generar acceso** y usar el código. La app vuelve a enviar sin tocar el interruptor.
+- [ ] **AND-11 — Sesión de 10 minutos.** Volver antes de 10 minutos entra sin código; después, pide otro.
 
 ### 3.7 Flujos completos
 

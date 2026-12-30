@@ -14,8 +14,8 @@ class SmsReceiver : BroadcastReceiver() {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
 
         val app = context.applicationContext as SmsBridgeApp
-        // Con la app desactivada, el SMS se ignora por completo.
-        if (!app.container.settingsRepository.isEnabled()) return
+        // Con la app desactivada o detenida, el SMS se ignora por completo.
+        if (!app.container.settingsRepository.canSend()) return
 
         // Un SMS largo llega en varias partes; se concatenan en el orden recibido.
         val text = Telephony.Sms.Intents.getMessagesFromIntent(intent)
@@ -28,7 +28,12 @@ class SmsReceiver : BroadcastReceiver() {
         app.appScope.launch {
             try {
                 val id = app.container.pendingSmsRepository.save(text)
-                app.container.workScheduler.enqueueFirstAttempt(id)
+                if (app.container.settingsRepository.canSend()) {
+                    app.container.workScheduler.enqueueFirstAttempt(id)
+                } else {
+                    // La app se detuvo mientras se guardaba: la fila no debe quedar.
+                    app.container.pendingSmsRepository.delete(id)
+                }
             } catch (e: Exception) {
                 // Sin logs. Si la fila quedó sin trabajo, la tarea periódica la recupera.
             } finally {

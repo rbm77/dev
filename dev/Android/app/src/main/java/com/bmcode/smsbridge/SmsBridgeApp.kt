@@ -15,6 +15,6 @@ class SmsBridgeApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // Se ejecuta cada vez que nace el proceso, también cuando Android lo levanta para un SMS.
-        container.activation.syncOnStart()
+        container.activation.sync()
     }
 }

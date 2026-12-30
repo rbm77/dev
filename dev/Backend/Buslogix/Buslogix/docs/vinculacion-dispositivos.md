@@ -1,20 +1,20 @@
 # Buslogix — Vinculación de dispositivos (diseño)
 
-**Estado:** terminado en la base de datos, el API, el frontend y los documentos (2026-12-29). Falta adaptar la app Android, en otra sesión.
+**Estado:** terminado en la base de datos, el API, el frontend, la app Android y los documentos (2026-12-29). Falta comprobar en un teléfono lo que indica la [sección 8](#8-app-android).
 
-La app Android (SMS Bridge) deja de usar una clave de API escrita a mano y común a todos los teléfonos. Cada teléfono se vincula desde el frontend, recibe su propio token y se puede detener a distancia. El mismo mecanismo reemplaza al PIN para entrar a la configuración de la app.
+La app Android (SMS Bridge) ya no usa una clave de API escrita a mano y común a todos los teléfonos. Cada teléfono se vincula desde el frontend, recibe su propio token y se puede detener a distancia. El mismo mecanismo reemplaza al PIN para entrar a la configuración de la app.
 
 **Alcance:**
 
-| Componente | Cuándo se cambia |
+| Componente | Situación |
 |---|---|
 | Base de datos, API y frontend | Hecho |
-| App Android | En otra sesión. Aquí solo se documenta lo que tendrá que hacer ([sección 8](#8-app-android-para-otra-sesión)) |
+| App Android | Hecho ([sección 8](#8-app-android)) |
 
 **Cómo leer este documento:**
 
-- Describe lo que ya funciona en la base de datos, el API y el frontend. Lo de la app Android es lo que falta por hacer.
-- Solo quedan decisiones de la app Android (sección 10). No afectan a la base de datos, al API ni al frontend.
+- Describe cómo quedaron la base de datos, el API, el frontend y la app Android.
+- No quedan decisiones pendientes. Las tomadas están en la [sección 11](#11-decisiones-tomadas).
 - Los mensajes exactos están en la [sección 5](#5-paso-a-paso-con-los-mensajes) y las reglas de desarrollo, en la [sección 12](#12-reglas-de-desarrollo).
 
 ---
@@ -29,11 +29,11 @@ La app Android (SMS Bridge) deja de usar una clave de API escrita a mano y comú
 | Base de datos | No sabe qué teléfonos existen. |
 | Frontend | No tiene nada sobre teléfonos. |
 
-La app Android sigue así hasta que se adapte. Consecuencias que este cambio corrige:
+Consecuencias que este cambio corrigió:
 
-- Quien tenga la clave puede enviar avisos a nombre de cualquier empresa, porque el API confía en el `companyId` que recibe.
-- No se puede detener un teléfono sin cambiar la clave de todos.
-- Ante cualquier respuesta distinta de 202, la app reintenta una vez, descarta ese SMS y **sigue enviando los siguientes**.
+- Quien tuviera la clave podía enviar avisos a nombre de cualquier empresa, porque el API confiaba en el `companyId` que recibía.
+- No se podía detener un teléfono sin cambiar la clave de todos.
+- Ante cualquier respuesta distinta de 202, la app reintentaba una vez, descartaba ese SMS y **seguía enviando los siguientes**.
 
 ## 2. Requisitos
 
@@ -51,7 +51,7 @@ La app Android sigue así hasta que se adapte. Consecuencias que este cambio cor
 
 **Generar acceso: el mismo mecanismo para entrar a la configuración de la app**
 
-12. Para entrar a la configuración de la app hay que leer un QR o escribir un código. Reemplaza al PIN fijo. La entrada dura **10 minutos**; después se pide otro código.
+12. Para entrar a la configuración de la app hay que leer un QR o escribir un código. Reemplaza al PIN fijo. Mientras se vean las pantallas de la app no se pide otro código; al dejar de verlas empiezan a contar **10 minutos** y, si se vuelve después, se pide otro.
 13. En la administración de dispositivos se elige uno ya creado y se pulsa **Generar acceso**. Se genera otro código, con el mismo formato y otros 3 minutos de vigencia.
 14. Generar acceso **no cambia** el token ni el estado del dispositivo. Cuando la app envía el código, el API devuelve los datos que ya existen.
 15. La app actualiza con ellos lo que tiene guardado y permite entrar a la configuración.
@@ -146,7 +146,7 @@ sequenceDiagram
     D-->>A: ID, empresa, token y estado ya existentes
     A-->>M: 200 con ID, empresa, token y estado
     M->>M: Actualiza lo guardado
-    M-->>U: Abre la configuración (10 minutos)
+    M-->>U: Abre la configuración
 ```
 
 ### Estados del dispositivo
@@ -317,7 +317,7 @@ CREATE TABLE `system_configuration` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 ```
 
-- Es la dirección **base**. La app le agrega `/sms-devices/link` o `/sms-ingestion/receive`. Hoy la app guarda la dirección completa del envío.
+- Es la dirección **base**. La app le agrega `/sms-devices/link` o `/sms-ingestion/receive`.
 - Se cambia directamente en la base de datos; no hay pantalla. Los teléfonos ya vinculados siguen con la dirección anterior hasta que lean un QR nuevo o se edite a mano en la app.
 
 ### Procedimientos nuevos
@@ -444,7 +444,7 @@ La fila queda así:
 |---|---|---|---|---|---|---|---|
 | 12 | 3 | Samsung A15 oficina | nulo | nulo | aB3xK9mQ2pL7wR4t | 1 | nulo |
 
-- `companyId` solo sirve para mostrarlo en la configuración de la app. No se envía con los SMS.
+- `companyId` sirve para mostrarlo en la configuración de la app y para saber si el teléfono cambió de empresa. No se envía con los SMS.
 - El código se borra al usarlo, aunque no hayan pasado los 3 minutos. No sirve dos veces.
 - Si se corta la conexión justo cuando el API responde, el código ya quedó usado y hay que generar otro.
 - Código inexistente, vencido o ya usado: `404`, siempre con el mismo mensaje, para no dar pistas a quien pruebe códigos al azar.
@@ -453,7 +453,7 @@ La fila queda así:
 { "message": "El código no es válido o ya venció." }
 ```
 
-- El API no limita los intentos. La app sí, localmente: 4 fallidos y 10 minutos de espera ([sección 8](#8-app-android-para-otra-sesión)).
+- El API no limita los intentos. La app sí, localmente: 4 fallidos y 10 minutos de espera ([sección 8](#8-app-android)).
 
 ### Paso 3. Enviar un SMS
 
@@ -573,7 +573,7 @@ Respuesta `200`, con el token y el estado **que ya existían**:
 - La app guarda lo recibido y abre la configuración.
 - Mientras tanto, el teléfono sigue enviando SMS con normalidad.
 - Si `isEnabled` es `false`, la app abre la configuración pero no envía.
-- Si el teléfono lee el código de **otro** dispositivo, pasa a ser ese otro, porque reemplaza lo que tenía guardado.
+- Si el teléfono lee el código de **otro** dispositivo, pasa a ser ese otro, porque reemplaza lo que tenía guardado. Si es de otra empresa, la app borra antes los SMS pendientes.
 - Otro teléfono puede leer el código y recibe el mismo token. Sirve para reemplazar un teléfono. Si el anterior sigue encendido, los dos envían como el mismo dispositivo, y al deshabilitarlo se detienen ambos.
 
 ### Paso 7. Ver la lista
@@ -649,7 +649,7 @@ Respuesta `204`. Si ese teléfono intenta enviar después, su token ya no existe
 - `POST /sms-devices/link` es el único endpoint nuevo sin autenticación.
 - Ni el token ni el código se escriben en los registros (logs).
 
-**Se parte de cero:** no queda nada del mecanismo anterior ni compatibilidad con él. La app actual no podrá enviar SMS hasta que se actualice en la otra sesión.
+**Se parte de cero:** no queda nada del mecanismo anterior ni compatibilidad con él. La versión anterior de la app no puede enviar SMS; hay que instalar la nueva.
 
 ## 7. Cambios en el frontend
 
@@ -710,55 +710,61 @@ Se usan «Activo» e «Inactivo» porque son las etiquetas de todas las demás l
 
 Al editar un dispositivo aún sin vincular se envía `isEnabled: true`. El API lo ignora, pero así, si el teléfono se vinculó después de cargar la lista, guardar la descripción no lo deshabilita.
 
-## 8. App Android (para otra sesión)
+## 8. App Android
 
-No se toca en esta etapa. Lo que tendrá que hacer:
+### Entrada a la configuración
 
-- **Entrada a la configuración:** se elimina la pantalla del PIN fijo. En su lugar, una pantalla pide leer el QR o escribir el código **y la dirección del API**. Es la misma para la primera vinculación y para las siguientes entradas.
-- **Al recibir la respuesta:** guardar dirección, ID del dispositivo, ID de la empresa, token y estado, reemplazando lo anterior, y abrir la configuración.
-- **Configuración:** desaparece la clave de API. Se mantiene el botón de guardar para lo editable:
+- Una pantalla pide leer el QR o escribir el código **y la dirección del API**. Es la misma para la primera vinculación y para las siguientes entradas. Ya no hay PIN.
+- **QR:** lo lee la propia app con la cámara, sin Google Play. Si se niega el permiso, se puede escribir el código.
+- **Código escrito:** la dirección aparece con la última guardada y se puede cambiar. Solo se acepta `https`.
+- **Al recibir la respuesta:** la app reemplaza la dirección, el ID del dispositivo, el ID de la empresa, el token y el estado, y abre la configuración. Los minutos de reintento y el interruptor no cambian.
+- **Sin conexión no se puede entrar**, porque el código se valida en el API. El envío de SMS no depende de esa pantalla.
+- **Límite de intentos:** tras 4 códigos rechazados hay que esperar 10 minutos. Cuenta cualquier respuesta `404`, no las fallas de conexión ni otros errores. El contador vuelve a cero al vincular o al cumplirse la espera, y cerrar la app no lo borra.
+- **Sesión:** la configuración nunca se cierra mientras se vean las pantallas de la app. Al dejar de verlas empiezan a contar 10 minutos. Si se vuelve antes, se entra sin código y el tiempo se reinicia; si se vuelve después, se pide otro. Vale igual si la app se cerró. Solo se comparan marcas de tiempo; no queda nada corriendo.
+
+### Configuración
 
 | Dato | En pantalla |
 |---|---|
+| Interruptor «Recibir y enviar mensajes» | Editable |
+| Estado en Buslogix | Visible, no editable: «Habilitado» o «Deshabilitado» |
 | Dirección del API | Editable |
 | Minutos de reintento | Editable; 3 por defecto |
 | ID de la empresa | Visible, no editable |
 | ID del dispositivo | Visible, no editable |
 | Token | No se muestra, ni siquiera oculto con puntos |
 
-- **Al generar acceso otra vez:** la dirección se reemplaza por la del QR o la escrita a mano. Los minutos de reintento no cambian.
-- **Mensajes guardados:** ver y eliminar mensajes sigue igual.
-- **Permisos de Android:** los botones para conceder el permiso de SMS, el de notificaciones y la exclusión de batería deben quedarse; sin ellos la app no funciona.
-- **Activación:** solo puede enviar un teléfono vinculado y habilitado (P24).
-- **Dirección:** se mantiene la regla de aceptar solo `https`.
-- **Envío:** mandar `X-Sms-Device-Id` y `X-Sms-Device-Token` en lugar de `X-Api-Key`, quitar `companyId` del cuerpo y leer el cuerpo de la respuesta; hoy solo lee el código HTTP. Resultado nuevo, «detenido», además de aceptado, rechazado y sin conexión.
-- **Al recibir el código de detención:** apagar el receptor de SMS, el servicio y los trabajos en cola, borrar los SMS pendientes y explicar el motivo en pantalla. `ActivationController.disable()` ya hace todo menos el aviso.
-- **Sin conexión no se puede entrar:** el código se valida en el API, así que sin internet o con el API caído no se abre la configuración. El envío de SMS no depende de esa pantalla.
-- **Límite de intentos, solo en la app:** tras 4 intentos fallidos de vinculación hay que esperar 10 minutos para volver a intentar. Cuentan los códigos que el API rechaza, no las fallas de conexión. El contador vuelve a cero al vincular o al cumplirse la espera, y se guarda localmente para que cerrar la app no lo borre.
-- **Sesión de 10 minutos:** al entrar con un código, la app guarda localmente la hora. Durante 10 minutos se puede salir y volver a la configuración sin otro código. Al cumplirse, se cierra y pide uno nuevo, aunque se esté usando. El tiempo cuenta desde la entrada y no se alarga con el uso. Hoy se bloquea cada vez que se sale.
-- **Escaneo:** la app no tiene hoy cámara ni lector de QR; hay que agregar una librería (P13).
+- **Guardar configuración** aplica lo editado, también el interruptor.
+- **Actualizar con un código** trae otra vez los datos del sistema. Cancelar vuelve a la configuración.
+- Se mantienen los botones para conceder el permiso de SMS, el de notificaciones y la exclusión de batería, y la pantalla para ver y eliminar los mensajes guardados.
+
+### Envío y detención
+
+Para recibir y enviar hacen falta **dos condiciones independientes**: el dispositivo habilitado en el sistema y el interruptor encendido en la app.
+
+- **Primera vez:** vincular no activa nada. La persona concede los permisos, enciende el interruptor y guarda.
+- **Envío:** cada SMS lleva `X-Sms-Device-Id` y `X-Sms-Device-Token`, sin el ID de la empresa.
+- **Detención:** con el `403` y `SMS_DEVICE_STOPPED`, la app deja de recibir y enviar, borra los SMS pendientes y muestra «Deshabilitado». El interruptor no cambia. Pasa lo mismo si al enviar un código el API responde `isEnabled: false`.
+- **Reanudar:** se habilita el dispositivo en el frontend, se pulsa **Generar acceso** y se usa el código en la app. Si el interruptor estaba encendido, se reanuda sola.
+- **Respuestas atrasadas:** si llega una detención de una vinculación que ya se reemplazó, no detiene la nueva.
+- **Cambio de empresa:** al vincular a otra empresa se borran los SMS pendientes. Si es otro dispositivo de la misma empresa, se conservan y se envían.
+- **Actualización desde la versión anterior:** se borra una sola vez todo lo guardado (configuración, clave y SMS pendientes), y hay que vincular el teléfono.
+
+### Qué se comprobó
+
+Con respuestas simuladas del backend, sin teléfono: las dos condiciones de envío, los códigos `202`, `403` y `500`, la detención y sus respuestas atrasadas, el cambio de empresa, los 4 intentos y la espera, la sesión, los datos del QR y el recorrido de las pantallas.
+
+Falta comprobar en un teléfono: leer un QR real con la cámara, el permiso de cámara concedido y negado, y la llegada de un SMS real. Los casos están en [pendientes.md](pendientes.md#36-app-android).
 
 ## 9. Documentos actualizados
 
 - `decisiones.md`: «Hay una sola clave de SMS para todas las empresas» y «Las claves de los 7 servicios…» se reemplazaron por las decisiones nuevas.
 - `documentacion-backend.md`: secciones 4.2, 4.3, 4.4, 5.12, 7.2, 10, 11 (punto 8) y 12. Incluye los datos iniciales de la sección 4.
-- `pendientes.md`: la adaptación de la app Android, cómo simular un SMS y los casos AND-02, AND-04 y AND-05.
+- `pendientes.md`: cómo simular un SMS y los casos de la app Android.
 
 ## 10. Decisiones pendientes
 
-### Base de datos, API y frontend
-
 Ninguna.
-
-### Solo de la app Android
-
-Se responden al final; no bloquean esta etapa.
-
-| # | Decisión | Opciones | Recomendación |
-|---|---|---|---|
-| **P13** | ¿Con qué se lee el QR? | a) Lector de Google: sin permiso de cámara, pero exige Google Play Services. b) Librería incluida en la app: funciona en cualquier teléfono, pero pide permiso de cámara. | Depende de si todos los teléfonos tienen Google Play. |
-| **P16** | Al vincular, ¿la app empieza a enviar sola? | a) Sí, si ya tiene el permiso de SMS. b) No, hay que activarla. | a) Son menos pasos. |
-| **P24** | ¿El interruptor de recibir y enviar se conserva en la configuración de la app? | a) No, solo se controla desde el frontend. b) Sí, se conserva en la app. | a) Es coherente con el control a distancia. |
 
 ## 11. Decisiones tomadas
 
@@ -768,15 +774,15 @@ Se responden al final; no bloquean esta etapa.
 | **P12** | 2026-12-29 | Al detenerse la app se borran los SMS pendientes, como hoy al desactivarla. |
 | — | 2026-12-29 | El código de 10 dígitos se genera una vez y se identifica completo. No importa que no se pueda separar en partes. |
 | — | 2026-12-29 | Se acepta que la detención ocurra en el siguiente intento de envío y no al instante. |
-| — | 2026-12-29 | Esta etapa abarca base de datos, API y frontend. La app Android solo se documenta y se cambia en otra sesión. |
+| — | 2026-12-29 | La base de datos, el API y el frontend se cambian primero. La app Android se adapta después, en otra sesión. |
 | — | 2026-12-29 | El mismo mecanismo del código reemplaza al PIN fijo para entrar a la configuración de la app. |
 | **P5** | 2026-12-29 | Para un dispositivo ya creado se genera otro código, con otros 3 minutos. El token y el estado no cambian, y el API devuelve los existentes. La primera vez la acción se llama **Vincular dispositivo**; una vez vinculado, **Generar acceso**. |
 | **P11** | 2026-12-29 | El QR lleva el código y la dirección del API, que sale de una tabla nueva de configuración global. Sin QR, la dirección se escribe a mano en la app. |
 | — | 2026-12-29 | En la configuración de la app solo se editan la dirección del API y los minutos de reintento. El ID de la empresa y el del dispositivo solo se ven. El token nunca se muestra. Los mensajes guardados siguen igual. |
 | **P2** | 2026-12-29 | La descripción admite hasta 50 caracteres y se puede repetir entre dispositivos. |
 | **P3** | 2026-12-29 | La app se detiene al recibir un 403 con el código propio `SMS_DEVICE_STOPPED` en el cuerpo. |
-| **P25** | 2026-12-29 | La entrada a la configuración de la app dura 10 minutos, controlados localmente. Al cumplirse se pide otro código. |
-| **P4** | 2026-12-29 | El API no limita los intentos de vinculación. La app sí, localmente: 4 intentos fallidos y 10 minutos de espera. Cuentan los códigos que el API rechaza, no las fallas de conexión, y cerrar la app no reinicia la cuenta. |
+| **P25** | 2026-12-29 | La configuración no se cierra mientras se vean las pantallas de la app. Los 10 minutos empiezan al dejar de verlas; si se vuelve antes, se entra sin código y el tiempo se reinicia. Se controla localmente con marcas de tiempo, sin nada corriendo de fondo. |
+| **P4** | 2026-12-29 | El API no limita los intentos de vinculación. La app sí, localmente: 4 intentos fallidos y 10 minutos de espera. Cuenta cualquier respuesta `404`, no las fallas de conexión ni otros errores, y cerrar la app no reinicia la cuenta. |
 | **P18** | 2026-12-29 | Se guarda en el dispositivo la fecha y la hora del último SMS que llegó, aunque se haya rechazado, y se muestra en la lista del frontend. No se guarda la fecha de vinculación. |
 | **P6** | 2026-12-29 | El código temporal sirve una sola vez: se borra al usarlo. |
 | **P7** | 2026-12-29 | Con cada SMS la app envía el ID del dispositivo y su token. No envía el ID de la empresa. |
@@ -798,6 +804,15 @@ Se responden al final; no bloquean esta etapa.
 | — | 2026-12-29 | El token no tiene que ser único: siempre se valida junto con el ID del dispositivo. Solo el código temporal es único. |
 | — | 2026-12-29 | Si los 5 intentos de generar el código chocan, el API responde `503` con un mensaje claro y no guarda nada. |
 | — | 2026-12-29 | En inglés, todo se nombra «SMS device» y no solo «device»: tabla, procedimientos, archivos, clases, endpoints, encabezados, permiso y código de detención. |
+| **P13** | 2026-12-29 | El QR se lee con una librería incluida en la app y una pantalla de cámara propia, para que funcione en cualquier teléfono, sin Google Play. Si se niega el permiso de cámara, siempre se puede escribir el código. |
+| **P16** | 2026-12-29 | Vincular no activa nada: guarda los datos y abre la configuración. La persona concede los permisos y el envío empieza al pulsar **Guardar configuración** con el interruptor encendido. |
+| **P24** | 2026-12-29 | El interruptor «Recibir y enviar mensajes» se conserva. Es independiente del estado del dispositivo en el sistema, y para enviar hacen falta los dos. |
+| — | 2026-12-29 | Una detención no mueve el interruptor. Tras habilitar el dispositivo y usar **Generar acceso**, la app se reanuda sola si estaba encendido. |
+| — | 2026-12-29 | La detención solo se ve en la configuración, como «Habilitado» o «Deshabilitado». No hay notificación ni aviso en la pantalla de acceso. |
+| — | 2026-12-29 | Al vincular el teléfono a otra empresa se borran los SMS pendientes. Si es otro dispositivo de la misma empresa, se conservan y se envían. |
+| — | 2026-12-29 | La configuración tiene la opción «Actualizar con un código» para traer otra vez los datos sin esperar a que se cierre la sesión. Cancelar vuelve a la configuración. |
+| — | 2026-12-29 | Al escribir el código a mano, la dirección aparece con la última guardada y se puede cambiar. |
+| — | 2026-12-29 | Al actualizar desde la versión anterior de la app se borra todo lo que tenía guardado. |
 
 ## 12. Reglas de desarrollo
 
@@ -844,7 +859,7 @@ En cada etapa:
 
 ### Pruebas
 
-La app Android no se toca, así que sus mensajes se simulan llamando al API directamente. Cada punto se prueba en cuanto existe la etapa que lo permite y se repite en las pruebas de integración siguientes.
+Estas pruebas se hicieron antes de adaptar la app Android, así que sus mensajes se simularon llamando al API directamente. Las de la app están en la [sección 8](#8-app-android). Cada punto se prueba en cuanto existe la etapa que lo permite y se repite en las pruebas de integración siguientes.
 
 - [x] Crear un dispositivo: el código empieza con empresa e ID, tiene 10 dígitos y vence a los 3 minutos.
 - [x] El QR contiene la dirección y el código correctos.

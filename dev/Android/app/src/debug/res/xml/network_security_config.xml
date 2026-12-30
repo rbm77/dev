@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <debug-overrides>
+        <trust-anchors>
+            <!-- Se renueva cada año: dotnet dev-certs https (export en formato PEM, sin clave). -->
+            <certificates src="@raw/dev_certificate" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

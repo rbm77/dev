@@ -35,7 +35,6 @@ private fun text(size: Int, lineHeight: Int, weight: FontWeight) = TextStyle(
 
 // Red Hat Display en los títulos y Red Hat Text en el resto. Nada por debajo de 12.
 val Typography = Typography(
-    headlineMedium = text(32, 40, FontWeight.Normal), // números del teclado del PIN
     headlineSmall = display(24, 32, FontWeight.Bold),
     titleLarge = display(20, 28, FontWeight.Bold),
     titleMedium = display(18, 24, FontWeight.SemiBold),

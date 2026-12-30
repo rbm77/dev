@@ -18,6 +18,7 @@ val TerracottaMuted = Color(0xFFEBD6CA)
 
 // Colores de estado: solo para etiquetas y avisos, siempre con texto.
 val Success = Color(0xFF2B6440)
+val SuccessMuted = Color(0xFFE2EEE1)
 val Warning = Color(0xFF765000)
 val WarningMuted = Color(0xFFFAEAC0)
 val Danger = Color(0xFFA3163A)

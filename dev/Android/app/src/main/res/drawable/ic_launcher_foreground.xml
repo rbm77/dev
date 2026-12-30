@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Borde de un globo de mensaje redondo con un bus, en marfil. Es el ícono de la app y el logo del PIN.
+  Borde de un globo de mensaje redondo con un bus, en marfil. Es el ícono de la app y el logo de la pantalla de acceso.
   Va sobre fondo terracota. El parabrisas y los faros son huecos (evenOdd), así también sirve como ícono monocromo.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

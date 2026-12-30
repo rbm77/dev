@@ -11,32 +11,31 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -44,7 +43,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,22 +51,29 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.bmcode.smsbridge.R
 import com.bmcode.smsbridge.domain.ActivationResult
+import com.bmcode.smsbridge.ui.theme.Danger
+import com.bmcode.smsbridge.ui.theme.DangerMuted
+import com.bmcode.smsbridge.ui.theme.Ivory
 import com.bmcode.smsbridge.ui.theme.Success
+import com.bmcode.smsbridge.ui.theme.SuccessMuted
+import com.bmcode.smsbridge.ui.theme.TerracottaDark
+import com.bmcode.smsbridge.ui.theme.WarmGray
 import com.bmcode.smsbridge.ui.theme.Warning
+import com.bmcode.smsbridge.ui.theme.WarningMuted
 import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onOpenMessages: () -> Unit,
+    onRequestCode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
@@ -77,12 +82,11 @@ fun SettingsScreen(
     val connectionSection = remember { BringIntoViewRequester() }
     val snackbarHostState = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.settings_saved)
-    val invalidSettingsMessage = stringResource(R.string.enable_error_settings)
+    val notLinkedMessage = stringResource(R.string.enable_error_not_linked)
     val missingPermissionMessage = stringResource(R.string.enable_error_permission)
 
     var hasSmsPermission by remember { mutableStateOf(isSmsPermissionGranted(context)) }
     var ignoringBattery by remember { mutableStateOf(isIgnoringBatteryOptimizations(context)) }
-    var showApiKey by rememberSaveable { mutableStateOf(false) }
 
     val smsPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -115,7 +119,7 @@ fun SettingsScreen(
         val error = state.enableError
         if (error != null) {
             val message = when (error) {
-                ActivationResult.InvalidSettings -> invalidSettingsMessage
+                ActivationResult.NotLinked -> notLinkedMessage
                 ActivationResult.MissingPermission -> missingPermissionMessage
                 ActivationResult.Enabled -> null
             }
@@ -124,6 +128,64 @@ fun SettingsScreen(
         }
     }
 
+    SettingsContent(
+        state = state,
+        permissions = SettingsPermissions(
+            sms = hasSmsPermission,
+            notifications = hasNotificationPermission,
+            battery = ignoringBattery,
+        ),
+        snackbarHostState = snackbarHostState,
+        connectionSection = connectionSection,
+        onEnabledToggled = viewModel::onEnabledToggled,
+        onFieldChanged = viewModel::onFieldChanged,
+        onSave = {
+            viewModel.save()
+            // Guardar está siempre a mano: si falla un campo, se sube hasta mostrarlo.
+            if (viewModel.state.value.errors.isNotEmpty()) {
+                scope.launch { connectionSection.bringIntoView() }
+            }
+        },
+        onGrantSms = { smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS) },
+        onGrantNotifications = {
+            // En versiones anteriores a Android 13 no existe este permiso y siempre figura como concedido.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
+        onExcludeBattery = {
+            batteryLauncher.launch(
+                Intent(
+                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:${context.packageName}"),
+                )
+            )
+        },
+        onRequestCode = onRequestCode,
+        onOpenMessages = onOpenMessages,
+        modifier = modifier,
+    )
+}
+
+data class SettingsPermissions(val sms: Boolean, val notifications: Boolean, val battery: Boolean)
+
+/** Solo el dibujo de la pantalla, sin permisos ni datos reales. */
+@Composable
+fun SettingsContent(
+    state: SettingsFormState,
+    permissions: SettingsPermissions,
+    snackbarHostState: SnackbarHostState,
+    connectionSection: BringIntoViewRequester,
+    onEnabledToggled: (Boolean) -> Unit,
+    onFieldChanged: (SettingsField, String) -> Unit,
+    onSave: () -> Unit,
+    onGrantSms: () -> Unit,
+    onGrantNotifications: () -> Unit,
+    onExcludeBattery: () -> Unit,
+    onRequestCode: () -> Unit,
+    onOpenMessages: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Scaffold(
         // El teclado empuja toda la pantalla, así Guardar queda visible también al escribir.
         modifier = modifier
@@ -131,15 +193,7 @@ fun SettingsScreen(
             .imePadding(),
         topBar = { AppTopBar(title = stringResource(R.string.settings_title)) },
         bottomBar = {
-            SaveBar(
-                onSave = {
-                    viewModel.save()
-                    // Guardar está siempre a mano: si falla un campo, se sube hasta mostrarlo.
-                    if (viewModel.state.value.errors.isNotEmpty()) {
-                        scope.launch { connectionSection.bringIntoView() }
-                    }
-                },
-            )
+            BottomActionBar { PrimaryButton(stringResource(R.string.action_save), onSave) }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
@@ -148,14 +202,11 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SectionCard(title = stringResource(R.string.section_status)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -165,20 +216,14 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.bodyLarge,
                         )
                         Text(
-                            text = if (state.enabled) {
-                                stringResource(R.string.status_active)
-                            } else {
-                                stringResource(R.string.status_inactive)
-                            },
+                            text = stringResource(
+                                if (state.enabled) R.string.status_active else R.string.status_inactive
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (state.enabled) {
-                                Success
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
+                            color = if (state.enabled) Success else MaterialTheme.colorScheme.onSurface,
                         )
                     }
-                    SoftSwitch(checked = state.enabled, onCheckedChange = viewModel::onEnabledToggled)
+                    SoftSwitch(checked = state.enabled, onCheckedChange = onEnabledToggled)
                 }
                 if (state.enabled != state.appliedEnabled) {
                     Text(
@@ -189,6 +234,27 @@ fun SettingsScreen(
                 }
             }
 
+            SectionCard(title = stringResource(R.string.section_device), bottomPadding = 4.dp) {
+                InfoRow(stringResource(R.string.device_state)) { DeviceStateBadge(state.deviceEnabled) }
+                InfoRow(stringResource(R.string.field_sms_device_id)) { InfoValue(state.smsDeviceId) }
+                InfoRow(stringResource(R.string.field_company_id)) { InfoValue(state.companyId) }
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    TextButton(
+                        onClick = onRequestCode,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        shape = MaterialTheme.shapes.small,
+                        colors = ButtonDefaults.textButtonColors(contentColor = TerracottaDark),
+                        contentPadding = PaddingValues(0.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.action_request_code),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            }
+
             SectionCard(
                 title = stringResource(R.string.section_connection),
                 modifier = Modifier.bringIntoViewRequester(connectionSection),
@@ -196,63 +262,17 @@ fun SettingsScreen(
                 FormField(
                     label = stringResource(R.string.field_url),
                     value = state.url,
-                    onValueChange = { viewModel.onFieldChanged(SettingsField.URL, it) },
-                    errorText = if (SettingsField.URL in state.errors) {
-                        stringResource(R.string.error_url)
-                    } else {
-                        null
-                    },
+                    onValueChange = { onFieldChanged(SettingsField.URL, it) },
+                    errorText = if (SettingsField.URL in state.errors) stringResource(R.string.error_url) else null,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Uri,
                         imeAction = ImeAction.Next,
                     ),
                 )
-
-                FormField(
-                    label = stringResource(R.string.field_api_key),
-                    value = state.apiKey,
-                    onValueChange = { viewModel.onFieldChanged(SettingsField.API_KEY, it) },
-                    errorText = if (SettingsField.API_KEY in state.errors) {
-                        stringResource(R.string.error_api_key)
-                    } else {
-                        null
-                    },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    visualTransformation = if (showApiKey) {
-                        VisualTransformation.None
-                    } else {
-                        PasswordVisualTransformation()
-                    },
-                    trailingIcon = {
-                        AppIconButton(
-                            icon = if (showApiKey) R.drawable.ic_eye_off else R.drawable.ic_eye,
-                            description = stringResource(
-                                if (showApiKey) R.string.hide_api_key else R.string.show_api_key
-                            ),
-                            onClick = { showApiKey = !showApiKey },
-                        )
-                    },
-                )
-
-                FormField(
-                    label = stringResource(R.string.field_company_id),
-                    value = state.companyId,
-                    onValueChange = { viewModel.onFieldChanged(SettingsField.COMPANY_ID, it) },
-                    errorText = if (SettingsField.COMPANY_ID in state.errors) {
-                        stringResource(R.string.error_company_id)
-                    } else {
-                        null
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Next,
-                    ),
-                )
-
                 FormField(
                     label = stringResource(R.string.field_retry_minutes),
                     value = state.retryMinutes,
-                    onValueChange = { viewModel.onFieldChanged(SettingsField.RETRY_MINUTES, it) },
+                    onValueChange = { onFieldChanged(SettingsField.RETRY_MINUTES, it) },
                     errorText = if (SettingsField.RETRY_MINUTES in state.errors) {
                         stringResource(R.string.error_retry_minutes)
                     } else {
@@ -266,58 +286,29 @@ fun SettingsScreen(
             }
 
             SectionCard(title = stringResource(R.string.section_permissions)) {
-                StatusLine(
+                PermissionItem(
                     title = stringResource(R.string.sms_permission_title),
-                    ok = hasSmsPermission,
-                    okText = stringResource(R.string.status_granted),
-                    missingText = stringResource(R.string.status_missing),
+                    granted = permissions.sms,
+                    missingText = stringResource(R.string.sms_missing),
+                    actionText = stringResource(R.string.action_grant_sms),
+                    onGrant = onGrantSms,
                 )
-                if (!hasSmsPermission) {
-                    SecondaryButton(
-                        text = stringResource(R.string.action_grant_sms),
-                        onClick = { smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    StatusLine(
-                        title = stringResource(R.string.notification_permission_title),
-                        ok = hasNotificationPermission,
-                        okText = stringResource(R.string.status_granted),
-                        missingText = stringResource(R.string.notification_missing),
-                    )
-                    if (!hasNotificationPermission) {
-                        SecondaryButton(
-                            text = stringResource(R.string.action_grant_notifications),
-                            onClick = {
-                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-            }
-
-            SectionCard(title = stringResource(R.string.section_battery)) {
-                StatusLine(
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                PermissionItem(
+                    title = stringResource(R.string.notification_permission_title),
+                    granted = permissions.notifications,
+                    missingText = stringResource(R.string.notification_missing),
+                    actionText = stringResource(R.string.action_grant_notifications),
+                    onGrant = onGrantNotifications,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                PermissionItem(
                     title = stringResource(R.string.battery_title),
-                    ok = ignoringBattery,
-                    okText = stringResource(R.string.battery_excluded),
-                    missingText = stringResource(R.string.battery_not_excluded),
+                    granted = permissions.battery,
+                    missingText = stringResource(R.string.battery_missing),
+                    actionText = stringResource(R.string.action_exclude_battery),
+                    onGrant = onExcludeBattery,
                 )
-                if (!ignoringBattery) {
-                    SecondaryButton(
-                        text = stringResource(R.string.action_exclude_battery),
-                        onClick = {
-                            val intent = Intent(
-                                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                Uri.parse("package:${context.packageName}"),
-                            )
-                            batteryLauncher.launch(intent)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
             }
 
             SecondaryButton(
@@ -329,29 +320,11 @@ fun SettingsScreen(
     }
 }
 
-/** Barra fija con la única acción principal de la pantalla. */
-@Composable
-private fun SaveBar(onSave: () -> Unit) {
-    Column(modifier = Modifier.background(Color.White)) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Button(
-            onClick = onSave,
-            modifier = Modifier
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-            shape = MaterialTheme.shapes.small,
-        ) {
-            Text(stringResource(R.string.action_save))
-        }
-    }
-}
-
 @Composable
 private fun SectionCard(
     title: String,
     modifier: Modifier = Modifier,
+    bottomPadding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
@@ -360,7 +333,7 @@ private fun SectionCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomPadding),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
@@ -373,44 +346,73 @@ private fun SectionCard(
     }
 }
 
+/** Dato de solo lectura: el nombre a la izquierda y el valor a la derecha. */
 @Composable
-private fun FormField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    errorText: String?,
-    keyboardOptions: KeyboardOptions,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    trailingIcon: (@Composable () -> Unit)? = null,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        isError = errorText != null,
-        supportingText = if (errorText != null) {
-            { Text(errorText) }
-        } else {
-            null
-        },
-        singleLine = true,
-        keyboardOptions = keyboardOptions,
-        visualTransformation = visualTransformation,
-        trailingIcon = trailingIcon,
-        shape = MaterialTheme.shapes.small,
-        modifier = Modifier.fillMaxWidth(),
-    )
+private fun InfoRow(label: String, value: @Composable () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        value()
+    }
 }
 
 @Composable
-private fun StatusLine(title: String, ok: Boolean, okText: String, missingText: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = title, style = MaterialTheme.typography.bodyLarge)
-        Text(
-            text = if (ok) okText else missingText,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (ok) Success else MaterialTheme.colorScheme.error,
-        )
+private fun InfoValue(value: Long?) {
+    Text(
+        text = value?.toString() ?: stringResource(R.string.value_not_linked),
+        style = MaterialTheme.typography.labelLarge,
+    )
+}
+
+/** Si el dispositivo está habilitado en Buslogix. Es independiente del interruptor de la app. */
+@Composable
+private fun DeviceStateBadge(enabled: Boolean?) {
+    when (enabled) {
+        true -> StatusBadge(stringResource(R.string.device_enabled), Success, SuccessMuted)
+        false -> StatusBadge(stringResource(R.string.device_disabled), Danger, DangerMuted)
+        null -> StatusBadge(stringResource(R.string.value_not_linked), WarmGray, Ivory)
+    }
+}
+
+/** Un permiso con su estado. Si falta, explica la consecuencia y ofrece concederlo. */
+@Composable
+private fun PermissionItem(
+    title: String,
+    granted: Boolean,
+    missingText: String,
+    actionText: String,
+    onGrant: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            if (!granted) {
+                Text(
+                    text = missingText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (granted) {
+            StatusBadge(stringResource(R.string.status_granted), Success, SuccessMuted)
+        } else {
+            StatusBadge(stringResource(R.string.status_missing), Warning, WarningMuted)
+        }
+    }
+    if (!granted) {
+        SecondaryButton(text = actionText, onClick = onGrant, modifier = Modifier.fillMaxWidth())
     }
 }
 

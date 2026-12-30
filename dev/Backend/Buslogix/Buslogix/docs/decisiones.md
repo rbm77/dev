@@ -52,9 +52,13 @@ Las decisiones se tomaron entre el 23 y el 29 de diciembre de 2026.
 
 - **Cada teléfono tiene su propio token y la empresa sale del dispositivo SMS.** Un teléfono no puede enviar avisos a nombre de otra empresa y se puede detener sin afectar a los demás. No hay una clave común.
 - **El token se guarda en texto plano y nunca llega al navegador.** No tiene que ser único, porque siempre se valida junto con el ID del dispositivo SMS.
-- **El código para vincular dura 3 minutos y sirve una sola vez.** El API no limita los intentos; el límite estará en la app.
+- **El código para vincular dura 3 minutos y sirve una sola vez.** El API no limita los intentos; la app sí: tras 4 códigos rechazados hay que esperar 10 minutos.
 - **Otro teléfono puede usar el código de un dispositivo ya vinculado** y recibe el mismo token. Sirve para reemplazar un teléfono.
 - **Un teléfono deshabilitado se detiene en su siguiente envío, no al instante.** Al habilitarlo de nuevo hay que usar **Generar acceso** para que se reanude.
+- **La app envía solo si el dispositivo está habilitado en el sistema y su interruptor está encendido.** Son independientes: detener el dispositivo no mueve el interruptor, y vincular el teléfono no lo activa.
+- **Al vincular un teléfono a otra empresa se borran sus SMS pendientes**, para que no lleguen a la empresa equivocada.
+- **La app lee el QR con una librería propia**, sin depender de Google Play, para que funcione en cualquier teléfono.
+- **La configuración de la app se abre con un código y no se cierra mientras se esté viendo.** Los 10 minutos cuentan desde que se deja de ver.
 - **La fecha del último SMS también cuenta los rechazados.** Si sigue avanzando en un dispositivo deshabilitado, ese teléfono no se detuvo.
 - **La dirección del API se cambia directamente en la base de datos.** No hay pantalla.
 - **Un SMS de una empresa inactiva se descarta**, pero se responde 202 para que el teléfono no lo reintente ni se detenga. El log no guarda el texto del SMS.

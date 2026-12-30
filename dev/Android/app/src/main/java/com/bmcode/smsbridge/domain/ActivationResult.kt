@@ -4,8 +4,8 @@ package com.bmcode.smsbridge.domain
 sealed interface ActivationResult {
     data object Enabled : ActivationResult
 
-    /** Falta URL https, API Key, companyId o minutos de reintento válidos. */
-    data object InvalidSettings : ActivationResult
+    /** El teléfono no está vinculado con un dispositivo del sistema. */
+    data object NotLinked : ActivationResult
 
     /** Falta el permiso para recibir SMS. */
     data object MissingPermission : ActivationResult

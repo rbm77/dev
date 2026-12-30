@@ -19,14 +19,17 @@ class SendSmsWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val attempt = inputData.getInt(KEY_ATTEMPT, FIRST_ATTEMPT)
 
         val container = (applicationContext as SmsBridgeApp).container
-        // Con la app desactivada no se llama a la API, aunque el trabajo siga en cola.
-        if (!container.settingsRepository.isEnabled()) return Result.success()
+        // Con la app desactivada o detenida no se llama a la API, aunque el trabajo siga en cola.
+        if (!container.settingsRepository.canSend()) return Result.success()
         val repository = container.pendingSmsRepository
-        val sms = repository.get(id) ?: return Result.success()
+        // Los datos se leen antes que el SMS: si el teléfono cambia de empresa entre las dos
+        // lecturas, el SMS ya estará borrado y no sale con los datos de la otra.
         val settings = container.settingsRepository.load()
+        val link = settings.link ?: return Result.success()
+        val sms = repository.get(id) ?: return Result.success()
 
         val result = try {
-            container.smsApiClient.send(settings, sms.text)
+            container.smsApiClient.send(settings.apiUrl, link, sms.text)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -42,6 +45,11 @@ class SendSmsWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
             // Sin conexión: el mensaje queda intacto y no cuenta como intento.
             SendResult.NoConnection -> Result.retry()
+
+            // Al detenerse se borran todos los SMS pendientes, también este. Si mientras tanto el
+            // teléfono se volvió a vincular, el SMS se envía con los datos nuevos.
+            SendResult.Stopped ->
+                if (container.activation.onDeviceStopped(link)) Result.success() else Result.retry()
 
             SendResult.Rejected -> {
                 if (attempt == FIRST_ATTEMPT) {

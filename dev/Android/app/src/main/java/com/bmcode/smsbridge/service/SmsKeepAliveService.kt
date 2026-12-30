@@ -32,7 +32,7 @@ class SmsKeepAliveService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val app = applicationContext as SmsBridgeApp
         // Si se desactivó mientras el sistema lo reiniciaba, no se queda colgado.
-        if (!app.container.settingsRepository.isEnabled()) {
+        if (!app.container.settingsRepository.canSend()) {
             stopSelf()
             return START_NOT_STICKY
         }

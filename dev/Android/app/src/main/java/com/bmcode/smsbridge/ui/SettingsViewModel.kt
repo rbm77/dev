@@ -1,19 +1,25 @@
 package com.bmcode.smsbridge.ui
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.bmcode.smsbridge.ActivationController
 import com.bmcode.smsbridge.data.SettingsRepository
 import com.bmcode.smsbridge.domain.ActivationResult
 import com.bmcode.smsbridge.domain.AppSettings
+import com.bmcode.smsbridge.domain.SmsDeviceLink
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class SettingsFormState(
     val url: String = "",
-    val apiKey: String = "",
-    val companyId: String = "",
     val retryMinutes: String = "",
+    /** Solo lectura. Null mientras el teléfono no esté vinculado. */
+    val companyId: Long? = null,
+    val smsDeviceId: Long? = null,
+    /** Si está habilitado en Buslogix, según la última respuesta del API. No depende del interruptor. */
+    val deviceEnabled: Boolean? = null,
     val errors: Set<SettingsField> = emptySet(),
     val saved: Boolean = false,
     /** Valor del interruptor en el formulario. Se aplica al guardar. */
@@ -23,27 +29,43 @@ data class SettingsFormState(
     val enableError: ActivationResult? = null,
 )
 
-enum class SettingsField { URL, API_KEY, COMPANY_ID, RETRY_MINUTES }
+enum class SettingsField { URL, RETRY_MINUTES }
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val activation: ActivationController,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(
-        settingsRepository.load().toFormState().copy(
-            enabled = activation.isEnabled(),
-            appliedEnabled = activation.isEnabled(),
-        )
-    )
+    private val _state = MutableStateFlow(savedState())
     val state: StateFlow<SettingsFormState> = _state.asStateFlow()
+
+    init {
+        // El sistema puede detener el dispositivo con la pantalla abierta. Lo escrito sin guardar no se toca.
+        viewModelScope.launch {
+            settingsRepository.changes.collect { _state.value = _state.value.withLink(it.link) }
+        }
+    }
+
+    /**
+     * El teléfono se vinculó con otro código. [keepEdits] conserva los minutos y el interruptor
+     * sin guardar; la dirección siempre es la del código.
+     */
+    fun onLinked(keepEdits: Boolean) {
+        val saved = savedState()
+        _state.value = if (keepEdits) {
+            _state.value.withLink(settingsRepository.load().link).copy(
+                url = saved.url,
+                errors = _state.value.errors - SettingsField.URL,
+            )
+        } else {
+            saved
+        }
+    }
 
     fun onFieldChanged(field: SettingsField, value: String) {
         val current = _state.value
         val updated = when (field) {
             SettingsField.URL -> current.copy(url = value)
-            SettingsField.API_KEY -> current.copy(apiKey = value)
-            SettingsField.COMPANY_ID -> current.copy(companyId = value)
             SettingsField.RETRY_MINUTES -> current.copy(retryMinutes = value)
         }
         _state.value = updated.copy(errors = current.errors - field, saved = false)
@@ -56,24 +78,20 @@ class SettingsViewModel(
 
     /**
      * Guarda la configuración y aplica el interruptor.
-     * Activar exige configuración válida y permiso de SMS. Si falla, la app queda desactivada y se indica el motivo.
+     * Activar exige un teléfono vinculado y el permiso de SMS. Si falla, la app queda desactivada y se indica el motivo.
      */
     fun save() {
-        val current = _state.value
-        val errors = validate(current)
-        if (errors.isNotEmpty()) {
-            _state.value = current.copy(errors = errors, saved = false)
+        val form = _state.value
+        val apiUrl = AppSettings.normalizeApiUrl(form.url)
+        val errors = validate(form)
+        if (apiUrl == null || errors.isNotEmpty()) {
+            _state.value = form.copy(errors = errors, saved = false)
             return
         }
 
-        settingsRepository.save(
-            AppSettings(
-                url = current.url.trim(),
-                apiKey = current.apiKey.trim(),
-                companyId = current.companyId.trim().toLong(),
-                retryMinutes = current.retryMinutes.trim().toInt(),
-            )
-        )
+        settingsRepository.saveEditable(apiUrl, form.retryMinutes.trim().toInt())
+        // Se muestra la dirección tal como quedó guardada, sin la barra final.
+        val current = form.copy(url = apiUrl)
 
         if (current.enabled) {
             when (val result = activation.enable()) {
@@ -117,18 +135,24 @@ class SettingsViewModel(
     }
 
     private fun validate(state: SettingsFormState): Set<SettingsField> = buildSet {
-        if (!AppSettings.isHttpsUrl(state.url.trim())) add(SettingsField.URL)
-        if (state.apiKey.isBlank()) add(SettingsField.API_KEY)
-        val companyId = state.companyId.trim().toLongOrNull()
-        if (companyId == null || companyId <= 0L) add(SettingsField.COMPANY_ID)
+        if (AppSettings.normalizeApiUrl(state.url) == null) add(SettingsField.URL)
         val retry = state.retryMinutes.trim().toIntOrNull()
         if (retry == null || retry < 1) add(SettingsField.RETRY_MINUTES)
     }
 
-    private fun AppSettings.toFormState() = SettingsFormState(
-        url = url,
-        apiKey = apiKey,
-        companyId = companyId.toString(),
-        retryMinutes = retryMinutes.toString(),
+    private fun savedState(): SettingsFormState {
+        val settings = settingsRepository.load()
+        return SettingsFormState(
+            url = settings.apiUrl,
+            retryMinutes = settings.retryMinutes.toString(),
+            enabled = activation.isEnabled(),
+            appliedEnabled = activation.isEnabled(),
+        ).withLink(settings.link)
+    }
+
+    private fun SettingsFormState.withLink(link: SmsDeviceLink?) = copy(
+        companyId = link?.companyId,
+        smsDeviceId = link?.smsDeviceId,
+        deviceEnabled = link?.isEnabled,
     )
 }

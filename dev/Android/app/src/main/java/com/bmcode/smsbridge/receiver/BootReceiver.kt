@@ -7,7 +7,7 @@ import com.bmcode.smsbridge.SmsBridgeApp
 
 /**
  * Al encender el teléfono o actualizar la app, vuelve a levantar el servicio sin abrir la app.
- * Application.onCreate ya llama a syncOnStart; aquí solo se fuerza por si el proceso ya existía.
+ * Application.onCreate ya llama a sync; aquí solo se fuerza por si el proceso ya existía.
  */
 class BootReceiver : BroadcastReceiver() {
 
@@ -16,7 +16,7 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             ACTION_QUICKBOOT_POWERON,
-            -> (context.applicationContext as SmsBridgeApp).container.activation.syncOnStart()
+            -> (context.applicationContext as SmsBridgeApp).container.activation.sync()
         }
     }
 

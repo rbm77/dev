@@ -15,7 +15,7 @@ class OrphanRecoveryWorker(context: Context, params: WorkerParameters) : Corouti
 
     override suspend fun doWork(): Result {
         val container = (applicationContext as SmsBridgeApp).container
-        if (!container.settingsRepository.isEnabled()) return Result.success()
+        if (!container.settingsRepository.canSend()) return Result.success()
         val repository = container.pendingSmsRepository
         val scheduler = container.workScheduler
 

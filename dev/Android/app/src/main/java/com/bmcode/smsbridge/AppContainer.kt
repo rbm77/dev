@@ -3,6 +3,8 @@ package com.bmcode.smsbridge
 import android.content.Context
 import androidx.room.Room
 import androidx.work.WorkManager
+import com.bmcode.smsbridge.data.AccessRepository
+import com.bmcode.smsbridge.data.OldVersionCleanup
 import com.bmcode.smsbridge.data.PendingSmsRepository
 import com.bmcode.smsbridge.data.SettingsRepository
 import com.bmcode.smsbridge.data.local.AppDatabase
@@ -15,8 +17,13 @@ import kotlinx.coroutines.CoroutineScope
 class AppContainer(context: Context, private val appScope: CoroutineScope) {
     private val appContext = context.applicationContext
 
+    init {
+        // Antes que nada: ningún componente debe llegar a leer los datos de la versión anterior.
+        OldVersionCleanup.run(appContext)
+    }
+
     val database: AppDatabase by lazy {
-        Room.databaseBuilder(appContext, AppDatabase::class.java, "smsbridge.db").build()
+        Room.databaseBuilder(appContext, AppDatabase::class.java, AppDatabase.FILE_NAME).build()
     }
 
     val pendingSmsRepository: PendingSmsRepository by lazy {
@@ -25,7 +32,13 @@ class AppContainer(context: Context, private val appScope: CoroutineScope) {
 
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(appContext) }
 
+    val accessRepository: AccessRepository by lazy { AccessRepository(appContext) }
+
     val smsApiClient: SmsApiClient by lazy { HttpSmsApiClient(appContext) }
+
+    val smsDeviceLinker: SmsDeviceLinker by lazy {
+        SmsDeviceLinker(smsApiClient, settingsRepository, pendingSmsRepository, activation)
+    }
 
     val workScheduler: SmsWorkScheduler by lazy {
         SmsWorkScheduler(WorkManager.getInstance(appContext))

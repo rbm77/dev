@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import com.bmcode.smsbridge.data.PendingSmsRepository
 import com.bmcode.smsbridge.data.SettingsRepository
 import com.bmcode.smsbridge.domain.ActivationResult
+import com.bmcode.smsbridge.domain.SmsDeviceLink
 import com.bmcode.smsbridge.receiver.SmsReceiver
 import com.bmcode.smsbridge.service.SmsKeepAliveService
 import com.bmcode.smsbridge.work.SmsWorkScheduler
@@ -15,8 +16,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Único punto que cambia el estado de activación.
- * Desactivar deja la app sin recibir, guardar ni enviar nada.
+ * Único punto que enciende o apaga la recepción y el envío.
+ * Sin las dos condiciones de [SettingsRepository.canSend], la app no recibe, guarda ni envía nada.
  */
 class ActivationController(
     private val context: Context,
@@ -27,42 +28,52 @@ class ActivationController(
 ) {
     private val receiver = ComponentName(context, SmsReceiver::class.java)
 
+    /** Interruptor de la app. No dice si el dispositivo está habilitado en el sistema. */
     fun isEnabled(): Boolean = settingsRepository.isEnabled()
 
     fun enable(): ActivationResult {
-        if (!settingsRepository.load().isUsable()) return ActivationResult.InvalidSettings
+        if (settingsRepository.load().link == null) return ActivationResult.NotLinked
         if (!hasSmsPermission()) return ActivationResult.MissingPermission
 
         settingsRepository.setEnabled(true)
-        setReceiverEnabled(true)
-        scheduler.ensureOrphanRecovery()
-        SmsKeepAliveService.start(context)
+        sync()
         return ActivationResult.Enabled
     }
 
     fun disable() {
-        // Primero se apaga el flag, para que los workers que aún corran no envíen nada.
         settingsRepository.setEnabled(false)
-        SmsKeepAliveService.stop(context)
-        scheduler.cancelAll()
-        // Android deja de despertar la app para los SMS.
-        setReceiverEnabled(false)
-        appScope.launch { pendingSmsRepository.deleteAll() }
+        sync()
     }
 
     /**
-     * Alinea el receptor, la recuperación y el servicio con el estado guardado.
-     * Se llama al nacer el proceso (SMS, arranque del teléfono, worker o apertura de la app).
+     * El sistema detuvo el dispositivo con el que se envió. El interruptor no cambia.
+     * Devuelve false si el teléfono ya tiene otra vinculación y no hay nada que detener.
      */
-    fun syncOnStart() {
-        if (settingsRepository.isEnabled()) {
+    fun onDeviceStopped(link: SmsDeviceLink): Boolean {
+        if (!settingsRepository.markDeviceStopped(link)) return false
+        sync()
+        return true
+    }
+
+    /**
+     * Alinea el receptor, la recuperación, el servicio y los SMS pendientes con el estado guardado.
+     * Se llama después de cada cambio y al nacer el proceso (SMS, arranque del teléfono,
+     * worker o apertura de la app). El estado ya está guardado, así que los workers que
+     * aún corran no envían nada.
+     */
+    @Synchronized
+    fun sync() {
+        if (settingsRepository.canSend()) {
             setReceiverEnabled(true)
             scheduler.ensureOrphanRecovery()
             SmsKeepAliveService.start(context)
         } else {
+            // Android deja de despertar la app para los SMS.
             setReceiverEnabled(false)
-            scheduler.cancelAll()
             SmsKeepAliveService.stop(context)
+            scheduler.cancelAll()
+            // Fuera del worker que recibió la detención, porque también queda cancelado.
+            appScope.launch { pendingSmsRepository.deleteAll() }
         }
     }
 

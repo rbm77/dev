@@ -1,9 +1,31 @@
 <resources>
     <string name="app_name">Sms Bridge</string>
 
-    <string name="pin_title">Introduce tu PIN</string>
-    <string name="pin_wrong">PIN incorrecto. Inténtalo de nuevo.</string>
-    <string name="pin_delete">Borrar</string>
+    <string name="access_title">Acceso a la configuración</string>
+    <string name="access_help">En Buslogix, abre Dispositivos SMS y genera un código para este teléfono.</string>
+    <string name="access_wait">Demasiados intentos fallidos. Podrás intentarlo de nuevo a las %1$s</string>
+    <string name="access_checking">Comprobando el código…</string>
+    <string name="access_invalid_code">El código no es válido o ya venció. Comprueba el código y la dirección.</string>
+    <string name="access_no_connection">No se pudo conectar. Comprueba la conexión a internet y la dirección.</string>
+    <string name="access_failed">No se pudo comprobar el código. Revisa la dirección e inténtalo de nuevo.</string>
+    <string name="access_unknown_qr">Este QR no es de un dispositivo SMS de Buslogix.</string>
+    <string name="action_scan_qr">Escanear código QR</string>
+    <string name="action_write_code">Escribir el código</string>
+    <string name="action_scan_again">Escanear de nuevo</string>
+    <string name="action_try_again">Volver a intentar</string>
+    <string name="action_continue">Continuar</string>
+    <string name="action_close">Cerrar</string>
+
+    <string name="scan_title">Escanear código QR</string>
+    <string name="scan_hint">Apunta al código QR que aparece en Buslogix</string>
+    <string name="camera_denied_title">La app no puede usar la cámara</string>
+    <string name="camera_denied_help">Permite la cámara para leer el QR, o escribe el código a mano.</string>
+    <string name="action_allow_camera">Permitir la cámara</string>
+
+    <string name="write_code_title">Escribir el código</string>
+    <string name="write_code_help">Copia los datos que aparecen junto al código QR en Buslogix.</string>
+    <string name="field_code">Código</string>
+    <string name="error_code">Escribe los 10 números del código</string>
 
     <string name="settings_title">Configuración</string>
 
@@ -12,20 +34,23 @@
     <string name="status_active">Activa</string>
     <string name="status_inactive">Desactivada</string>
     <string name="toggle_pending_hint">Pulsa «Guardar configuración» para aplicar el cambio.</string>
-    <string name="enable_error_settings">Revisa la configuración y guárdala antes de activar.</string>
+    <string name="enable_error_not_linked">Vincula el teléfono antes de activar.</string>
     <string name="enable_error_permission">Concede el permiso para recibir SMS antes de activar.</string>
 
-    <string name="section_connection">Conexión con la API</string>
-    <string name="field_url">Dirección de la API (https)</string>
-    <string name="field_api_key">Clave de API</string>
+    <string name="section_device">Dispositivo</string>
+    <string name="device_state">Estado en Buslogix</string>
+    <string name="device_enabled">Habilitado</string>
+    <string name="device_disabled">Deshabilitado</string>
+    <string name="action_request_code">Actualizar con un código</string>
+
+    <string name="section_connection">Conexión con el API</string>
+    <string name="field_url">Dirección del API (https)</string>
     <string name="field_company_id">ID de la empresa</string>
+    <string name="field_sms_device_id">ID del dispositivo</string>
+    <string name="value_not_linked">Sin vincular</string>
     <string name="field_retry_minutes">Minutos antes de reintentar</string>
     <string name="error_url">Escribe una dirección que empiece por https://</string>
-    <string name="error_api_key">La clave de API es obligatoria</string>
-    <string name="error_company_id">Escribe un número mayor que 0</string>
     <string name="error_retry_minutes">Escribe un número de 1 o más</string>
-    <string name="show_api_key">Mostrar</string>
-    <string name="hide_api_key">Ocultar</string>
     <string name="action_save">Guardar configuración</string>
     <string name="settings_saved">Cambios guardados</string>
     <string name="action_view_messages">Ver mensajes guardados</string>
@@ -33,20 +58,19 @@
     <string name="section_permissions">Permisos</string>
     <string name="sms_permission_title">Recibir SMS</string>
     <string name="status_granted">Concedido</string>
-    <string name="status_missing">Pendiente: la app no puede leer los SMS</string>
+    <string name="status_missing">Pendiente</string>
     <string name="action_grant_sms">Conceder permiso</string>
     <string name="notification_permission_title">Notificaciones</string>
-    <string name="notification_missing">Pendiente: no verás el aviso de que el servicio está activo</string>
+    <string name="notification_missing">No verás el aviso de que la app está activa.</string>
     <string name="action_grant_notifications">Permitir notificaciones</string>
 
     <string name="service_channel_name">Servicio de SMS</string>
     <string name="service_notification_title">Sms Bridge activo</string>
     <string name="service_notification_text">Escuchando los SMS entrantes</string>
 
-    <string name="section_battery">Batería</string>
-    <string name="battery_title">Optimización de batería</string>
-    <string name="battery_excluded">Sin restricciones: los reintentos salen a tiempo</string>
-    <string name="battery_not_excluded">Con optimización: Android puede retrasar los reintentos</string>
+    <string name="sms_missing">La app no puede leer los SMS.</string>
+    <string name="battery_missing">Android puede retrasar los reintentos.</string>
+    <string name="battery_title">Batería sin restricciones</string>
     <string name="action_exclude_battery">Quitar la optimización</string>
 
     <string name="messages_title">Mensajes guardados</string>
