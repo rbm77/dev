@@ -9,6 +9,7 @@ import { usePermissions } from "./permissions-provider";
 
 /**
  * Phones and tablets: links to the other sections of the current group, below the page title.
+ * The row stays inside the page margins and the links slide inside it.
  * The bottom bar only opens the first section of each group. Large screens use the sidebar.
  */
 export function SectionNav() {
@@ -22,8 +23,8 @@ export function SectionNav() {
   }
 
   return (
-    <nav aria-label={`Secciones de ${group.label}`} className="-mx-4 mb-4 border-b lg:hidden print:hidden">
-      <ul ref={listRef} className="flex gap-5 overflow-x-auto px-4 [scrollbar-width:none]">
+    <nav aria-label={`Secciones de ${group.label}`} className="mb-4 border-b lg:hidden print:hidden">
+      <ul ref={listRef} className="flex gap-5 overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
         {group.items.map((item) => {
           const active = isActiveItem(pathname, item);
           return (

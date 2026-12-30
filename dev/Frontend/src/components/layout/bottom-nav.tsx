@@ -13,12 +13,12 @@ import { NavLinks } from "./nav-links";
 const MAX_GROUP_TABS = 3;
 
 const tabClass =
-  "relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-xs font-medium text-muted-foreground transition-colors focus-visible:-outline-offset-2";
-// Terracotta icon and text, with the same short mark as the sidebar.
+  "relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-xs font-medium text-muted-foreground transition-colors active:bg-secondary focus-visible:-outline-offset-2";
+// Same fill, bolder text and short terracotta mark as the sidebar.
 const activeClass =
-  "font-semibold text-primary before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-b-full before:bg-primary";
+  "bg-secondary font-semibold text-secondary-foreground before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-b-full before:bg-primary";
 
-/** Mobile/tablet bottom navigation: Inicio, the first sections and a full menu. */
+/** Mobile/tablet bottom navigation: Inicio, the first sections and a full menu. Charcoal, like the top bar. */
 export function BottomNav({ permissions }: { permissions: Permission[] }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -33,7 +33,7 @@ export function BottomNav({ permissions }: { permissions: Permission[] }) {
     <>
       <nav
         aria-label="Navegación inferior"
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 charcoal pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         <div className="mx-auto flex max-w-xl">
           <Link
@@ -76,7 +76,7 @@ export function BottomNav({ permissions }: { permissions: Permission[] }) {
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[90dvh] gap-2 rounded-t-2xl bg-card pb-[env(safe-area-inset-bottom)]"
+          className="max-h-[90dvh] gap-2 rounded-t-2xl charcoal data-[side=bottom]:border-t-0 pb-[env(safe-area-inset-bottom)]"
         >
           <SheetHeader className="px-5 pb-0">
             <SheetTitle>Menú</SheetTitle>

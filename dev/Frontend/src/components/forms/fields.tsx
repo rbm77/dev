@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { useController, type Control, type FieldPath, type FieldValues } from "react-hook-form";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -45,7 +46,7 @@ function asText(value: unknown): string {
 
 type TextFieldProps<T extends FieldValues> = BaseFieldProps<T> & {
   maxLength?: number;
-  type?: "text" | "email" | "tel" | "date" | "number";
+  type?: "text" | "email" | "tel" | "number";
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   autoComplete?: string;
   placeholder?: string;
@@ -121,9 +122,43 @@ export function IntegerField<T extends FieldValues>(props: BaseFieldProps<T> & {
   return <TextField {...props} type="number" inputMode="numeric" step="1" />;
 }
 
-/** Native date picker ("yyyy-MM-dd"), the best experience on phones. */
-export function DateField<T extends FieldValues>(props: BaseFieldProps<T> & { max?: string }) {
-  return <TextField {...props} type="date" />;
+/** Date ("yyyy-MM-dd"), typed or chosen in the calendar. */
+export function DateField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  description,
+  required,
+  disabled,
+  className,
+  max,
+}: BaseFieldProps<T> & { max?: string }) {
+  const id = useId();
+  const {
+    field: { ref, name: fieldName, value, onChange, onBlur },
+    fieldState,
+  } = useController({ control, name });
+
+  return (
+    <Field data-invalid={fieldState.invalid} className={className}>
+      <Label htmlFor={id} label={label} required={required} />
+      <DatePicker
+        id={id}
+        disabled={disabled}
+        aria-invalid={fieldState.invalid}
+        aria-required={required}
+        max={max}
+        clearable={!required}
+        name={fieldName}
+        ref={ref}
+        value={asText(value)}
+        onChange={onChange}
+        onBlur={onBlur}
+      />
+      {description && <FieldDescription>{description}</FieldDescription>}
+      <FieldError errors={[fieldState.error]} />
+    </Field>
+  );
 }
 
 type TextareaFieldProps<T extends FieldValues> = BaseFieldProps<T> & { maxLength: number; placeholder?: string };

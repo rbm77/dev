@@ -3,8 +3,10 @@ import "server-only";
 import { ApiError, apiGet, type Paged, type Query } from "@/lib/api";
 import { can, type Permission, type Resource } from "@/lib/permissions";
 
+export type CounterKey = "payment-requests" | "debtors" | "maintenances" | "custom-transports";
+
 export type Counter = {
-  key: string;
+  key: CounterKey;
   label: string;
   description: string;
   href: string;
@@ -18,7 +20,7 @@ const DEFINITIONS: CounterDefinition[] = [
   {
     key: "payment-requests",
     label: "Solicitudes por validar",
-    description: "Comprobantes de pago recibidos",
+    description: "Comprobantes recibidos",
     href: "/payment-requests?isValidated=false",
     resource: "PAYMENT_REQUEST",
     path: "/payment-requests",
@@ -27,7 +29,7 @@ const DEFINITIONS: CounterDefinition[] = [
   {
     key: "debtors",
     label: "Estudiantes con deuda",
-    description: "Estudiantes activos con saldo pendiente",
+    description: "Activos con saldo pendiente",
     href: "/debtors?isActive=true",
     resource: "DEBTOR",
     path: "/reports/debtors",

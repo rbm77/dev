@@ -7,7 +7,8 @@ const TONE_CLASSES: Record<StatusTone, string> = {
   success: "bg-success-muted text-success",
   warning: "bg-warning-muted text-warning",
   danger: "bg-destructive-muted text-destructive",
-  neutral: "bg-muted text-muted-foreground",
+  // Darker than bg-muted, which is the row color under the cursor.
+  neutral: "bg-neutral-muted text-muted-foreground",
   info: "bg-info-muted text-info",
 };
 

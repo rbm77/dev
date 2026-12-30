@@ -4,10 +4,10 @@ import { useState, useTransition } from "react";
 import { ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EntityCombobox } from "@/components/shared/entity-combobox";
+import { RowAction } from "@/components/shared/row-action";
 import { SaveBar } from "@/components/shared/save-bar";
 import { DEFAULT_SEARCH_BY } from "@/lib/enums";
 import { fullName } from "@/lib/format";
@@ -83,20 +83,17 @@ export function CriticalUsersEditor({ initial, readOnly }: { initial: CriticalPr
           {entries.length === 0 ? (
             <EmptyState icon={ShieldCheck} title="No hay usuarios autorizados" className="py-8" />
           ) : (
-            <ul className="divide-y rounded-lg border">
+            <ul className="divide-y rounded-lg border bg-card">
               {entries.map((entry) => (
                 <li key={entry.id} className="flex items-center justify-between gap-3 py-1 pr-1 pl-3">
                   <span className="min-w-0 py-2 font-medium break-words">{entry.label}</span>
                   {!readOnly && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-muted-foreground hover:text-destructive"
-                      aria-label={`Quitar a ${entry.label}`}
+                    <RowAction
+                      icon={X}
+                      label={`Quitar a ${entry.label}`}
+                      destructive
                       onClick={() => setEntries((current) => current.filter((item) => item.id !== entry.id))}
-                    >
-                      <X aria-hidden />
-                    </Button>
+                    />
                   )}
                 </li>
               ))}

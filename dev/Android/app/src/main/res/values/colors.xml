@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Blanco cálido: fondo de la ventana mientras carga la app -->
-    <color name="window_background">#FFFDFCFA</color>
+    <color name="window_background">#FFFEFDFC</color>
     <!-- Terracota de la marca -->
     <color name="notification_accent">#FFB5532C</color>
 </resources>

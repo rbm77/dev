@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
 import { ConfirmDialog } from "./confirm-dialog";
+import { RowAction } from "./row-action";
 
 type DeleteButtonProps = {
   /** Server Action bound to the id of the record. */
@@ -24,11 +25,9 @@ export function DeleteButton({ action, entityLabel, redirectTo, compact = false 
     <ConfirmDialog
       trigger={
         compact ? (
-          <Button variant="ghost" size="icon" aria-label={`Eliminar ${entityLabel}`} className="text-muted-foreground hover:text-destructive">
-            <Trash2 aria-hidden />
-          </Button>
+          <RowAction icon={Trash2} label={`Eliminar ${entityLabel}`} destructive />
         ) : (
-          <Button variant="outline" className="text-destructive hover:bg-destructive-muted hover:text-destructive">
+          <Button variant="outline" className="text-destructive hover:bg-destructive-muted hover:text-destructive aria-expanded:bg-destructive-muted aria-expanded:text-destructive">
             <Trash2 aria-hidden />
             Eliminar
           </Button>

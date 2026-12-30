@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
     <div className="flex min-h-dvh flex-col">
       <header className="charcoal px-4 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex w-full max-w-md items-center gap-3.5 pt-8 pb-20 md:justify-center md:pt-16 md:pb-28">
-          <BrandMark className="size-12 [&>svg]:size-7" />
+          <BrandMark className="size-10" />
           <div>
             <p className="font-heading text-2xl leading-tight font-bold">Buslogix</p>
             <p className="text-sm text-muted-foreground">Gestión de transporte escolar</p>

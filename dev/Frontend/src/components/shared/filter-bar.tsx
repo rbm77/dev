@@ -5,11 +5,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { isIsoDate, parseTypedDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 export type FilterOption = { value: string; label: string };
@@ -200,11 +201,11 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
 }
 
 function ImmediateFilter({ field, updateParams }: FieldControlProps<Extract<FilterField, { type: "select" | "date" }>>) {
-  const { value, setValue, markApplied } = useParamValue(field.name);
+  const { value, setValue, applied } = useParamValue(field.name);
 
   const apply = (next: string) => {
+    // Not marked as applied: the URL still has the old value and would bring it back until the list loads.
     setValue(next);
-    markApplied(next);
     updateParams({ [field.name]: next });
   };
 
@@ -228,11 +229,13 @@ function ImmediateFilter({ field, updateParams }: FieldControlProps<Extract<Filt
           </SelectContent>
         </Select>
       ) : (
-        <Input
+        <DatePicker
           id={`filter-${field.name}`}
-          type="date"
+          clearable
           value={value}
-          onChange={(event) => apply(event.target.value)}
+          // A date still being typed waits; if it is left incomplete, the applied one comes back.
+          onChange={(next) => (next === "" || isIsoDate(next) ? apply(next) : setValue(next))}
+          onBlur={() => !parseTypedDate(value) && setValue(applied)}
         />
       )}
     </Field>
@@ -301,11 +304,12 @@ function MobileFilters({ fields, activeCount, updateParams }: MobileFiltersProps
                     </SelectContent>
                   </Select>
                 ) : (
-                  <Input
+                  <DatePicker
                     id={`mobile-filter-${field.name}`}
-                    type="date"
+                    clearable
                     value={draft[field.name] ?? ""}
-                    onChange={(event) => setField(field.name, event.target.value)}
+                    onChange={(next) => setField(field.name, next)}
+                    onBlur={() => !parseTypedDate(draft[field.name] ?? "") && setField(field.name, "")}
                   />
                 )}
               </Field>

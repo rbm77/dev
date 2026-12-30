@@ -16,6 +16,7 @@
   --color-warning-muted: var(--warning-muted);
   --color-info: var(--info);
   --color-info-muted: var(--info-muted);
+  --color-neutral-muted: var(--neutral-muted);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -37,6 +38,8 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-field-locked: var(--field-locked);
+  --color-switch-off: var(--switch-off);
+  --color-tabs: var(--tabs);
   --color-table-header-border: var(--table-header-border);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -53,23 +56,23 @@
  * decoration. Every text/background pair below meets WCAG AA.
  */
 :root {
-  --background: #fdfcfa;
+  --background: #fefdfc;
   --foreground: #211a17;
   --card: #ffffff;
   --card-foreground: #211a17;
-  --field-locked: #faf6ef;
-  --table-header-border: #ddd4c8;
+  --field-locked: #f5f5f5;
+  --table-header-border: #e8e0d5;
   --popover: #ffffff;
   --popover-foreground: #211a17;
   --primary: #b5532c;
   --primary-hover: #94401f;
   --primary-foreground: #ffffff;
   --link: #94401f;
-  --secondary: #f7f0e5;
+  --secondary: #f5f5f5;
   --secondary-foreground: #211a17;
-  --muted: #f7f0e5;
+  --muted: #f5f5f5;
   --muted-foreground: #675a50;
-  --accent: #f7f0e5;
+  --accent: #f5f5f5;
   --accent-foreground: #211a17;
   --destructive: #a3163a;
   --destructive-hover: #84102e;
@@ -80,14 +83,19 @@
   --warning-muted: #faeac0;
   --info: #2c566b;
   --info-muted: #e1ecf0;
+  --neutral-muted: #e3dfdb;
   --border: #e8e0d5;
   --input: #94826f;
+  --switch-off: #dcdcdc;
+  --tabs: #f7f0e5;
   --ring: #b5532c;
   --radius: 0.625rem;
 }
 
 /*
- * Charcoal top bar. It remaps the palette, so the
+ * Charcoal top bar and sidebar, always the same #211a17. A lighter
+ * charcoal marks the option under the cursor (accent) and the current one (secondary). Ivory is
+ * for the letters and icons, and the user's circle. It remaps the palette, so the
  * components inside keep using the same tokens (muted, ring...) with AA contrast.
  */
 @utility charcoal {
@@ -97,14 +105,100 @@
   --popover-foreground: #f7f0e5;
   --primary: #e08a62;
   --primary-foreground: #211a17;
+  --secondary: #40352f;
+  --secondary-foreground: #f7f0e5;
   --muted: #352b26;
-  --muted-foreground: #b8aa9c;
+  --muted-foreground: rgb(247 240 229 / 0.7);
   --accent: #352b26;
   --accent-foreground: #f7f0e5;
-  --border: #40352f;
+  --border: #675a50;
   --ring: #e08a62;
   background-color: var(--background);
   color: var(--foreground);
+}
+
+/*
+ * Home page motion (docs/diseno.md, section 5.3): the only page with entrance
+ * animations. They run once and are off when the system asks for reduced motion.
+ */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes home-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes home-route {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes home-count {
+  from {
+    --count: 0;
+  }
+}
+
+/* Cards appear one after another: --order is the position of each one. */
+@utility home-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: home-enter 400ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--order, 0) * 60ms) backwards;
+  }
+}
+
+@utility home-route {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: home-route 1800ms cubic-bezier(0.3, 0.7, 0.2, 1) 150ms backwards;
+  }
+}
+
+/* Counts from zero up to --count. */
+@utility home-count {
+  counter-reset: count var(--count);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: home-count 700ms ease-out;
+  }
+  &::after {
+    content: counter(count);
+  }
+}
+
+/* White card that rises a little and shows a terracotta line under the cursor. */
+@utility home-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  transition:
+    transform 180ms,
+    box-shadow 180ms;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background-color: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms;
+  }
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgb(33 26 23 / 0.09);
+    }
+    &:hover::after {
+      transform: none;
+    }
+  }
 }
 
 /* Body text is 16px on phones (also avoids the zoom on focus in iOS) and 15px on larger screens. */

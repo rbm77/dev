@@ -68,7 +68,7 @@ export function PaymentRequestActions({ request, studentName }: { request: Payme
           <Button
             size="sm"
             variant="ghost"
-            className={cn(actionClass, "text-destructive hover:text-destructive")}
+            className={cn(actionClass, "text-destructive hover:bg-destructive-muted hover:text-destructive aria-expanded:bg-destructive-muted aria-expanded:text-destructive")}
             aria-label={labelFor("Rechazar")}
           >
             Rechazar

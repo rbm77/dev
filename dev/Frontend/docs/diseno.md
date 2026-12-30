@@ -20,7 +20,7 @@ Decisiones, pautas y preferencias de diseño del frontend. Hay que leerla antes 
 - **Elegante y sobrio.** Nada exagerado ni extravagante.
 - **Fácil de usar e intuitivo.**
 - **El celular es el uso principal**, y dentro de él, los cobros. La versión de computadora también debe quedar bien.
-- **Colores de BM Code:** blanco marfil, negro carbón y terracota, con leves variaciones.
+- **Colores de BM Code:** negro carbón y terracota sobre un blanco casi puro, con el blanco marfil solo en las letras y los íconos que van sobre carbón, en el círculo del usuario y en el fondo de las pestañas.
 - **Todo consistente.** Los elementos del mismo tipo miden y se ven igual en todas las pantallas. Solo cambia lo que significa algo distinto, como Rechazar o Eliminar en rojo.
 - Ante la duda entre dos opciones, se elige la más sobria y la más fácil de entender.
 - Antes de inventar un estilo, se reutiliza uno ya aprobado.
@@ -31,16 +31,21 @@ Salen de las revisiones del rediseño. Lo de la columna "No" ya se probó y se d
 
 | Tema | Sí | No |
 |---|---|---|
-| Fondo | Blanco cálido, casi blanco | Marfil como color predominante |
-| Barra superior y menús | Solo la barra superior en carbón; menús claros | Menú completo en negro |
+| Fondo | Blanco apenas cálido (`#FEFDFC`), con tarjetas y tablas en blanco puro | Marfil o un blanco cálido que se note |
+| Barra superior y menús | Barra superior y menú lateral en el mismo carbón, sin línea que los separe; la opción activa y la del cursor, en un carbón más claro; en celular, la barra inferior y el menú completo usan el mismo carbón | Menú lateral claro o en otro tono oscuro |
+| Marfil | Solo letras e íconos sobre carbón, el círculo del usuario y el fondo de las pestañas | Otros fondos, botones, etiquetas o rellenos marfil |
 | Encabezado de las listas | Blanco como las filas, con línea fina y sombra leve | Encabezado con fondo de color |
 | Botón principal | Terracota pleno siempre, también mientras guarda | Terracota aclarado o beige cuando está deshabilitado |
-| Segunda acción importante | Relleno marfil, letra carbón y borde fino | Otro botón terracota, verde o con letra terracota |
-| Opción elegida | El estilo ya usado en pestañas y menú | Rellenos negros o cafés |
+| Segunda acción importante | Relleno gris neutro, letra carbón y borde fino | Otro botón terracota, verde o con letra terracota |
+| Pestañas y secciones de arriba que no caben en el celular | Mantienen su tamaño dentro de los márgenes y las opciones se deslizan dentro | Una caja o una fila que se sale de la pantalla |
+| Opción elegida en el contenido | El estilo ya usado en las pestañas | Rellenos negros o cafés |
 | Permisos de un rol | El mismo selector de los formularios, sin colores | Botones segmentados o niveles de colores |
 | Botones y etiquetas de las listas | Compactos y exactamente del mismo tamaño | Tamaños según el texto |
 | Rechazar | En rojo y sin borde | Con borde como los demás |
-| Pestaña abierta en la barra inferior | Ícono, texto y marca en terracota | |
+| Íconos de las filas al pasar el cursor | Resalta solo el ícono | Relleno blanco o gris detrás |
+| Botones rojos al pasar el cursor | Fondo rojo claro `#FBE4E8`, como Eliminar y Cerrar sesión | Fondo gris |
+| Textos de ayuda de los botones | Fondo carbón y letra marfil, como la barra superior | Otros colores |
+| Pestaña abierta en la barra inferior | Igual que la opción activa del menú: fondo carbón más claro, letra marfil y marca terracota | Ícono y texto en terracota |
 | Modo oscuro | Solo tema claro | Modo oscuro |
 
 ## 3. Colores
@@ -51,15 +56,16 @@ Están definidos en `src/app/globals.css`, y los de la marca también en `src/li
 
 | Nombre | Color | Uso |
 |---|---|---|
-| Blanco cálido | `#FDFCFA` | Fondo de la aplicación. Es el tono que predomina |
-| Blanco | `#FFFFFF` | Tarjetas, tablas (también su encabezado), formularios y ventanas |
-| Marfil | `#F7F0E5` | Solo detalles: pestañas, opción activa del menú, elementos al pasar el cursor |
-| Blanco lino | `#FAF6EF` | Campos bloqueados |
+| Blanco de fondo | `#FEFDFC` | Fondo de todas las pantallas; el mismo de la app Android |
+| Blanco | `#FFFFFF` | Tarjetas, tablas (también su encabezado), campos y ventanas |
+| Gris neutro | `#F5F5F5` | Elementos al pasar el cursor, campos bloqueados y segunda acción importante |
+| Marfil | `#F7F0E5` | Letras e íconos sobre carbón, al 70 % en los textos secundarios; círculo de iniciales del usuario; fondo de las pestañas (`bg-tabs`) |
 | Línea | `#E8E0D5` | Bordes y divisiones decorativas |
 | Borde de campo | `#94826F` | Contorno de campos y controles |
 | Gris cálido | `#675A50` | Texto secundario |
-| Carbón | `#211A17` | Texto principal y barra superior |
-| Carbón claro | `#352B26` | Opción activa o señalada sobre carbón |
+| Carbón claro | `#352B26` | Opción del menú lateral o usuario al pasar el cursor |
+| Carbón más claro | `#40352F` | Opción activa del menú lateral, de la barra inferior y del menú en celular |
+| Carbón | `#211A17` | Texto principal, barra superior, menú lateral, barra inferior y menú en celular |
 | Terracota | `#B5532C` | Acción principal |
 | Terracota oscuro | `#94401F` | Acción principal al pasar el cursor o presionar; enlaces |
 | Terracota claro | `#E08A62` | Marca de la opción activa, solo sobre carbón |
@@ -74,10 +80,9 @@ Es un acento: indica **qué hacer** o **dónde estás**. Como referencia, no deb
 | La marca de la opción activa del menú y la pestaña abierta en la barra inferior | Títulos, montos o texto corrido |
 | Los enlaces dentro del texto, en terracota oscuro | Todos los íconos de una lista o un menú |
 | El contorno del elemento enfocado | Bordes decorativos, degradados o sombras |
-| Interruptores activados | Errores, eliminar o deudas: usan rojo |
+| Interruptores activados; apagados van en gris neutro claro `#DCDCDC`, sin borde y con el círculo blanco | Errores, eliminar o deudas: usan rojo |
 
 - En las listas, el nombre que abre el detalle va en carbón, no en terracota.
-- Sobre fondo marfil, el texto usa terracota oscuro: el normal no alcanza el contraste mínimo.
 
 ### 3.3 Colores de estado
 
@@ -89,7 +94,7 @@ Solo para etiquetas y avisos. Siempre llevan texto, nunca solo color. Todas las 
 | Atención | `#765000` | `#FAEAC0` | Por validar |
 | Peligro | `#A3163A` | `#FBE4E8` | Errores, eliminar, deuda |
 | Información | `#2C566B` | `#E1ECF0` | Avisos informativos |
-| Neutro | `#675A50` | `#F7F0E5` | Inactivo |
+| Neutro | `#675A50` | `#E3DFDB` | Inactivo. Es más oscuro que el gris de la fila al pasar el cursor, para que no se pierda |
 
 El rojo es carmín para que no se confunda con el terracota.
 
@@ -99,12 +104,15 @@ El mínimo es 4,5 para texto y 3 para bordes de controles (WCAG AA).
 
 | Combinación | Contraste |
 |---|---|
-| Carbón sobre blanco cálido / blanco / marfil | 16,7 / 17,2 / 15,2 |
-| Gris cálido sobre blanco cálido / blanco / marfil | 6,5 / 6,7 / 5,9 |
+| Carbón sobre blanco / gris neutro | 17,2 / 15,7 |
+| Gris cálido sobre blanco / gris neutro | 6,7 / 6,1 |
+| Carbón / gris cálido sobre marfil | 15,2 / 5,9 |
+| Marfil sobre carbón / al 70 % | 15,2 / 8,0 |
+| Marfil sobre carbón claro / más claro | 12,2 / 10,5 |
 | Texto blanco sobre terracota / terracota oscuro | 5,0 / 7,0 |
-| Terracota claro sobre carbón / carbón claro | 6,5 / 5,2 |
-| Borde de campo sobre blanco / blanco cálido | 3,7 / 3,6 |
-| Estados, texto sobre su fondo | 5,5 o más |
+| Terracota claro sobre carbón / carbón más claro | 6,5 / 4,5 |
+| Borde de campo sobre blanco | 3,7 |
+| Estados, texto sobre su fondo | 5,0 o más |
 
 ## 4. Letra, espacios y formas
 
@@ -123,15 +131,15 @@ El mínimo es 4,5 para texto y 3 para bordes de controles (WCAG AA).
 
 **Espacios.** Múltiplos de 4 px. Márgenes laterales de 16 px en celular y 32 px en computadora. Se separa con espacio antes que con líneas o cajas.
 
-**Formas.** Esquinas de 8 px en botones y campos, 12 px en tarjetas y 16 px en paneles que suben desde abajo. Las tarjetas llevan borde fino, sin sombra; la sombra se reserva para lo que flota: ventanas, menús y el botón de crear. La única excepción es la sombra leve del encabezado de las listas.
+**Formas.** Esquinas de 8 px en botones y campos, 12 px en tarjetas y 16 px en paneles que suben desde abajo. Las tarjetas llevan borde fino, sin sombra; la sombra se reserva para lo que flota: ventanas, menús y el botón de crear. Las únicas excepciones son la sombra leve del encabezado de las listas y la de las tarjetas de Inicio al pasar el cursor.
 
 **Íconos.** Lucide, los que ya se usan, de línea y en gris cálido o carbón. Solo cuando ayudan a reconocer algo.
 
-**Movimiento.** Breve (150 a 200 ms) y solo como respuesta a una acción: abrir, cerrar, confirmar. Sin animaciones de entrada. Se respeta la opción del sistema de reducir movimiento.
+**Movimiento.** Breve (150 a 200 ms) y solo como respuesta a una acción: abrir, cerrar, confirmar. Sin animaciones de entrada, salvo en Inicio (sección 5.3). Se respeta la opción del sistema de reducir movimiento.
 
 ## 5. Estructura en celular y computadora
 
-El rasgo propio del diseño es la **barra superior carbón** sobre una pantalla clara, con una **marca corta terracota** que señala dónde estás. El logo es el nombre Buslogix con el ícono del bus.
+El rasgo propio del diseño es la **barra superior carbón** (en computadora, unida al menú lateral) sobre una pantalla blanca, con una **marca corta terracota** que señala dónde estás. El logo es el nombre Buslogix con el ícono del bus.
 
 ### 5.1 Celular
 
@@ -156,7 +164,7 @@ El rasgo propio del diseño es la **barra superior carbón** sobre una pantalla 
 
 - **Barra inferior:** Inicio, hasta tres grupos y Menú, según los permisos.
 - **Secciones del grupo:** tocar "Cobros" abre Solicitudes de pago y, debajo del título, una fila deslizable lleva a las otras secciones del mismo grupo.
-- **Barra inferior y menú completo claros.** Si la sección abierta no tiene lugar en la barra inferior, se marca Menú.
+- **Barra inferior y menú completo en carbón**, exactamente el mismo de la barra superior. Si la sección abierta no tiene lugar en la barra inferior, se marca Menú.
 - **Listas:** el dato principal y el estado arriba, y uno o dos datos secundarios debajo. No se repite el nombre de cada campo cuando el dato se entiende solo.
 - **Formularios:** una columna, con Guardar siempre visible sobre la barra inferior.
 - **Filtros, menús y ventanas:** suben desde abajo, al alcance del pulgar.
@@ -174,28 +182,34 @@ El rasgo propio del diseño es la **barra superior carbón** sobre una pantalla 
 │ ▌Deudores │ │ Ana Mora    Norte 3.º   Activo│ │
 │ …         │ └───────────────────────────────┘ │
 └───────────┴───────────────────────────────────┘
-  blanco       blanco cálido, contenido alineado a la izquierda
+  carbón       blanco, contenido alineado a la izquierda
 ```
 
 - **Barra superior carbón**, de lado a lado, con la marca y el usuario.
-- **Menú lateral claro**, fijo, con los mismos grupos y nombres que en el celular.
-- **Tablas:** encabezado blanco como las filas, con texto carbón en negrita, una línea fina `#DDD4C8` y una sombra leve debajo, visible al bajar; filas de 48 px y toda la fila lleva al detalle.
+- **Menú lateral carbón**, fijo y exactamente del mismo color que la barra superior, sin línea que los separe. La opción activa se reconoce por el fondo carbón más claro, la marca terracota y la letra más gruesa. Lleva los mismos grupos y nombres que en el celular.
+- **Tablas:** encabezado blanco como las filas, con texto carbón en negrita, una línea fina `#E8E0D5` y una sombra apenas visible debajo (4 px, carbón al 4 %); la última fila sigue el redondeado de la tabla al pasar el cursor, y el botón Validar o Aprobar usa `#E3DFDB` para distinguirse del gris de la fila; filas de 48 px y toda la fila lleva al detalle.
 - **Formularios:** ancho limitado y dos columnas solo para campos cortos relacionados.
 - **Detalles:** el resumen va arriba, a lo ancho, y el formulario debajo.
 
 ### 5.3 Inicio
 
-Primero los pendientes con su cantidad (solicitudes por validar, deudas, mantenimientos y transportes) y después las secciones.
+Es la única página con más diseño y con animaciones de entrada. Lleva, en este orden: bienvenida, pendientes y secciones.
+
+- **Bienvenida:** panel carbón con la fecha, el saludo según la hora y el acceso directo a Registrar pago, si el usuario puede crear pagos. No menciona cosas por hacer. Abajo, una ruta con paradas que el bus recorre una sola vez al entrar.
+- **Pendientes:** Solicitudes por validar va en una tarjeta más grande, con el botón Revisar si hay alguna; los demás, en tarjetas pequeñas al lado o, en celular, debajo y sin descripción. Si la cantidad es cero, el número y el nombre van en gris.
+- **Secciones:** una tarjeta por grupo, con el ícono marfil sobre un recuadro carbón y los enlaces a sus secciones. En celular van dos por fila, con la cantidad de secciones, y toda la tarjeta abre la primera.
+- **Animaciones:** las tarjetas aparecen una tras otra (400 ms) y las cantidades cuentan desde cero (700 ms). Al pasar el cursor, la tarjeta sube 3 px con una sombra leve y muestra una línea terracota abajo; en celular se encoge un poco al tocarla. Nada de esto se mueve si el sistema pide reducir movimiento.
 
 ## 6. Botones
 
 | Tipo | Aspecto | Ejemplos |
 |---|---|---|
 | Principal | Terracota pleno; uno por pantalla o ventana | Guardar cambios, Registrar pago |
-| Segunda acción importante | Relleno marfil, letra carbón y borde fino | Marcar como completado |
+| Segunda acción importante | Relleno gris neutro, letra carbón y borde fino | Marcar como completado |
 | Secundario | Blanco con borde | Cancelar, Filtros, Imprimir |
 | Acción de una fila | Blanco con borde, compacto | Validar, Aprobar |
-| Rechazar | Rojo, sin borde ni relleno | Rechazar |
+| Rechazar | Rojo, sin borde ni relleno; fondo rojo claro al pasar el cursor | Rechazar |
+| Ícono de una fila | Gris cálido sin relleno; al pasar el cursor, el ícono crece un poco, se engrosa y pasa a carbón, o a rojo si elimina o quita | Editar, Eliminar, Quitar |
 | Eliminar | Letra roja con borde; relleno rojo solo en la confirmación | Eliminar |
 | Crear | En computadora, arriba a la derecha; en celular, botón redondo flotante | Nuevo estudiante |
 
@@ -208,7 +222,7 @@ El botón principal solo se deshabilita mientras guarda. Si falta algo, se deja 
 - **Montos:** con ₡ y dos decimales, alineados a la derecha en las tablas. El símbolo ₡ va siempre en grosor normal, porque en negrita se ve manchado (pieza `shared/formatted.tsx`).
 - **Detalles:** un resumen con lo más importante arriba y el formulario debajo.
 - **Rutas y grados:** se crean y editan en una ventana, sin cambiar de pantalla.
-- **Fechas:** en pagos, gastos e incidentes se propone la de hoy.
+- **Fechas:** en pagos, gastos e incidentes se propone la de hoy. Se escriben como dd/mm/aaaa o se eligen en el calendario propio, en español y con los colores de la aplicación: día elegido en terracota y hoy con un punto. En celular, el calendario sale desde abajo. No se usa el del navegador (`type="date"`).
 - **Teléfonos:** solo números, sin espacios, guiones ni +. El botón Llamar aparece solo en el celular.
 - **Nombres de las acciones:** el botón, el título y el aviso final usan la misma palabra. Por ejemplo, "Registrar pago" termina en "Pago registrado."
 
@@ -245,6 +259,7 @@ Están en `src/components`. Usarlas mantiene todo igual.
 | Confirmaciones | `shared/confirm-dialog.tsx` |
 | Barra de guardar | `shared/form-actions.tsx`; `shared/save-bar.tsx` cuando se edita una lista completa |
 | Lista vacía y carga | `shared/list-empty.tsx`, `shared/list-skeleton.tsx` |
+| Fecha con calendario | `ui/date-picker.tsx` (en formularios, `DateField` de `forms/fields.tsx`) |
 | Secciones y campos de formulario | `forms/form-section.tsx`, `forms/fields.tsx` |
 
 ## 10. Antes de dar por terminado un cambio

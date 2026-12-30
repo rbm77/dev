@@ -90,14 +90,14 @@ export function EntityList<T>({
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
-              <TableRow key={rowKey(row)} className="relative">
+              <TableRow key={rowKey(row)} className="group/row relative hover:bg-transparent has-aria-expanded:bg-transparent">
                 {columns.map((column) => (
-                  <TableCell key={column.key} className={cn("xl:whitespace-normal", column === primary && "xl:min-w-40", column.className)}>
+                  <TableCell key={column.key} className={cn(cellClass, "xl:whitespace-normal", column === primary && "xl:min-w-40", column.className)}>
                     {column === primary ? (
                       <span className="font-medium">
                         {rowHref ? (
                           // The ::after overlay makes the whole row clickable.
-                          <Link href={rowHref(row)} className={rowLinkClass}>
+                          <Link href={rowHref(row)} className={cn(rowLinkClass, "group-last/row:after:rounded-b-[calc(var(--radius-xl)-1px)]")}>
                             {column.cell(row)}
                           </Link>
                         ) : (
@@ -110,8 +110,9 @@ export function EntityList<T>({
                   </TableCell>
                 ))}
                 {rowActions && (
-                  <TableCell className="py-1 text-right">
-                    <div className={cn("relative z-1 flex justify-end", textActions ? "gap-1.5" : "gap-1")}>{rowActions(row)}</div>
+                  <TableCell className={cn(cellClass, "py-1 text-right")}>
+                    {/* The row is already bg-muted under the cursor, so its buttons use a darker gray. */}
+                    <div className={cn("relative z-1 flex justify-end [--muted:var(--neutral-muted)]", textActions ? "gap-1.5" : "gap-1")}>{rowActions(row)}</div>
                   </TableCell>
                 )}
               </TableRow>
@@ -173,7 +174,10 @@ export function EntityList<T>({
 
 // The line is a shadow so it stays with the header when it sticks. The gradient below sets it apart from the rows.
 const headClass =
-  "relative z-1 bg-card font-semibold text-foreground shadow-[inset_0_-1px_0_var(--table-header-border)] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-2 after:bg-linear-to-b after:from-foreground/8 after:to-transparent first:rounded-tl-xl last:rounded-tr-xl xl:sticky xl:top-16 xl:z-10";
+  "relative z-1 bg-card font-semibold text-foreground shadow-[inset_0_-1px_0_var(--table-header-border)] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-1 after:bg-linear-to-b after:from-foreground/4 after:to-transparent first:rounded-tl-xl last:rounded-tr-xl xl:sticky xl:top-16 xl:z-10";
+// The hover color goes on the cells, not on the row, so the last row can follow the rounded corners of the table.
+const cellClass =
+  "transition-colors group-hover/row:bg-muted group-has-aria-expanded/row:bg-muted group-last/row:first:rounded-bl-[calc(var(--radius-xl)-1px)] group-last/row:last:rounded-br-[calc(var(--radius-xl)-1px)]";
 const rowLinkClass =
   "after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring";
 

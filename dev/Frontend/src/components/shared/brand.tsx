@@ -5,11 +5,11 @@ export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-lg bg-foreground text-background",
+        "flex size-7 shrink-0 items-center justify-center",
         className,
       )}
     >
-      <BusFront className="size-5" aria-hidden />
+      <BusFront className="size-full" aria-hidden />
     </span>
   );
 }

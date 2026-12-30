@@ -9,6 +9,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EntityCombobox } from "@/components/shared/entity-combobox";
+import { RowAction } from "@/components/shared/row-action";
 import { NUMBER_LIMITS } from "@/lib/db-limits";
 import { DEFAULT_SEARCH_BY } from "@/lib/enums";
 import { generateQrCodes } from "../actions";
@@ -92,15 +93,13 @@ export function QrGenerator() {
                 {selected.map((entry) => (
                   <li key={entry.id} className="flex items-center justify-between gap-3 border-b py-0.5">
                     <span className="min-w-0 break-words">{entry.label}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Quitar a ${entry.label}`}
+                    <RowAction
+                      icon={X}
+                      label={`Quitar a ${entry.label}`}
+                      destructive
                       onClick={() => setSelected((current) => current.filter((item) => item.id !== entry.id))}
-                      className="-mr-3 text-muted-foreground"
-                    >
-                      <X aria-hidden />
-                    </Button>
+                      className="-mr-3"
+                    />
                   </li>
                 ))}
               </ul>

@@ -13,9 +13,9 @@ type NavLinksProps = {
 
 const linkClass =
   "relative flex min-h-11 items-center gap-3 rounded-md px-3 py-1.5 text-[0.9375rem] leading-tight font-medium text-foreground/85 transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2 lg:min-h-9 lg:text-sm";
-// The short terracotta mark tells where the user is.
+// The short terracotta mark, the fill and the bolder text tell where the user is.
 const activeClass =
-  "bg-accent text-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary";
+  "bg-secondary font-semibold text-secondary-foreground hover:bg-secondary hover:text-secondary-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary";
 
 /** Grouped navigation shared by the desktop sidebar (one column) and the mobile menu (two columns). */
 export function NavLinks({ groups, onNavigate }: NavLinksProps) {
@@ -49,7 +49,7 @@ export function NavLinks({ groups, onNavigate }: NavLinksProps) {
                     aria-current={active ? "page" : undefined}
                     className={cn(linkClass, active && activeClass)}
                   >
-                    <item.icon className="size-4 shrink-0 text-muted-foreground max-lg:hidden" aria-hidden />
+                    <item.icon className={cn("size-4 shrink-0 max-lg:hidden", !active && "text-muted-foreground")} aria-hidden />
                     {item.label}
                   </Link>
                 </li>

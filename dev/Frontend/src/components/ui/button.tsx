@@ -15,6 +15,9 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        // Icon actions of the lists: only the icon stands out, without a fill.
+        action:
+          "text-muted-foreground hover:text-foreground active:text-foreground aria-expanded:text-foreground [&_svg]:transition-[scale,stroke-width] [&_svg]:duration-150 hover:[&_svg]:scale-115 hover:[&_svg]:stroke-[2.5]",
         destructive:
           "bg-destructive text-primary-foreground hover:bg-destructive-hover active:bg-destructive-hover disabled:opacity-100 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-link underline-offset-4 hover:underline",

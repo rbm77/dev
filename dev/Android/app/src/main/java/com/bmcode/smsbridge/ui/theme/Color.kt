@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 // Paleta de BM Code. Los mismos valores y usos que dev/Frontend/docs/diseno.md.
 // El blanco cálido predomina, el carbón va en la barra superior y el terracota es solo un acento.
-val WarmWhite = Color(0xFFFDFCFA)
+val WarmWhite = Color(0xFFFEFDFC)
 val Ivory = Color(0xFFF7F0E5)
 val Linen = Color(0xFFFAF6EF)
 val Line = Color(0xFFE8E0D5)
