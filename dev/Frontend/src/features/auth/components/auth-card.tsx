@@ -6,10 +6,10 @@ type AuthCardProps = {
   children: React.ReactNode;
 };
 
-/** Card of the access pages (sign in, password reset). */
+/** Card of the access pages (sign in, password reset). Same as the entry screen of the Android app. */
 export function AuthCard({ title, description, children }: AuthCardProps) {
   return (
-    <Card>
+    <Card className="rounded-2xl border-0 shadow-md">
       <CardContent className="gap-6">
         <div>
           <h1 className="text-2xl leading-tight font-bold">{title}</h1>

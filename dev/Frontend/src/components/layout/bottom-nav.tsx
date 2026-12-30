@@ -76,7 +76,7 @@ export function BottomNav({ permissions }: { permissions: Permission[] }) {
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[90dvh] gap-2 rounded-t-2xl charcoal data-[side=bottom]:border-t-0 pb-[env(safe-area-inset-bottom)]"
+          className="gap-2 rounded-t-2xl charcoal data-[side=bottom]:border-t-0 pb-[env(safe-area-inset-bottom)]"
         >
           <SheetHeader className="px-5 pb-0">
             <SheetTitle>Menú</SheetTitle>

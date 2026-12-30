@@ -277,12 +277,13 @@ function MobileFilters({ fields, activeCount, updateParams }: MobileFiltersProps
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)]">
+        <SheetContent side="bottom" className="rounded-t-2xl pb-[env(safe-area-inset-bottom)]">
           <SheetHeader>
             <SheetTitle>Filtros</SheetTitle>
             <SheetDescription className="sr-only">Ajusta los filtros del listado</SheetDescription>
           </SheetHeader>
-          <div className="flex flex-col gap-4 overflow-y-auto px-4">
+          {/* The bottom padding leaves room for the focus border of the last field, which the scroll area would cut. */}
+          <div className="-mb-1 flex flex-col gap-4 overflow-y-auto px-4 pb-1">
             {fields.map((field) => (
               <Field key={field.name}>
                 <FieldLabel htmlFor={`mobile-filter-${field.name}`}>{field.label}</FieldLabel>

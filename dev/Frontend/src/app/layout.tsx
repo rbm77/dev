@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { BRAND_COLOR } from "@/lib/brand";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { KeyboardInset } from "@/components/layout/keyboard-inset";
+import { TouchRipple } from "@/components/layout/touch-ripple";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration";
 
 const redHatText = Red_Hat_Text({ subsets: ["latin"], variable: "--font-red-hat-text" });
@@ -44,6 +46,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster position="top-center" richColors closeButton />
+        <KeyboardInset />
+        <TouchRipple />
         <ServiceWorkerRegistration />
       </body>
     </html>

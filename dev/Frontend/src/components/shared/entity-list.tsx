@@ -97,7 +97,7 @@ export function EntityList<T>({
                       <span className="font-medium">
                         {rowHref ? (
                           // The ::after overlay makes the whole row clickable.
-                          <Link href={rowHref(row)} className={cn(rowLinkClass, "group-last/row:after:rounded-b-[calc(var(--radius-xl)-1px)]")}>
+                          <Link href={rowHref(row)} data-ripple="row" className={cn(rowLinkClass, "group-last/row:after:rounded-b-[calc(var(--radius-xl)-1px)]")}>
                             {column.cell(row)}
                           </Link>
                         ) : (
@@ -126,11 +126,11 @@ export function EntityList<T>({
         aria-label={caption}
       >
         {rows.map((row) => (
-          <li key={rowKey(row)} className="relative px-4 py-3">
+          <li key={rowKey(row)} className="relative px-4 py-3 first:rounded-t-[calc(var(--radius-xl)-1px)] last:rounded-b-[calc(var(--radius-xl)-1px)]">
             <div className="flex min-h-7 items-start justify-between gap-3">
               <div className="min-w-0 flex-1 font-medium break-words">
                 {rowHref ? (
-                  <Link href={rowHref(row)} className={rowLinkClass}>
+                  <Link href={rowHref(row)} data-ripple="row" className={rowLinkClass}>
                     {primary.cell(row)}
                   </Link>
                 ) : (

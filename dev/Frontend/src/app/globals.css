@@ -105,16 +105,66 @@
   --popover-foreground: #f7f0e5;
   --primary: #e08a62;
   --primary-foreground: #211a17;
-  --secondary: #40352f;
+  --secondary: #2e2521;
   --secondary-foreground: #f7f0e5;
   --muted: #352b26;
   --muted-foreground: rgb(247 240 229 / 0.7);
-  --accent: #352b26;
+  --accent: #2a221e;
   --accent-foreground: #f7f0e5;
   --border: #675a50;
   --ring: #e08a62;
   background-color: var(--background);
   color: var(--foreground);
+}
+
+/*
+ * Dialogs and bottom sheets stay above the phone keyboard. The variables only
+ * exist while it is open (components/layout/keyboard-inset.tsx).
+ */
+@utility bottom-keyboard {
+  bottom: var(--keyboard-inset, 0px);
+}
+@utility top-center-keyboard {
+  top: calc(50% - var(--keyboard-inset, 0px) / 2);
+}
+@utility max-h-panel {
+  max-height: min(90dvh, calc(var(--visible-height, 100dvh) - 1rem));
+  scroll-padding-block: 1rem;
+}
+
+/*
+ * Touch feedback (components/layout/touch-ripple.tsx): a soft circle, in the color of
+ * the text, that grows from the finger. It is a background, so it stays under the
+ * content and follows the rounded corners.
+ */
+@property --ripple-size {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --ripple-tint {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 10%;
+}
+[data-rippling] {
+  /* Important: the buttons of the notices (sonner) set their own background. */
+  background-image: radial-gradient(
+    circle at var(--ripple-x) var(--ripple-y),
+    color-mix(in srgb, currentcolor var(--ripple-tint), transparent) var(--ripple-size),
+    transparent calc(var(--ripple-size) + 1px)
+  ) !important;
+  background-repeat: no-repeat !important;
+}
+
+/*
+ * A button that closes its own window (Cancelar, Aplicar, the X...) would take the circle
+ * away with it: the window, and the shade behind it, wait a moment before leaving.
+ */
+[data-state="closed"]:has([data-rippling]),
+[data-state="closed"]:has(+ [data-state="closed"] [data-rippling]) {
+  animation-delay: 200ms;
+  pointer-events: none !important;
 }
 
 /*
@@ -223,6 +273,22 @@
   h2,
   h3 {
     @apply font-heading;
+  }
+  /* Everything that is pressed instead of typed in shows the hand. */
+  :is(
+      a[href],
+      button,
+      summary,
+      select,
+      [type="checkbox"],
+      [type="radio"],
+      [type="file"],
+      [role="button"],
+      [role="option"],
+      [role^="menuitem"],
+      [data-slot="field"]:has([role="switch"]:enabled) label
+    ):not(:disabled, [aria-disabled="true"], [data-disabled="true"], [data-disabled=""]) {
+    cursor: pointer;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;

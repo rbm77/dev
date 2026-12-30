@@ -63,8 +63,8 @@ Están definidos en `src/app/globals.css`, y los de la marca también en `src/li
 | Línea | `#E8E0D5` | Bordes y divisiones decorativas |
 | Borde de campo | `#94826F` | Contorno de campos y controles |
 | Gris cálido | `#675A50` | Texto secundario |
-| Carbón claro | `#352B26` | Opción del menú lateral o usuario al pasar el cursor |
-| Carbón más claro | `#40352F` | Opción activa del menú lateral, de la barra inferior y del menú en celular |
+| Carbón claro | `#2A221E` | Opción del menú lateral o usuario al pasar el cursor |
+| Carbón más claro | `#2E2521` | Opción activa del menú lateral, de la barra inferior y del menú en celular |
 | Carbón | `#211A17` | Texto principal, barra superior, menú lateral, barra inferior y menú en celular |
 | Terracota | `#B5532C` | Acción principal |
 | Terracota oscuro | `#94401F` | Acción principal al pasar el cursor o presionar; enlaces |
@@ -108,9 +108,9 @@ El mínimo es 4,5 para texto y 3 para bordes de controles (WCAG AA).
 | Gris cálido sobre blanco / gris neutro | 6,7 / 6,1 |
 | Carbón / gris cálido sobre marfil | 15,2 / 5,9 |
 | Marfil sobre carbón / al 70 % | 15,2 / 8,0 |
-| Marfil sobre carbón claro / más claro | 12,2 / 10,5 |
+| Marfil sobre carbón claro / más claro | 13,8 / 13,2 |
 | Texto blanco sobre terracota / terracota oscuro | 5,0 / 7,0 |
-| Terracota claro sobre carbón / carbón más claro | 6,5 / 4,5 |
+| Terracota claro sobre carbón / carbón más claro | 6,5 / 5,7 |
 | Borde de campo sobre blanco | 3,7 |
 | Estados, texto sobre su fondo | 5,0 o más |
 
@@ -131,11 +131,15 @@ El mínimo es 4,5 para texto y 3 para bordes de controles (WCAG AA).
 
 **Espacios.** Múltiplos de 4 px. Márgenes laterales de 16 px en celular y 32 px en computadora. Se separa con espacio antes que con líneas o cajas.
 
-**Formas.** Esquinas de 8 px en botones y campos, 12 px en tarjetas y 16 px en paneles que suben desde abajo. Las tarjetas llevan borde fino, sin sombra; la sombra se reserva para lo que flota: ventanas, menús y el botón de crear. Las únicas excepciones son la sombra leve del encabezado de las listas y la de las tarjetas de Inicio al pasar el cursor.
+**Formas.** Esquinas de 8 px en botones y campos, 12 px en tarjetas y 16 px en paneles que suben desde abajo. Las tarjetas llevan borde fino, sin sombra; la sombra se reserva para lo que flota: ventanas, menús y el botón de crear. La tarjeta de las pantallas de acceso es igual a la de la app Android: 16 px, sombra leve y sin borde. Las otras excepciones son la sombra leve del encabezado de las listas y la de las tarjetas de Inicio al pasar el cursor.
 
 **Íconos.** Lucide, los que ya se usan, de línea y en gris cálido o carbón. Solo cuando ayudan a reconocer algo.
 
 **Movimiento.** Breve (150 a 200 ms) y solo como respuesta a una acción: abrir, cerrar, confirmar. Sin animaciones de entrada, salvo en Inicio (sección 5.3). Se respeta la opción del sistema de reducir movimiento.
+
+**Mano del cursor.** Todo lo que se presiona muestra la mano: botones, enlaces, filas que abren un detalle, listas desplegables y sus opciones, interruptores y fechas del calendario. Los campos para escribir conservan el cursor de texto. Sale de una regla general en `globals.css`: no hace falta ponerla en cada componente.
+
+**Respuesta al toque.** En pantallas táctiles, al tocar algo que se presiona crece desde el dedo un círculo suave (300 ms) y se desvanece, como en las apps Android. Usa el color de la letra al 10 %, así que sirve sobre blanco, terracota y carbón. No aparece con el mouse, al deslizar la pantalla ni en los enlaces dentro de un texto; con movimiento reducido, solo se tiñe. Lo hace `layout/touch-ripple.tsx` para toda la aplicación. Cuando el toque cierra una ventana (Cancelar, Aplicar, la X) o abre otra página, el cambio espera hasta 200 ms para que el círculo alcance a verse.
 
 ## 5. Estructura en celular y computadora
 
@@ -166,8 +170,8 @@ El rasgo propio del diseño es la **barra superior carbón** (en computadora, un
 - **Secciones del grupo:** tocar "Cobros" abre Solicitudes de pago y, debajo del título, una fila deslizable lleva a las otras secciones del mismo grupo.
 - **Barra inferior y menú completo en carbón**, exactamente el mismo de la barra superior. Si la sección abierta no tiene lugar en la barra inferior, se marca Menú.
 - **Listas:** el dato principal y el estado arriba, y uno o dos datos secundarios debajo. No se repite el nombre de cada campo cuando el dato se entiende solo.
-- **Formularios:** una columna, con Guardar siempre visible sobre la barra inferior.
-- **Filtros, menús y ventanas:** suben desde abajo, al alcance del pulgar.
+- **Formularios:** una columna, con Guardar fijo sobre la barra inferior: no se mueve con el scroll ni cambia de lugar si el formulario es corto.
+- **Filtros, menús y ventanas:** suben desde abajo, al alcance del pulgar. Al abrirse el teclado, quedan encima de él y se ajustan al espacio libre; si el contenido no cabe, se desliza dentro.
 
 ### 5.2 Computadora
 
@@ -257,7 +261,7 @@ Están en `src/components`. Usarlas mantiene todo igual.
 | Enlace a otro registro | `shared/record-link.tsx`, `shared/student-link.tsx` |
 | Crear, eliminar y completar | `shared/create-button.tsx`, `shared/delete-button.tsx`, `shared/complete-button.tsx` |
 | Confirmaciones | `shared/confirm-dialog.tsx` |
-| Barra de guardar | `shared/form-actions.tsx`; `shared/save-bar.tsx` cuando se edita una lista completa |
+| Barra de guardar | `shared/form-actions.tsx`; `shared/save-bar.tsx` cuando se edita una lista completa. Las dos usan `shared/action-bar.tsx`, que las deja fijas |
 | Lista vacía y carga | `shared/list-empty.tsx`, `shared/list-skeleton.tsx` |
 | Fecha con calendario | `ui/date-picker.tsx` (en formularios, `DateField` de `forms/fields.tsx`) |
 | Secciones y campos de formulario | `forms/form-section.tsx`, `forms/fields.tsx` |
