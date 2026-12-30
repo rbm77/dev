@@ -14,7 +14,6 @@ val Charcoal = Color(0xFF211A17)
 val Terracotta = Color(0xFFB5532C)
 val TerracottaDark = Color(0xFF94401F)
 val TerracottaLight = Color(0xFFE08A62)
-val TerracottaMuted = Color(0xFFEBD6CA)
 
 // Colores de estado: solo para etiquetas y avisos, siempre con texto.
 val Success = Color(0xFF2B6440)

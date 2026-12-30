@@ -5,7 +5,7 @@ data class SmsDeviceLink(
     val smsDeviceId: Long,
     val companyId: Long,
     val token: String,
-    /** Estado del dispositivo en el sistema. Es independiente del interruptor de la app. */
+    /** Estado del dispositivo en el sistema. Es lo único que decide si la app recibe y envía. */
     val isEnabled: Boolean,
 ) {
     /** El token no debe aparecer en registros ni en mensajes de error. */

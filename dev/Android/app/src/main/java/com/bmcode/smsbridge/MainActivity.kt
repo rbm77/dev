@@ -20,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bmcode.smsbridge.ui.AccessFlow
+import com.bmcode.smsbridge.ui.AccessStep
 import com.bmcode.smsbridge.ui.AccessViewModel
 import com.bmcode.smsbridge.ui.MessagesScreen
 import com.bmcode.smsbridge.ui.MessagesViewModel
@@ -28,8 +29,7 @@ import com.bmcode.smsbridge.ui.SettingsViewModel
 import com.bmcode.smsbridge.ui.theme.SmsBridgeTheme
 import java.util.Date
 
-/** REQUEST_CODE: se pide otro código desde la configuración, sin cerrar la sesión. */
-private enum class Screen { SETTINGS, MESSAGES, REQUEST_CODE }
+private enum class Screen { SETTINGS, MESSAGES }
 
 class MainActivity : ComponentActivity() {
 
@@ -75,21 +75,23 @@ class MainActivity : ComponentActivity() {
                 var screen by rememberSaveable { mutableStateOf(Screen.SETTINGS) }
 
                 LaunchedEffect(unlocked) {
-                    if (!unlocked) screen = Screen.SETTINGS
+                    if (!unlocked) {
+                        screen = Screen.SETTINGS
+                        accessViewModel.onLocked()
+                    }
                 }
                 LaunchedEffect(access.linked) {
                     if (access.linked) {
-                        settingsViewModel.onLinked(keepEdits = screen != Screen.SETTINGS)
+                        settingsViewModel.onLinked(keepEdits = access.fromSettings)
                         screen = Screen.SETTINGS
                         accessViewModel.onLinkedHandled()
                     }
                 }
 
                 when {
-                    !unlocked || access.linked -> AccessFlow(accessViewModel, onCancel = null)
-
-                    screen == Screen.REQUEST_CODE ->
-                        AccessFlow(accessViewModel, onCancel = { screen = Screen.SETTINGS })
+                    // Con la sesión abierta, la cámara y el código van sobre la configuración:
+                    // al salir de ellos se vuelve a ella, nunca a la pantalla de acceso.
+                    !unlocked || access.step != AccessStep.START -> AccessFlow(accessViewModel)
 
                     screen == Screen.MESSAGES -> {
                         BackHandler { screen = Screen.SETTINGS }
@@ -109,10 +111,8 @@ class MainActivity : ComponentActivity() {
                     else -> SettingsScreen(
                         viewModel = settingsViewModel,
                         onOpenMessages = { screen = Screen.MESSAGES },
-                        onRequestCode = {
-                            accessViewModel.start()
-                            screen = Screen.REQUEST_CODE
-                        },
+                        retryAt = access.retryAt,
+                        onRequestCode = accessViewModel::requestFromSettings,
                     )
                 }
             }
@@ -122,6 +122,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         container.accessRepository.onScreenVisible()
+        accessViewModel.refreshWait()
     }
 
     override fun onStop() {

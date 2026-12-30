@@ -62,7 +62,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.bmcode.smsbridge.R
-import com.bmcode.smsbridge.domain.ActivationResult
 import com.bmcode.smsbridge.ui.theme.Danger
 import com.bmcode.smsbridge.ui.theme.DangerMuted
 import com.bmcode.smsbridge.ui.theme.Ivory
@@ -77,6 +76,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    retryAt: String?,
     onOpenMessages: () -> Unit,
     onRequestCode: () -> Unit,
     modifier: Modifier = Modifier,
@@ -87,8 +87,6 @@ fun SettingsScreen(
     val connectionSection = remember { BringIntoViewRequester() }
     val snackbarHostState = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.settings_saved)
-    val notLinkedMessage = stringResource(R.string.enable_error_not_linked)
-    val missingPermissionMessage = stringResource(R.string.enable_error_permission)
 
     var hasSmsPermission by remember { mutableStateOf(isSmsPermissionGranted(context)) }
     var ignoringBattery by remember { mutableStateOf(isIgnoringBatteryOptimizations(context)) }
@@ -100,7 +98,10 @@ fun SettingsScreen(
     var hasNotificationPermission by remember { mutableStateOf(isNotificationPermissionGranted(context)) }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> hasNotificationPermission = granted }
+    ) { granted ->
+        hasNotificationPermission = granted
+        if (granted) viewModel.onNotificationsGranted()
+    }
 
     val batteryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -120,21 +121,9 @@ fun SettingsScreen(
         }
     }
 
-    LaunchedEffect(state.enableError) {
-        val error = state.enableError
-        if (error != null) {
-            val message = when (error) {
-                ActivationResult.NotLinked -> notLinkedMessage
-                ActivationResult.MissingPermission -> missingPermissionMessage
-                ActivationResult.Enabled -> null
-            }
-            if (message != null) snackbarHostState.showSnackbar(message)
-            viewModel.onEnableErrorShown()
-        }
-    }
-
     SettingsContent(
         state = state,
+        retryAt = retryAt,
         permissions = SettingsPermissions(
             sms = hasSmsPermission,
             notifications = hasNotificationPermission,
@@ -142,7 +131,6 @@ fun SettingsScreen(
         ),
         snackbarHostState = snackbarHostState,
         connectionSection = connectionSection,
-        onEnabledToggled = viewModel::onEnabledToggled,
         onFieldChanged = viewModel::onFieldChanged,
         onSave = {
             viewModel.save()
@@ -178,10 +166,11 @@ data class SettingsPermissions(val sms: Boolean, val notifications: Boolean, val
 @Composable
 fun SettingsContent(
     state: SettingsFormState,
+    /** Hora desde la que se puede volver a usar un código. Null si no hay espera. */
+    retryAt: String?,
     permissions: SettingsPermissions,
     snackbarHostState: SnackbarHostState,
     connectionSection: BringIntoViewRequester,
-    onEnabledToggled: (Boolean) -> Unit,
     onFieldChanged: (SettingsField, String) -> Unit,
     onSave: () -> Unit,
     onGrantSms: () -> Unit,
@@ -210,39 +199,13 @@ fun SettingsContent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SectionCard(title = stringResource(R.string.section_status)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.toggle_receive_send),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Text(
-                            text = stringResource(
-                                if (state.enabled) R.string.status_active else R.string.status_inactive
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (state.enabled) Success else MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    SoftSwitch(checked = state.enabled, onCheckedChange = onEnabledToggled)
-                }
-                if (state.enabled != state.appliedEnabled) {
-                    Text(
-                        text = stringResource(R.string.toggle_pending_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Warning,
-                    )
-                }
-            }
-
             SectionCard(title = stringResource(R.string.section_device), bottomPadding = 4.dp) {
                 InfoRow(stringResource(R.string.device_state)) { DeviceStateBadge(state.deviceEnabled) }
                 InfoRow(stringResource(R.string.field_sms_device_id)) { InfoValue(state.smsDeviceId) }
                 InfoRow(stringResource(R.string.field_company_id)) { InfoValue(state.companyId) }
+                if (retryAt != null) {
+                    Notice(stringResource(R.string.access_wait, retryAt), NoticeTone.WARNING)
+                }
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     TextButton(
@@ -383,7 +346,7 @@ private fun InfoValue(value: Long?) {
     )
 }
 
-/** Si el dispositivo está habilitado en Buslogix. Es independiente del interruptor de la app. */
+/** Estado del dispositivo en el sistema, según la última respuesta del API. */
 @Composable
 private fun DeviceStateBadge(enabled: Boolean?) {
     when (enabled) {

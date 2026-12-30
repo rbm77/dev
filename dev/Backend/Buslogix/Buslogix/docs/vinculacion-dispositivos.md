@@ -717,7 +717,7 @@ Al editar un dispositivo aún sin vincular se envía `isEnabled: true`. El API l
 - Una pantalla pide leer el QR o escribir el código **y la dirección del API**. Es la misma para la primera vinculación y para las siguientes entradas. Ya no hay PIN.
 - **QR:** lo lee la propia app con la cámara, sin Google Play. Si se niega el permiso, se puede escribir el código.
 - **Código escrito:** la dirección aparece con la última guardada y se puede cambiar. Solo se acepta `https`.
-- **Al recibir la respuesta:** la app reemplaza la dirección, el ID del dispositivo, el ID de la empresa, el token y el estado, y abre la configuración. Los minutos de reintento y el interruptor no cambian.
+- **Al recibir la respuesta:** la app reemplaza la dirección, el ID del dispositivo, el ID de la empresa, el token y el estado, y abre la configuración. Los minutos de reintento no cambian.
 - **Sin conexión no se puede entrar**, porque el código se valida en el API. El envío de SMS no depende de esa pantalla.
 - **Límite de intentos:** tras 4 códigos rechazados hay que esperar 10 minutos. Cuenta cualquier respuesta `404`, no las fallas de conexión ni otros errores. El contador vuelve a cero al vincular o al cumplirse la espera, y cerrar la app no lo borra.
 - **Sesión:** la configuración nunca se cierra mientras se vean las pantallas de la app. Al dejar de verlas empiezan a contar 10 minutos. Si se vuelve antes, se entra sin código y el tiempo se reinicia; si se vuelve después, se pide otro. Vale igual si la app se cerró. Solo se comparan marcas de tiempo; no queda nada corriendo.
@@ -726,33 +726,32 @@ Al editar un dispositivo aún sin vincular se envía `isEnabled: true`. El API l
 
 | Dato | En pantalla |
 |---|---|
-| Interruptor «Recibir y enviar mensajes» | Editable |
-| Estado en Buslogix | Visible, no editable: «Habilitado» o «Deshabilitado» |
+| Estado (sección Dispositivo) | Visible, no editable: «Habilitado» o «Deshabilitado» |
 | Dirección del API | Editable |
 | Minutos de reintento | Editable; 3 por defecto |
 | ID de la empresa | Visible, no editable |
 | ID del dispositivo | Visible, no editable |
 | Token | No se muestra, ni siquiera oculto con puntos |
 
-- **Guardar configuración** aplica lo editado, también el interruptor.
-- **Actualizar** pide un código y trae otra vez los datos del sistema. Cancelar vuelve a la configuración.
+- **Guardar configuración** aplica lo editado.
+- **Actualizar** abre directamente la cámara para leer el QR, con la opción de digitar el código, y trae otra vez los datos del sistema. No pasa por la pantalla de acceso: al salir de la cámara se vuelve a la configuración. Si hay que esperar por intentos fallidos, la hora se avisa en la configuración.
 - Se mantienen los botones para conceder el permiso de SMS, el de notificaciones y la exclusión de batería, y la pantalla para ver y eliminar los mensajes guardados.
 
 ### Envío y detención
 
-Para recibir y enviar hacen falta **dos condiciones independientes**: el dispositivo habilitado en el sistema y el interruptor encendido en la app.
+Recibir y enviar depende **solo del estado del dispositivo en el sistema**. La app no tiene un interruptor propio.
 
-- **Primera vez:** vincular no activa nada. La persona concede los permisos, enciende el interruptor y guarda.
+- **Primera vez:** al vincular un dispositivo habilitado, la app queda lista para recibir y enviar. Falta conceder el permiso de SMS en la configuración: sin él, Android no le entrega los mensajes.
 - **Envío:** cada SMS lleva `X-Sms-Device-Id` y `X-Sms-Device-Token`, sin el ID de la empresa.
-- **Detención:** con el `403` y `SMS_DEVICE_STOPPED`, la app deja de recibir y enviar, borra los SMS pendientes y muestra «Deshabilitado». El interruptor no cambia. Pasa lo mismo si al enviar un código el API responde `isEnabled: false`.
-- **Reanudar:** se habilita el dispositivo en el frontend, se pulsa **Generar acceso** y se usa el código en la app. Si el interruptor estaba encendido, se reanuda sola.
+- **Detención:** con el `403` y `SMS_DEVICE_STOPPED`, la app deja de recibir y enviar, borra los SMS pendientes y muestra «Deshabilitado». Pasa lo mismo si al enviar un código el API responde `isEnabled: false`.
+- **Reanudar:** se habilita el dispositivo en el frontend, se pulsa **Generar acceso** y se usa el código en la app, que se reanuda sola.
 - **Respuestas atrasadas:** si llega una detención de una vinculación que ya se reemplazó, no detiene la nueva.
 - **Cambio de empresa:** al vincular a otra empresa se borran los SMS pendientes. Si es otro dispositivo de la misma empresa, se conservan y se envían.
 - **Actualización desde la versión anterior:** se borra una sola vez todo lo guardado (configuración, clave y SMS pendientes), y hay que vincular el teléfono.
 
 ### Qué se comprobó
 
-Con respuestas simuladas del backend, sin teléfono: las dos condiciones de envío, los códigos `202`, `403` y `500`, la detención y sus respuestas atrasadas, el cambio de empresa, los 4 intentos y la espera, la sesión, los datos del QR y el recorrido de las pantallas.
+Con respuestas simuladas del backend, sin teléfono: la condición de envío, los códigos `202`, `403` y `500`, la detención y sus respuestas atrasadas, el cambio de empresa, los 4 intentos y la espera, la sesión, los datos del QR y el recorrido de las pantallas.
 
 Falta comprobar en un teléfono: leer un QR real con la cámara, el permiso de cámara concedido y negado, y la llegada de un SMS real. Los casos están en [pendientes.md](pendientes.md#36-app-android).
 
@@ -771,7 +770,7 @@ Ninguna.
 | # | Fecha | Decisión |
 |---|---|---|
 | **P1** | 2026-12-29 | El ID del dispositivo es la clave primaria, consecutivo en todo el sistema. La tabla lleva clave foránea a la empresa. |
-| **P12** | 2026-12-29 | Al detenerse la app se borran los SMS pendientes, como hoy al desactivarla. |
+| **P12** | 2026-12-29 | Al detenerse la app se borran los SMS pendientes, para que no se envíen después. |
 | — | 2026-12-29 | El código de 10 dígitos se genera una vez y se identifica completo. No importa que no se pueda separar en partes. |
 | — | 2026-12-29 | Se acepta que la detención ocurra en el siguiente intento de envío y no al instante. |
 | — | 2026-12-29 | La base de datos, el API y el frontend se cambian primero. La app Android se adapta después, en otra sesión. |
@@ -805,12 +804,12 @@ Ninguna.
 | — | 2026-12-29 | Si los 5 intentos de generar el código chocan, el API responde `503` con un mensaje claro y no guarda nada. |
 | — | 2026-12-29 | En inglés, todo se nombra «SMS device» y no solo «device»: tabla, procedimientos, archivos, clases, endpoints, encabezados, permiso y código de detención. |
 | **P13** | 2026-12-29 | El QR se lee con una librería incluida en la app y una pantalla de cámara propia, para que funcione en cualquier teléfono, sin Google Play. Si se niega el permiso de cámara, siempre se puede escribir el código. |
-| **P16** | 2026-12-29 | Vincular no activa nada: guarda los datos y abre la configuración. La persona concede los permisos y el envío empieza al pulsar **Guardar configuración** con el interruptor encendido. |
-| **P24** | 2026-12-29 | El interruptor «Recibir y enviar mensajes» se conserva. Es independiente del estado del dispositivo en el sistema, y para enviar hacen falta los dos. |
-| — | 2026-12-29 | Una detención no mueve el interruptor. Tras habilitar el dispositivo y usar **Generar acceso**, la app se reanuda sola si estaba encendido. |
+| **P16** | 2026-12-29 | Vincular guarda los datos y abre la configuración, donde la persona concede los permisos. Si el dispositivo está habilitado, la app recibe y envía desde ese momento, sin otro paso. |
+| **P24** | 2026-12-29 | Se quitó de la app el interruptor «Recibir y enviar mensajes». Recibir y enviar depende solo del estado del dispositivo en el sistema. |
+| — | 2026-12-29 | Tras habilitar el dispositivo y usar **Generar acceso**, la app se reanuda sola. |
 | — | 2026-12-29 | La detención solo se ve en la configuración, como «Habilitado» o «Deshabilitado». No hay notificación ni aviso en la pantalla de acceso. |
 | — | 2026-12-29 | Al vincular el teléfono a otra empresa se borran los SMS pendientes. Si es otro dispositivo de la misma empresa, se conservan y se envían. |
-| — | 2026-12-29 | La configuración tiene la opción «Actualizar», que pide un código para traer otra vez los datos sin esperar a que se cierre la sesión. Cancelar vuelve a la configuración. |
+| — | 2026-12-29 | La configuración tiene la opción «Actualizar», que abre directamente la cámara y pide un código para traer otra vez los datos sin esperar a que se cierre la sesión. Salir vuelve a la configuración, sin pasar por la pantalla de acceso. |
 | — | 2026-12-29 | Al escribir el código a mano, la dirección aparece con la última guardada y se puede cambiar. |
 | — | 2026-12-29 | Al actualizar desde la versión anterior de la app se borra todo lo que tenía guardado. |
 

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Configuración, vinculación e interruptor de la app en SharedPreferences, en claro.
+ * Configuración y vinculación en SharedPreferences, en claro.
  * Se cachea en memoria para que el worker y el receptor lean sin esperar a disco.
  */
 class SettingsRepository(context: Context) {
@@ -19,9 +19,6 @@ class SettingsRepository(context: Context) {
     @Volatile
     private var cached: AppSettings = read()
 
-    @Volatile
-    private var cachedEnabled: Boolean = prefs.getBoolean(KEY_ENABLED, false)
-
     private val _changes = MutableStateFlow(cached)
 
     /** Para que la pantalla muestre los cambios que llegan mientras está abierta. */
@@ -29,10 +26,10 @@ class SettingsRepository(context: Context) {
 
     fun load(): AppSettings = cached
 
-    /** Enviar exige las dos cosas: el dispositivo habilitado en el sistema y el interruptor de la app encendido. */
-    fun canSend(): Boolean = cachedEnabled && cached.link?.isEnabled == true
+    /** Solo depende del estado del dispositivo en el sistema, según la última respuesta de la API. */
+    fun canSend(): Boolean = cached.link?.isEnabled == true
 
-    /** Guarda lo que se edita a mano. No cambia la vinculación ni el interruptor. */
+    /** Guarda lo que se edita a mano. No cambia la vinculación. */
     @Synchronized
     fun saveEditable(apiUrl: String, retryMinutes: Int) {
         prefs.edit {
@@ -43,7 +40,7 @@ class SettingsRepository(context: Context) {
     }
 
     /**
-     * Reemplaza la dirección y la vinculación. No cambia los minutos ni el interruptor.
+     * Reemplaza la dirección y la vinculación. No cambia los minutos.
      * Espera a que quede escrito en disco, porque el código ya se usó y no se puede repetir.
      * Devuelve false si no se pudo escribir.
      */
@@ -79,14 +76,6 @@ class SettingsRepository(context: Context) {
         _changes.value = settings
     }
 
-    /** Interruptor «Recibir y enviar mensajes» de la app. */
-    fun isEnabled(): Boolean = cachedEnabled
-
-    fun setEnabled(value: Boolean) {
-        prefs.edit { putBoolean(KEY_ENABLED, value) }
-        cachedEnabled = value
-    }
-
     private fun read() = AppSettings(
         apiUrl = prefs.getString(KEY_API_URL, "").orEmpty(),
         retryMinutes = prefs.getInt(KEY_RETRY_MINUTES, AppSettings.DEFAULT_RETRY_MINUTES),
@@ -108,6 +97,5 @@ class SettingsRepository(context: Context) {
         private const val KEY_COMPANY_ID = "company_id"
         private const val KEY_TOKEN = "sms_device_token"
         private const val KEY_DEVICE_ENABLED = "sms_device_enabled"
-        private const val KEY_ENABLED = "enabled"
     }
 }

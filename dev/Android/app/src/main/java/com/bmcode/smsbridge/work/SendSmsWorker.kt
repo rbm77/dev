@@ -19,7 +19,7 @@ class SendSmsWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val attempt = inputData.getInt(KEY_ATTEMPT, FIRST_ATTEMPT)
 
         val container = (applicationContext as SmsBridgeApp).container
-        // Con la app desactivada o detenida no se llama a la API, aunque el trabajo siga en cola.
+        // Sin vincular o con el dispositivo deshabilitado no se llama a la API, aunque el trabajo siga en cola.
         if (!container.settingsRepository.canSend()) return Result.success()
         val repository = container.pendingSmsRepository
         // Los datos se leen antes que el SMS: si el teléfono cambia de empresa entre las dos

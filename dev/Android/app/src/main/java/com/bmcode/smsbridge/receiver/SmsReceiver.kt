@@ -14,7 +14,7 @@ class SmsReceiver : BroadcastReceiver() {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
 
         val app = context.applicationContext as SmsBridgeApp
-        // Con la app desactivada o detenida, el SMS se ignora por completo.
+        // Sin vincular o con el dispositivo deshabilitado, el SMS se ignora por completo.
         if (!app.container.settingsRepository.canSend()) return
 
         // Un SMS largo llega en varias partes; se concatenan en el orden recibido.

@@ -25,18 +25,12 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
-/**
- * Las tres pantallas de acceso. [onCancel] solo existe cuando se pide otro código
- * desde la configuración, para poder volver a ella.
- */
+/** Las tres pantallas de acceso. Desde la configuración solo se usan la cámara y el código. */
 @Composable
-fun AccessFlow(viewModel: AccessViewModel, onCancel: (() -> Unit)?) {
+fun AccessFlow(viewModel: AccessViewModel) {
     val state by viewModel.state.collectAsState()
 
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.refreshWait() }
-    BackHandler(enabled = state.step != AccessStep.START || onCancel != null) {
-        if (state.step != AccessStep.START) viewModel.backToStart() else onCancel?.invoke()
-    }
+    BackHandler(enabled = state.step != AccessStep.START, onBack = viewModel::back)
 
     when (state.step) {
         AccessStep.START -> AccessScreen(
@@ -44,7 +38,6 @@ fun AccessFlow(viewModel: AccessViewModel, onCancel: (() -> Unit)?) {
             onScan = viewModel::openScan,
             onWriteCode = viewModel::openWriteCode,
             onRetry = viewModel::refreshWait,
-            onCancel = onCancel,
         )
 
         AccessStep.SCAN -> ScanStep(state, viewModel)
@@ -54,7 +47,7 @@ fun AccessFlow(viewModel: AccessViewModel, onCancel: (() -> Unit)?) {
             onCodeChange = viewModel::onCodeChange,
             onUrlChange = viewModel::onUrlChange,
             onSubmit = viewModel::onSubmit,
-            onBack = viewModel::backToStart,
+            onBack = viewModel::back,
         )
     }
 }
@@ -105,7 +98,7 @@ private fun ScanStep(state: AccessUiState, viewModel: AccessViewModel) {
         },
         onScanAgain = viewModel::onScanAgain,
         onWriteCode = viewModel::openWriteCode,
-        onClose = viewModel::backToStart,
+        onClose = viewModel::back,
     ) {
         if (granted) {
             QrCamera(onRead = viewModel::onQrRead, onFailed = { cameraFailed = true })

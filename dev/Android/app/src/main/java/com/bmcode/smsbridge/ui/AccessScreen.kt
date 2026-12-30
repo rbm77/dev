@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,7 +41,6 @@ private val ButtonHeight = 56.dp
 /**
  * Entrada a la configuración: leer el QR o digitar el código. Mismo diseño que la entrada de la
  * web: franja carbón con el nombre y una tarjeta apoyada en ella con el título y las acciones.
- * [onCancel] solo existe cuando se pide otro código desde la configuración, para poder volver a ella.
  */
 @Composable
 fun AccessScreen(
@@ -52,7 +49,6 @@ fun AccessScreen(
     onWriteCode: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    onCancel: (() -> Unit)? = null,
 ) {
     StatusBarIcons(light = true)
     Box(
@@ -83,13 +79,6 @@ fun AccessScreen(
             }
             AccessCard(state, onScan, onWriteCode, onRetry)
             Spacer(Modifier.height(24.dp))
-        }
-        if (onCancel != null) {
-            CompositionLocalProvider(LocalContentColor provides Ivory) {
-                Box(Modifier.padding(top = topInset + 8.dp, start = 4.dp)) {
-                    AppIconButton(R.drawable.ic_arrow_left, stringResource(R.string.action_back), onCancel)
-                }
-            }
         }
     }
 }

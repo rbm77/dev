@@ -9,6 +9,8 @@ enum class AccessField { CODE, URL }
 /** Estado común de las tres pantallas de acceso: inicio, cámara y código escrito a mano. */
 data class AccessUiState(
     val step: AccessStep = AccessStep.START,
+    /** Se pidió con «Actualizar», con la sesión abierta. Entonces START es volver a la configuración. */
+    val fromSettings: Boolean = false,
     val code: String = "",
     val url: String = "",
     val fieldErrors: Set<AccessField> = emptySet(),

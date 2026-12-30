@@ -28,8 +28,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -47,9 +45,6 @@ import com.bmcode.smsbridge.ui.theme.Danger
 import com.bmcode.smsbridge.ui.theme.DangerMuted
 import com.bmcode.smsbridge.ui.theme.FieldBorder
 import com.bmcode.smsbridge.ui.theme.Ivory
-import com.bmcode.smsbridge.ui.theme.Line
-import com.bmcode.smsbridge.ui.theme.Terracotta
-import com.bmcode.smsbridge.ui.theme.TerracottaMuted
 import com.bmcode.smsbridge.ui.theme.Warning
 import com.bmcode.smsbridge.ui.theme.WarningMuted
 
@@ -222,22 +217,4 @@ fun StatusBadge(text: String, contentColor: Color, containerColor: Color) {
     ) {
         Text(text = text, style = MaterialTheme.typography.labelSmall, color = contentColor)
     }
-}
-
-/** Interruptor de tonos suaves y sin borde: arena al estar desactivado, terracota claro al estar activado. */
-@Composable
-fun SoftSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Switch(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        thumbContent = { Spacer(Modifier.size(SwitchDefaults.IconSize)) }, // Así el círculo mide igual en los dos estados.
-        colors = SwitchDefaults.colors(
-            checkedThumbColor = Terracotta,
-            checkedTrackColor = TerracottaMuted,
-            checkedBorderColor = TerracottaMuted,
-            uncheckedThumbColor = Color.White,
-            uncheckedTrackColor = Line,
-            uncheckedBorderColor = Line,
-        ),
-    )
 }

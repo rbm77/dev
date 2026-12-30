@@ -15,8 +15,8 @@ class SmsDeviceLinker(
     private val activation: ActivationController,
 ) {
     /**
-     * [apiUrl] ya viene normalizada. Vincular no cambia el interruptor de la app: si estaba
-     * encendido, se reanuda o se detiene según el estado que entregó la API.
+     * [apiUrl] ya viene normalizada. La app empieza a recibir y enviar,
+     * o se detiene, según el estado que entregó la API.
      * No se cancela a medias: el código sirve una sola vez y su respuesta se perdería.
      */
     suspend fun link(apiUrl: String, linkCode: String): LinkResult = withContext(NonCancellable) {

@@ -29,16 +29,8 @@
 
     <string name="settings_title">Configuración</string>
 
-    <string name="section_status">Estado</string>
-    <string name="toggle_receive_send">Recibir y enviar mensajes</string>
-    <string name="status_active">Activa</string>
-    <string name="status_inactive">Desactivada</string>
-    <string name="toggle_pending_hint">Pulsa «Guardar configuración» para aplicar el cambio.</string>
-    <string name="enable_error_not_linked">Vincula el teléfono antes de activar.</string>
-    <string name="enable_error_permission">Concede el permiso para recibir SMS antes de activar.</string>
-
     <string name="section_device">Dispositivo</string>
-    <string name="device_state">Estado en Buslogix</string>
+    <string name="device_state">Estado</string>
     <string name="device_enabled">Habilitado</string>
     <string name="device_disabled">Deshabilitado</string>
 

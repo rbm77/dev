@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bmcode.smsbridge.ActivationController
 import com.bmcode.smsbridge.data.SettingsRepository
-import com.bmcode.smsbridge.domain.ActivationResult
 import com.bmcode.smsbridge.domain.AppSettings
 import com.bmcode.smsbridge.domain.SmsDeviceLink
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,15 +17,10 @@ data class SettingsFormState(
     /** Solo lectura. Null mientras el teléfono no esté vinculado. */
     val companyId: Long? = null,
     val smsDeviceId: Long? = null,
-    /** Si está habilitado en Buslogix, según la última respuesta del API. No depende del interruptor. */
+    /** Si está habilitado en el sistema, según la última respuesta del API. */
     val deviceEnabled: Boolean? = null,
     val errors: Set<SettingsField> = emptySet(),
     val saved: Boolean = false,
-    /** Valor del interruptor en el formulario. Se aplica al guardar. */
-    val enabled: Boolean = false,
-    /** Estado que está aplicado de verdad en este momento. */
-    val appliedEnabled: Boolean = false,
-    val enableError: ActivationResult? = null,
 )
 
 enum class SettingsField { URL, RETRY_MINUTES }
@@ -47,8 +41,8 @@ class SettingsViewModel(
     }
 
     /**
-     * El teléfono se vinculó con otro código. [keepEdits] conserva los minutos y el interruptor
-     * sin guardar; la dirección siempre es la del código.
+     * El teléfono se vinculó con otro código. [keepEdits] conserva los minutos sin guardar;
+     * la dirección siempre es la del código.
      */
     fun onLinked(keepEdits: Boolean) {
         val saved = savedState()
@@ -71,15 +65,7 @@ class SettingsViewModel(
         _state.value = updated.copy(errors = current.errors - field, saved = false)
     }
 
-    /** Solo cambia el formulario. El interruptor no tiene efecto hasta que se guarda. */
-    fun onEnabledToggled(wanted: Boolean) {
-        _state.value = _state.value.copy(enabled = wanted, saved = false, enableError = null)
-    }
-
-    /**
-     * Guarda la configuración y aplica el interruptor.
-     * Activar exige un teléfono vinculado y el permiso de SMS. Si falla, la app queda desactivada y se indica el motivo.
-     */
+    /** Valida y guarda lo que se edita a mano. */
     fun save() {
         val form = _state.value
         val apiUrl = AppSettings.normalizeApiUrl(form.url)
@@ -91,38 +77,7 @@ class SettingsViewModel(
 
         settingsRepository.saveEditable(apiUrl, form.retryMinutes.trim().toInt())
         // Se muestra la dirección tal como quedó guardada, sin la barra final.
-        val current = form.copy(url = apiUrl)
-
-        if (current.enabled) {
-            when (val result = activation.enable()) {
-                ActivationResult.Enabled -> _state.value = current.copy(
-                    errors = emptySet(),
-                    saved = true,
-                    appliedEnabled = true,
-                    enableError = null,
-                )
-
-                else -> {
-                    if (activation.isEnabled()) activation.disable()
-                    _state.value = current.copy(
-                        enabled = false,
-                        appliedEnabled = false,
-                        errors = emptySet(),
-                        saved = false,
-                        enableError = result,
-                    )
-                }
-            }
-            return
-        }
-
-        if (activation.isEnabled()) activation.disable()
-        _state.value = current.copy(
-            errors = emptySet(),
-            saved = true,
-            appliedEnabled = false,
-            enableError = null,
-        )
+        _state.value = form.copy(url = apiUrl, errors = emptySet(), saved = true)
     }
 
     /** Se llama cuando el aviso de "guardado" ya se mostró, para que no vuelva a aparecer. */
@@ -130,9 +85,8 @@ class SettingsViewModel(
         _state.value = _state.value.copy(saved = false)
     }
 
-    fun onEnableErrorShown() {
-        _state.value = _state.value.copy(enableError = null)
-    }
+    /** Vuelve a publicar la notificación del servicio, que Android descartó mientras faltaba el permiso. */
+    fun onNotificationsGranted() = activation.sync()
 
     private fun validate(state: SettingsFormState): Set<SettingsField> = buildSet {
         if (AppSettings.normalizeApiUrl(state.url) == null) add(SettingsField.URL)
@@ -145,8 +99,6 @@ class SettingsViewModel(
         return SettingsFormState(
             url = settings.apiUrl,
             retryMinutes = settings.retryMinutes.toString(),
-            enabled = activation.isEnabled(),
-            appliedEnabled = activation.isEnabled(),
         ).withLink(settings.link)
     }
 

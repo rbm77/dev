@@ -1,13 +1,10 @@
 package com.bmcode.smsbridge
 
-import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import androidx.core.content.ContextCompat
 import com.bmcode.smsbridge.data.PendingSmsRepository
 import com.bmcode.smsbridge.data.SettingsRepository
-import com.bmcode.smsbridge.domain.ActivationResult
 import com.bmcode.smsbridge.domain.SmsDeviceLink
 import com.bmcode.smsbridge.receiver.SmsReceiver
 import com.bmcode.smsbridge.service.SmsKeepAliveService
@@ -17,7 +14,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Único punto que enciende o apaga la recepción y el envío.
- * Sin las dos condiciones de [SettingsRepository.canSend], la app no recibe, guarda ni envía nada.
+ * Si [SettingsRepository.canSend] es false, la app no recibe, guarda ni envía nada.
  */
 class ActivationController(
     private val context: Context,
@@ -28,25 +25,8 @@ class ActivationController(
 ) {
     private val receiver = ComponentName(context, SmsReceiver::class.java)
 
-    /** Interruptor de la app. No dice si el dispositivo está habilitado en el sistema. */
-    fun isEnabled(): Boolean = settingsRepository.isEnabled()
-
-    fun enable(): ActivationResult {
-        if (settingsRepository.load().link == null) return ActivationResult.NotLinked
-        if (!hasSmsPermission()) return ActivationResult.MissingPermission
-
-        settingsRepository.setEnabled(true)
-        sync()
-        return ActivationResult.Enabled
-    }
-
-    fun disable() {
-        settingsRepository.setEnabled(false)
-        sync()
-    }
-
     /**
-     * El sistema detuvo el dispositivo con el que se envió. El interruptor no cambia.
+     * El sistema detuvo el dispositivo con el que se envió.
      * Devuelve false si el teléfono ya tiene otra vinculación y no hay nada que detener.
      */
     fun onDeviceStopped(link: SmsDeviceLink): Boolean {
@@ -89,8 +69,4 @@ class ActivationController(
             packageManager.setComponentEnabledSetting(receiver, desired, PackageManager.DONT_KILL_APP)
         }
     }
-
-    private fun hasSmsPermission(): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) ==
-            PackageManager.PERMISSION_GRANTED
 }

@@ -18,7 +18,7 @@ import com.bmcode.smsbridge.R
 import com.bmcode.smsbridge.SmsBridgeApp
 
 /**
- * Servicio en primer plano que mantiene vivo el proceso mientras la app está activada.
+ * Servicio en primer plano que mantiene vivo el proceso mientras el dispositivo está habilitado.
  *
  * El SMS lo sigue recibiendo [com.bmcode.smsbridge.receiver.SmsReceiver]; este servicio
  * no lee nada. Su función es que Android y el fabricante traten la app como "en uso":
@@ -31,7 +31,7 @@ class SmsKeepAliveService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val app = applicationContext as SmsBridgeApp
-        // Si se desactivó mientras el sistema lo reiniciaba, no se queda colgado.
+        // Si el dispositivo se detuvo mientras el sistema lo reiniciaba, no se queda colgado.
         if (!app.container.settingsRepository.canSend()) {
             stopSelf()
             return START_NOT_STICKY

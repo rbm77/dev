@@ -26,16 +26,29 @@ class AccessViewModel(
     private val _state = MutableStateFlow(initialState())
     val state: StateFlow<AccessUiState> = _state.asStateFlow()
 
-    /** Empieza de nuevo, salvo que haya un código comprobándose. */
-    fun start() {
+    /** «Actualizar»: abre la cámara de una vez. Si hay un código comprobándose, muestra ese. */
+    fun requestFromSettings() {
         if (!_state.value.checking) _state.value = initialState()
+        _state.value = _state.value.copy(fromSettings = true)
+        openScan()
+    }
+
+    /** Se cerró la sesión: ya no hay una configuración a la que volver. */
+    fun onLocked() {
+        _state.value = _state.value.copy(fromSettings = false)
     }
 
     fun openScan() = open(AccessStep.SCAN)
 
     fun openWriteCode() = open(AccessStep.WRITE)
 
-    fun backToStart() {
+    /** Desde la configuración se llega al código por la cámara, así que se vuelve a ella. */
+    fun back() {
+        val current = _state.value
+        if (current.fromSettings && current.step == AccessStep.WRITE) openScan() else backToStart()
+    }
+
+    private fun backToStart() {
         _state.value = _state.value.copy(
             step = AccessStep.START,
             error = null,
@@ -133,7 +146,7 @@ class AccessViewModel(
     private fun showError(error: AccessError) {
         val current = _state.value
         val retryAt = retryAt()
-        // Con la espera activa se vuelve al inicio, que es donde se avisa la hora.
+        // Con la espera activa se vuelve al inicio o a la configuración, que es donde se avisa la hora.
         val step = if (retryAt == null) current.step else AccessStep.START
         _state.value = current.copy(
             step = step,

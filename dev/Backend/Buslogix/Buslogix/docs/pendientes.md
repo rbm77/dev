@@ -133,12 +133,12 @@ La app ya está adaptada a los dispositivos SMS ([sección 8 del diseño](vincul
 - [ ] **AND-02 — Configuración inválida.** Con dirección `http://` o reintento 0, la app no guarda la configuración. Un teléfono sin vincular no puede enviar.
 - [ ] **AND-03 — Sin conexión.** Un SMS recibido en modo avión se envía al volver la red.
 - [ ] **AND-04 — Rechazo del backend.** Con un rechazo normal (por ejemplo, un `500`), reintenta una sola vez tras los minutos configurados, luego descarta el SMS y sigue con los demás.
-- [ ] **AND-05 — Detener el teléfono a distancia.** Deshabilitar el dispositivo SMS en el frontend. En el siguiente envío, la app recibe `403` con `SMS_DEVICE_STOPPED`, deja de guardar y enviar SMS, borra los pendientes y la configuración muestra «Deshabilitado». El interruptor no cambia.
+- [ ] **AND-05 — Detener el teléfono a distancia.** Deshabilitar el dispositivo SMS en el frontend. En el siguiente envío, la app recibe `403` con `SMS_DEVICE_STOPPED`, deja de guardar y enviar SMS, borra los pendientes y la configuración muestra «Deshabilitado».
 - [ ] **AND-06 ⚠️ — SMS personales.** La app no filtra por remitente: un SMS personal llega al backend y a la IA. Revisar el costo y la privacidad.
 - [ ] **AND-07 — SMS largo.** Un aviso de más de 160 caracteres se une en orden y se lee bien.
-- [ ] **AND-08 — Vincular con el QR.** Leer con la cámara el QR del frontend. La app guarda los datos y abre la configuración, sin empezar a enviar.
+- [ ] **AND-08 — Vincular con el QR.** Leer con la cámara el QR del frontend. La app guarda los datos y abre la configuración. Con el dispositivo habilitado y el permiso de SMS concedido, ya recibe y envía.
 - [ ] **AND-09 — Permiso de cámara negado.** La app lo explica y permite escribir el código y la dirección. Si Android ya no vuelve a preguntar, el botón abre los ajustes de la app.
-- [ ] **AND-10 — Reanudar.** Después de AND-05, habilitar el dispositivo, pulsar **Generar acceso** y usar el código. La app vuelve a enviar sin tocar el interruptor.
+- [ ] **AND-10 — Reanudar.** Después de AND-05, habilitar el dispositivo, pulsar **Generar acceso** y usar el código. La app vuelve a enviar sin otro paso.
 - [ ] **AND-11 — Sesión de 10 minutos.** Volver antes de 10 minutos entra sin código; después, pide otro.
 
 ### 3.7 Flujos completos
