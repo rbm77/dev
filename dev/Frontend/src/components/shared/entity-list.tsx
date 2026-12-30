@@ -111,8 +111,8 @@ export function EntityList<T>({
                 ))}
                 {rowActions && (
                   <TableCell className={cn(cellClass, "py-1 text-right")}>
-                    {/* The row is already bg-muted under the cursor, so its buttons use a darker gray. */}
-                    <div className={cn("relative z-1 flex justify-end [--muted:var(--neutral-muted)]", textActions ? "gap-1.5" : "gap-1")}>{rowActions(row)}</div>
+                    {/* The row is already bg-muted under the cursor, so its buttons use a slightly darker gray. */}
+                    <div className={cn("relative z-1 flex justify-end [--muted:var(--row-button-hover)]", textActions ? "gap-1.5" : "gap-1")}>{rowActions(row)}</div>
                   </TableCell>
                 )}
               </TableRow>

@@ -10,6 +10,7 @@ import { usePermissions } from "./permissions-provider";
 /**
  * Phones and tablets: links to the other sections of the current group, below the page title.
  * The row stays inside the page margins and the links slide inside it.
+ * Each link has room at its sides, so the touch feedback is wider than the word.
  * The bottom bar only opens the first section of each group. Large screens use the sidebar.
  */
 export function SectionNav() {
@@ -24,7 +25,7 @@ export function SectionNav() {
 
   return (
     <nav aria-label={`Secciones de ${group.label}`} className="mb-4 border-b lg:hidden print:hidden">
-      <ul ref={listRef} className="flex gap-5 overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
+      <ul ref={listRef} className="flex overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
         {group.items.map((item) => {
           const active = isActiveItem(pathname, item);
           return (
@@ -33,7 +34,7 @@ export function SectionNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-11 items-center text-[0.9375rem] font-medium whitespace-nowrap text-muted-foreground focus-visible:-outline-offset-2",
+                  "relative flex min-h-11 items-center rounded-t-md px-2.5 text-[0.9375rem] font-medium whitespace-nowrap text-muted-foreground focus-visible:-outline-offset-2",
                   active && "text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary",
                 )}
               >

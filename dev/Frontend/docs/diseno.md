@@ -191,7 +191,7 @@ El rasgo propio del diseño es la **barra superior carbón** (en computadora, un
 
 - **Barra superior carbón**, de lado a lado, con la marca y el usuario.
 - **Menú lateral carbón**, fijo y exactamente del mismo color que la barra superior, sin línea que los separe. La opción activa se reconoce por el fondo carbón más claro, la marca terracota y la letra más gruesa. Lleva los mismos grupos y nombres que en el celular.
-- **Tablas:** encabezado blanco como las filas, con texto carbón en negrita, una línea fina `#E8E0D5` y una sombra apenas visible debajo (4 px, carbón al 4 %); la última fila sigue el redondeado de la tabla al pasar el cursor, y el botón Validar o Aprobar usa `#E3DFDB` para distinguirse del gris de la fila; filas de 48 px y toda la fila lleva al detalle.
+- **Tablas:** encabezado blanco como las filas, con texto carbón en negrita, una línea fina `#E8E0D5` y una sombra apenas visible debajo (4 px, carbón al 4 %); la última fila sigue el redondeado de la tabla al pasar el cursor, y el botón Validar o Aprobar usa `#EFEDEA` al pasar el cursor, apenas más oscuro que el gris de la fila; filas de 48 px y toda la fila lleva al detalle.
 - **Formularios:** ancho limitado y dos columnas solo para campos cortos relacionados.
 - **Detalles:** el resumen va arriba, a lo ancho, y el formulario debajo.
 
