@@ -11,8 +11,6 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover disabled:opacity-100",
         outline:
           "border-input/50 bg-card hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "border-input/50 bg-tabs text-foreground hover:border-foreground/60 active:border-foreground/60",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         // Icon actions of the lists: only the icon stands out, without a fill.

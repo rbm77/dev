@@ -20,7 +20,7 @@ Decisiones, pautas y preferencias de diseño del frontend. Hay que leerla antes 
 - **Elegante y sobrio.** Nada exagerado ni extravagante.
 - **Fácil de usar e intuitivo.**
 - **El celular es el uso principal**, y dentro de él, los cobros. La versión de computadora también debe quedar bien.
-- **Colores de BM Code:** negro carbón y terracota sobre un blanco casi puro, con el blanco marfil solo en las letras y los íconos que van sobre carbón, en el círculo del usuario, en el fondo de las pestañas y en el botón "Marcar como completado".
+- **Colores de BM Code:** negro carbón y terracota sobre un blanco casi puro, con el blanco marfil solo en las letras y los íconos que van sobre carbón, en el círculo del usuario y en el fondo de las pestañas.
 - **Todo consistente.** Los elementos del mismo tipo miden y se ven igual en todas las pantallas. Solo cambia lo que significa algo distinto, como Rechazar o Eliminar en rojo.
 - Ante la duda entre dos opciones, se elige la más sobria y la más fácil de entender.
 - Antes de inventar un estilo, se reutiliza uno ya aprobado.
@@ -33,10 +33,10 @@ Salen de las revisiones del rediseño. Lo de la columna "No" ya se probó y se d
 |---|---|---|
 | Fondo | Blanco apenas cálido (`#FEFDFC`), con tarjetas y tablas en blanco puro | Marfil o un blanco cálido que se note |
 | Barra superior y menús | Barra superior y menú lateral en el mismo carbón, sin línea que los separe; la opción activa y la del cursor, en un carbón más claro; en celular, la barra inferior y el menú completo usan el mismo carbón | Menú lateral claro o en otro tono oscuro |
-| Marfil | Solo letras e íconos sobre carbón, el círculo del usuario, el fondo de las pestañas y la segunda acción importante. En Inicio, también los círculos de los íconos y el relleno de las tarjetas al pasar el cursor | Otros fondos, otros botones, etiquetas o rellenos marfil |
+| Marfil | Solo letras e íconos sobre carbón, el círculo del usuario y el fondo de las pestañas. En Inicio, también los círculos de los íconos y el relleno de las tarjetas al pasar el cursor | Otros fondos, otros botones, etiquetas o rellenos marfil |
 | Encabezado de las listas | Blanco como las filas, con línea fina y sombra leve | Encabezado con fondo de color |
 | Botón principal | Terracota pleno siempre | Terracota aclarado o beige cuando está deshabilitado |
-| Segunda acción importante | Relleno marfil, letra carbón y borde fino | Relleno gris, u otro botón terracota, verde o con letra terracota |
+| Segunda acción importante | Blanco con borde, igual que los demás botones secundarios | Relleno marfil o gris, u otro botón terracota, verde o con letra terracota |
 | Pestañas y secciones de arriba que no caben en el celular | Mantienen su tamaño dentro de los márgenes y las opciones se deslizan dentro | Una caja o una fila que se sale de la pantalla |
 | Opción elegida en el contenido | El estilo ya usado en las pestañas | Rellenos negros o cafés |
 | Permisos de un rol | El mismo selector de los formularios, sin colores | Botones segmentados o niveles de colores |
@@ -60,7 +60,7 @@ Están definidos en `src/app/globals.css`, y los de la marca también en `src/li
 | Blanco de fondo | `#FEFDFC` | Fondo de todas las pantallas; el mismo de la app Android |
 | Blanco | `#FFFFFF` | Tarjetas, tablas (también su encabezado), campos y ventanas |
 | Gris neutro | `#F5F5F5` | Elementos al pasar el cursor y campos bloqueados |
-| Marfil | `#F7F0E5` | Letras e íconos sobre carbón, al 70 % en los textos secundarios; círculo de iniciales del usuario; fondo de las pestañas y segunda acción importante (`bg-tabs`) |
+| Marfil | `#F7F0E5` | Letras e íconos sobre carbón, al 70 % en los textos secundarios; círculo de iniciales del usuario; fondo de las pestañas (`bg-tabs`) |
 | Línea | `#E8E0D5` | Bordes y divisiones decorativas |
 | Silueta | `#F0E9DF` | Siluetas de carga (`bg-skeleton`) |
 | Borde de campo | `#94826F` | Contorno de campos y controles |
@@ -221,8 +221,7 @@ Los estilos están en `src/app/home.css`, y los movimientos del bus y las lapas 
 | Tipo | Aspecto | Ejemplos |
 |---|---|---|
 | Principal | Terracota pleno; uno por pantalla o ventana | Guardar cambios, Registrar pago |
-| Segunda acción importante | Relleno marfil, letra carbón y borde fino. Al pasar el cursor o presionarlo sigue marfil y solo se oscurece el borde | Marcar como completado |
-| Secundario | Blanco con borde | Cancelar, Filtros, Imprimir |
+| Secundario | Blanco con borde | Marcar como completado, Registrar gasto, Cancelar, Filtros, Imprimir |
 | Acción de una fila | Blanco con borde, compacto | Validar, Aprobar |
 | Rechazar | Rojo, sin borde ni relleno; fondo rojo claro al pasar el cursor | Rechazar |
 | Ícono de una fila | Gris cálido sin relleno; al pasar el cursor, el ícono crece un poco, se engrosa y pasa a carbón, o a rojo si elimina o quita | Editar, Eliminar, Quitar |

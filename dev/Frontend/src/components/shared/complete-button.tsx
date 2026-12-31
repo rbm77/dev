@@ -30,7 +30,7 @@ export function CompleteButton({ action, title, description }: CompleteButtonPro
 
   return (
     <>
-      <Button variant="secondary" className="max-sm:grow" onClick={() => setOpen(true)}>
+      <Button variant="outline" className="max-sm:grow" onClick={() => setOpen(true)}>
         <CheckCircle2 aria-hidden />
         Marcar como completado
       </Button>
