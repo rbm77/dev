@@ -6,7 +6,11 @@ export default function Loading() {
       title="Registrar incidente"
       backHref="/incidents"
       backLabel="Incidentes"
-      sections={[4, 2, 2]}
+      sections={[
+        { fields: ["half", "half", "text"] },
+        { fields: 2, description: 1 },
+        { fields: ["text"], description: 1 },
+      ]}
     />
   );
 }

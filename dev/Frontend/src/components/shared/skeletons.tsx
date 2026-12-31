@@ -9,15 +9,15 @@ import { PageHeader } from "./page-header";
  * height of the real content, so nothing jumps when it arrives.
  */
 
-const times = (count: number) => Array.from({ length: Math.max(count, 0) }, (_, index) => index);
+export const times = (count: number) => Array.from({ length: Math.max(count, 0) }, (_, index) => index);
 
 /** Piece of a silhouette. The size goes in `className`. */
-function Bone({ className }: { className?: string }) {
+export function Bone({ className }: { className?: string }) {
   return <span className={cn("block h-3.5 max-w-full rounded-md bg-skeleton", className)} />;
 }
 
 /** Piece in the place of a line of text: `className` has the letter size of the real one, `bone` the width. */
-function TextBone({ className, bone }: { className?: string; bone: string }) {
+export function TextBone({ className, bone }: { className?: string; bone: string }) {
   return (
     <span className={cn("flex h-[1lh] items-center", className)}>
       <Bone className={bone} />
@@ -82,8 +82,8 @@ function Rows({ rows = 8, details = true, actions = 0, footer = false }: RowsPro
       </div>
       <div className={cn("hidden divide-y rounded-xl border bg-card", footer ? "xl:block" : "md:block")}>
         {times(rows + 1).map((row) => (
-          <div key={row} className="flex h-12 items-center gap-6 px-4">
-            {/* The first one is the header. */}
+          // The first one is the header.
+          <div key={row} className={cn("flex items-center gap-6 px-4", row === 0 ? "h-11" : "h-12")}>
             {["w-44", "w-32", "w-28", "w-20"].map((width, column) => (
               <span key={column} className={column === 0 ? "flex-[1.5]" : "flex-1"}>
                 <Bone className={row === 0 ? "w-24" : width} />
@@ -127,7 +127,7 @@ function Filters({ search, filters = 0 }: FiltersProps) {
       </div>
       {times(filters).map((filter) => (
         <div key={filter} className="hidden w-40 md:block">
-          <TextBone className="mb-2 text-sm leading-snug" bone="w-16" />
+          <TextBone className="mb-2 text-sm" bone="w-16" />
           <Bone className={control} />
         </div>
       ))}
@@ -182,25 +182,56 @@ export function ListSkeleton({ title, description, headerButton = false, createB
   );
 }
 
-/** Cards of a form, given the number of fields of each one. */
-function FormCards({ sections }: { sections: readonly number[] }) {
+/**
+ * Field of a form: in half of the card, or in all its width ("wide", a "text" of several lines or a
+ * "switch"). A "hint" has a line of help below.
+ */
+type FieldShape = "half" | "wide" | "text" | "switch" | "hint";
+
+/** Fields of a card, or how many when all take half of it, and the lines of its description on phones. */
+type Section = number | { fields: number | readonly FieldShape[]; description?: number };
+
+function FieldBones({ shape, bone }: { shape: FieldShape; bone: string }) {
+  const wide = shape !== "half" && shape !== "hint";
+  if (shape === "switch") return <Bone className="h-23 md:col-span-2 md:h-17.5" />;
+  return (
+    <div className={cn(wide && "md:col-span-2")}>
+      <TextBone className="mb-2 text-sm leading-snug" bone={bone} />
+      <Bone className={shape === "text" ? "h-26" : "h-11 md:h-10"} />
+      {shape === "hint" && <TextBone className="mt-2 text-sm" bone="w-48" />}
+    </div>
+  );
+}
+
+/** Cards of a form. */
+function FormCards({ sections }: { sections: readonly Section[] }) {
   return (
     <div className="flex flex-col gap-6">
-      {sections.map((fields, section) => (
-        <Card key={section} className="gap-4">
-          <CardContent>
-            <TextBone className="text-lg leading-snug" bone="h-5 w-36" />
-          </CardContent>
-          <CardContent className="grid gap-5 md:grid-cols-2">
-            {times(fields).map((field) => (
-              <div key={field}>
-                <TextBone className="mb-2 text-sm leading-snug" bone={field % 2 === 0 ? "w-20" : "w-28"} />
-                <Bone className="h-11 md:h-10" />
+      {sections.map((section, index) => {
+        const { fields, description = 0 } = typeof section === "number" ? { fields: section } : section;
+        const shapes = typeof fields === "number" ? times(fields).map((): FieldShape => "half") : fields;
+        return (
+          <Card key={index} className="gap-4">
+            <CardContent>
+              <div>
+                <TextBone className="text-lg leading-snug" bone="h-5 w-36" />
+                {times(description).map((line) => (
+                  <TextBone
+                    key={line}
+                    className={cn("text-sm", line === 0 ? "mt-1" : "sm:hidden")}
+                    bone={line === 0 ? "w-72" : "w-40"}
+                  />
+                ))}
               </div>
-            ))}
-          </CardContent>
-        </Card>
-      ))}
+            </CardContent>
+            <CardContent className="grid gap-5 md:grid-cols-2">
+              {shapes.map((shape, field) => (
+                <FieldBones key={field} shape={shape} bone={field % 2 === 0 ? "w-20" : "w-28"} />
+              ))}
+            </CardContent>
+          </Card>
+        );
+      })}
     </div>
   );
 }
@@ -220,7 +251,7 @@ type FormSkeletonProps = {
   description?: string;
   backHref?: string;
   backLabel?: string;
-  sections: readonly number[];
+  sections: readonly Section[];
 };
 
 /** Page with a form (new records and settings), or the form of a tab. */
@@ -251,7 +282,7 @@ type DetailSkeletonProps = {
   /** Buttons of the summary that open other pages. */
   links?: number;
   tabs?: boolean;
-  sections: readonly number[];
+  sections: readonly Section[];
 };
 
 /** Detail page: header, summary and form. */
@@ -324,13 +355,13 @@ export function TitleBone() {
   );
 }
 
-function Facts({ count, className }: { count: number; className?: string }) {
+function Facts({ count, badges = false, className }: { count: number; badges?: boolean; className?: string }) {
   return (
     <div className={cn("grid grid-cols-2 gap-x-6 gap-y-3 md:flex md:gap-x-10", className)}>
       {times(count).map((fact) => (
         <div key={fact}>
           <TextBone className="text-sm" bone="w-16" />
-          <TextBone bone="w-24" />
+          {badges ? <Bone className="mt-0.5 h-6 w-20" /> : <TextBone bone="w-24" />}
         </div>
       ))}
     </div>
@@ -338,12 +369,12 @@ function Facts({ count, className }: { count: number; className?: string }) {
 }
 
 /** Summary card with only facts and, maybe, buttons to other pages. */
-export function FactsCard({ facts, links = 0 }: { facts: number; links?: number }) {
+export function FactsCard({ facts, links = 0, badges }: { facts: number; links?: number; badges?: boolean }) {
   return (
     <Card className="mb-5">
       <CardContent className="gap-4 lg:flex-row lg:items-center lg:justify-between">
         {/* Three short facts next to the buttons fit in one row. */}
-        <Facts count={facts} className={cn(links > 0 && facts === 3 && "grid-cols-3")} />
+        <Facts count={facts} badges={badges} className={cn(links > 0 && facts === 3 && "grid-cols-3")} />
         {links > 0 && (
           <div className="flex gap-2 border-t pt-4 lg:border-0 lg:pt-0">
             {times(links).map((link) => (
@@ -412,27 +443,5 @@ export function CardSkeleton({ lines = 2, className }: { lines?: number; classNa
         ))}
       </CardContent>
     </Card>
-  );
-}
-
-/** Home: welcome panel, pending cards and sections. */
-export function HomeSkeleton() {
-  return (
-    <Skeleton>
-      <div className="mb-7 h-52 rounded-2xl charcoal md:h-43 lg:mb-8" />
-      <Bone className="mb-3 h-5 w-28" />
-      <div className="mb-8 flex flex-wrap gap-2.5 md:flex-nowrap md:gap-4 lg:mb-10">
-        <Bone className="h-37 basis-full rounded-xl md:h-43 md:flex-[1.5_1_0%]" />
-        {times(3).map((card) => (
-          <Bone key={card} className="h-25 flex-1 rounded-xl md:h-43" />
-        ))}
-      </div>
-      <Bone className="mb-3 h-5 w-28" />
-      <div className="grid grid-cols-2 gap-2.5 md:gap-4 xl:grid-cols-3">
-        {times(6).map((card) => (
-          <Bone key={card} className="h-31 rounded-xl md:h-40" />
-        ))}
-      </div>
-    </Skeleton>
   );
 }

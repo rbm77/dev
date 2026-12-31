@@ -6,7 +6,7 @@ export default function Loading() {
       title="Nueva exención específica"
       backHref="/exemptions/specific"
       backLabel="Exenciones específicas"
-      sections={[4]}
+      sections={[{ fields: ["wide", "half", "hint", "wide"], description: 2 }]}
     />
   );
 }

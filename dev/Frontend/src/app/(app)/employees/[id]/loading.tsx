@@ -9,7 +9,7 @@ export default function Loading() {
       facts={4}
       links={1}
       tabs
-      sections={[6, 2, 1]}
+      sections={[6, { fields: ["half", "switch"] }, { fields: ["switch"] }]}
     />
   );
 }

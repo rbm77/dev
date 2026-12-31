@@ -20,7 +20,7 @@ Decisiones, pautas y preferencias de diseño del frontend. Hay que leerla antes 
 - **Elegante y sobrio.** Nada exagerado ni extravagante.
 - **Fácil de usar e intuitivo.**
 - **El celular es el uso principal**, y dentro de él, los cobros. La versión de computadora también debe quedar bien.
-- **Colores de BM Code:** negro carbón y terracota sobre un blanco casi puro, con el blanco marfil solo en las letras y los íconos que van sobre carbón, en el círculo del usuario y en el fondo de las pestañas.
+- **Colores de BM Code:** negro carbón y terracota sobre un blanco casi puro, con el blanco marfil solo en las letras y los íconos que van sobre carbón, en el círculo del usuario, en el fondo de las pestañas y en el botón "Marcar como completado".
 - **Todo consistente.** Los elementos del mismo tipo miden y se ven igual en todas las pantallas. Solo cambia lo que significa algo distinto, como Rechazar o Eliminar en rojo.
 - Ante la duda entre dos opciones, se elige la más sobria y la más fácil de entender.
 - Antes de inventar un estilo, se reutiliza uno ya aprobado.
@@ -33,10 +33,10 @@ Salen de las revisiones del rediseño. Lo de la columna "No" ya se probó y se d
 |---|---|---|
 | Fondo | Blanco apenas cálido (`#FEFDFC`), con tarjetas y tablas en blanco puro | Marfil o un blanco cálido que se note |
 | Barra superior y menús | Barra superior y menú lateral en el mismo carbón, sin línea que los separe; la opción activa y la del cursor, en un carbón más claro; en celular, la barra inferior y el menú completo usan el mismo carbón | Menú lateral claro o en otro tono oscuro |
-| Marfil | Solo letras e íconos sobre carbón, el círculo del usuario y el fondo de las pestañas | Otros fondos, botones, etiquetas o rellenos marfil |
+| Marfil | Solo letras e íconos sobre carbón, el círculo del usuario, el fondo de las pestañas y la segunda acción importante. En Inicio, también los círculos de los íconos y el relleno de las tarjetas al pasar el cursor | Otros fondos, otros botones, etiquetas o rellenos marfil |
 | Encabezado de las listas | Blanco como las filas, con línea fina y sombra leve | Encabezado con fondo de color |
 | Botón principal | Terracota pleno siempre | Terracota aclarado o beige cuando está deshabilitado |
-| Segunda acción importante | Relleno gris neutro, letra carbón y borde fino | Otro botón terracota, verde o con letra terracota |
+| Segunda acción importante | Relleno marfil, letra carbón y borde fino | Relleno gris, u otro botón terracota, verde o con letra terracota |
 | Pestañas y secciones de arriba que no caben en el celular | Mantienen su tamaño dentro de los márgenes y las opciones se deslizan dentro | Una caja o una fila que se sale de la pantalla |
 | Opción elegida en el contenido | El estilo ya usado en las pestañas | Rellenos negros o cafés |
 | Permisos de un rol | El mismo selector de los formularios, sin colores | Botones segmentados o niveles de colores |
@@ -59,8 +59,8 @@ Están definidos en `src/app/globals.css`, y los de la marca también en `src/li
 |---|---|---|
 | Blanco de fondo | `#FEFDFC` | Fondo de todas las pantallas; el mismo de la app Android |
 | Blanco | `#FFFFFF` | Tarjetas, tablas (también su encabezado), campos y ventanas |
-| Gris neutro | `#F5F5F5` | Elementos al pasar el cursor, campos bloqueados y segunda acción importante |
-| Marfil | `#F7F0E5` | Letras e íconos sobre carbón, al 70 % en los textos secundarios; círculo de iniciales del usuario; fondo de las pestañas (`bg-tabs`) |
+| Gris neutro | `#F5F5F5` | Elementos al pasar el cursor y campos bloqueados |
+| Marfil | `#F7F0E5` | Letras e íconos sobre carbón, al 70 % en los textos secundarios; círculo de iniciales del usuario; fondo de las pestañas y segunda acción importante (`bg-tabs`) |
 | Línea | `#E8E0D5` | Bordes y divisiones decorativas |
 | Silueta | `#F0E9DF` | Siluetas de carga (`bg-skeleton`) |
 | Borde de campo | `#94826F` | Contorno de campos y controles |
@@ -85,6 +85,7 @@ Es un acento: indica **qué hacer** o **dónde estás**. Como referencia, no deb
 | Interruptores activados; apagados van en gris neutro claro `#DCDCDC`, sin borde y con el círculo blanco | Errores, eliminar o deudas: usan rojo |
 
 - En las listas, el nombre que abre el detalle va en carbón, no en terracota.
+- **Inicio es la excepción:** usa más terracota (primer acceso, primera tarjeta e íconos), según la sección 5.3.
 
 ### 3.3 Colores de estado
 
@@ -133,7 +134,7 @@ El mínimo es 4,5 para texto y 3 para bordes de controles (WCAG AA).
 
 **Espacios.** Múltiplos de 4 px. Márgenes laterales de 16 px en celular y 32 px en computadora. Se separa con espacio antes que con líneas o cajas.
 
-**Formas.** Esquinas de 8 px en botones y campos, 12 px en tarjetas y 16 px en paneles que suben desde abajo. Las tarjetas llevan borde fino, sin sombra; la sombra se reserva para lo que flota: ventanas, menús y el botón de crear. La tarjeta de las pantallas de acceso es igual a la de la app Android: 16 px, sombra leve y sin borde. Las otras excepciones son la sombra leve del encabezado de las listas y la de las tarjetas de Inicio al pasar el cursor.
+**Formas.** Esquinas de 8 px en botones y campos, 12 px en tarjetas (20 px en Inicio) y 16 px en paneles que suben desde abajo. Las tarjetas llevan borde fino, sin sombra; la sombra se reserva para lo que flota: ventanas, menús y el botón de crear. La tarjeta de las pantallas de acceso es igual a la de la app Android: 16 px, sombra leve y sin borde. Las otras excepciones son la sombra leve del encabezado de las listas y la de las tarjetas de Inicio al pasar el cursor.
 
 **Íconos.** Lucide, los que ya se usan, de línea y en gris cálido o carbón. Solo cuando ayudan a reconocer algo.
 
@@ -201,19 +202,26 @@ El rasgo propio del diseño es la **barra superior carbón** (en computadora, un
 
 ### 5.3 Inicio
 
-Es la única página con más diseño y con animaciones de entrada. Lleva, en este orden: bienvenida, pendientes y secciones.
+"Amanecer en ruta". Es la única página con paisaje, más color y animaciones de entrada. Ocupa todo el ancho junto al menú y lleva, en este orden: paisaje con la fecha y el saludo, accesos, pendientes, y Recaudado con Próximos días.
 
-- **Bienvenida:** panel carbón con la fecha, el saludo según la hora y el acceso directo a Registrar pago, si el usuario puede crear pagos. No menciona cosas por hacer. Abajo, una ruta con paradas que el bus recorre una sola vez al entrar.
-- **Pendientes:** Solicitudes por validar va en una tarjeta más grande, con el botón Revisar si hay alguna; los demás, en tarjetas pequeñas al lado o, en celular, debajo y sin descripción. Si la cantidad es cero, el número y el nombre van en gris.
-- **Secciones:** una tarjeta por grupo, con el ícono marfil sobre un recuadro carbón y los enlaces a sus secciones. En celular van dos por fila, con la cantidad de secciones, y toda la tarjeta abre la primera.
-- **Animaciones:** las tarjetas aparecen una tras otra (400 ms) y las cantidades cuentan desde cero (700 ms). Al pasar el cursor, la tarjeta sube 3 px con una sombra leve y muestra una línea terracota abajo; en celular se encoge un poco al tocarla. Nada de esto se mueve si el sistema pide reducir movimiento.
+- **Paisaje:** una foto panorámica de Costa Rica, con el bus en la carretera, de mañana (antes de las 12), de tarde (hasta las 18) o de noche, en hora de Costa Rica. Se descarga una sola imagen, según la hora y el ancho: la de celular hasta 480 px y la ancha en los demás. Mide 122 px de alto a la vista en celular y, en computadora, el 12 % del ancho, con 150 px como mínimo. La fecha y el saludo van arriba, sobre el cielo. El saludo lleva el nombre de la persona, igual que la barra superior, donde el círculo lleva la inicial del nombre y la del primer apellido; el usuario de ingreso solo se ve al abrir su menú.
+- **Hoja blanca** con esquinas de 26 px, que monta sobre el paisaje y lleva el resto.
+- **Accesos:** círculos marfil con el ícono en terracota oscuro. El primero va lleno de terracota y es la **acción principal** que el usuario puede hacer: Registrar pago o, si no puede, la siguiente de la lista de `features/home/shortcuts.ts`, ordenada por frecuencia de uso. Le siguen sus grupos del menú o, si solo tiene uno, las secciones de ese grupo. A quien solo puede consultar se le llena su primera sección.
+- **Pendientes:** Solicitudes por validar, Estudiantes con deuda, Mantenimientos y Transportes especiales, según los permisos. **La primera tarjeta va siempre en terracota, sea cual sea, si hay más de una**; si es la única, va en blanco. En celular y tableta, con más de dos, se deslizan dentro de los márgenes, con dos flechas y una línea de avance sin texto.
+- **Recaudado en los últimos 6 meses:** total y gráfico de línea; al señalar un mes sale su monto.
+- **Próximos días:** los tres mantenimientos o transportes más cercanos de los próximos 30 días. Barra petróleo `#1F6F78` para mantenimientos y ocre `#B27A10` para transportes.
+- **Al pasar el cursor, tocar o llegar con el teclado:** los círculos se llenan de terracota de abajo hacia arriba, el color de la tarjeta la cubre desde su ícono, y cada ícono tiene su propio movimiento.
+- **Entrada:** todo ocurre una vez y queda quieto en unos 5 segundos. El sol o la luna sube, el bus arranca en su lugar, cruzan dos lapas, los bloques aparecen uno tras otro en el lugar de su silueta, sin desplazarse (500 ms) y los números cuentan desde cero (900 ms). Solo CSS, para que sea fluido en equipos modestos. Nada se mueve si el sistema pide reducir movimiento.
+- **Datos:** cada bloque se pide y se muestra solo con su permiso. El paisaje y los accesos salen de inmediato; los demás bloques, en silueta hasta que llegan sus datos. La silueta (`features/home/home-skeleton.tsx`) lleva los mismos bloques que ve cada usuario, y los paneles conservan su alto aunque haya pocos datos o ninguno: nada cambia de lugar ni de tamaño. Si uno falla, los otros se muestran igual.
+
+Los estilos están en `src/app/home.css`, y los movimientos del bus y las lapas en `src/app/home-motion.css`, que se genera con una fórmula.
 
 ## 6. Botones
 
 | Tipo | Aspecto | Ejemplos |
 |---|---|---|
 | Principal | Terracota pleno; uno por pantalla o ventana | Guardar cambios, Registrar pago |
-| Segunda acción importante | Relleno gris neutro, letra carbón y borde fino | Marcar como completado |
+| Segunda acción importante | Relleno marfil, letra carbón y borde fino. Al pasar el cursor o presionarlo sigue marfil y solo se oscurece el borde | Marcar como completado |
 | Secundario | Blanco con borde | Cancelar, Filtros, Imprimir |
 | Acción de una fila | Blanco con borde, compacto | Validar, Aprobar |
 | Rechazar | Rojo, sin borde ni relleno; fondo rojo claro al pasar el cursor | Rechazar |
@@ -296,7 +304,7 @@ Están en `src/components`. Usarlas mantiene todo igual.
 | Barra de guardar | `shared/form-actions.tsx`; `shared/save-bar.tsx` cuando se edita una lista completa. Las dos usan `shared/action-bar.tsx`, que las deja fijas |
 | Lista vacía | `shared/list-empty.tsx` |
 | Botones de acciones que toman tiempo | `shared/busy.tsx` |
-| Siluetas de carga | `shared/skeletons.tsx`; en las pestañas de un detalle, `shared/tab-panel.tsx` |
+| Siluetas de carga | `shared/skeletons.tsx`; la de Inicio, `features/home/home-skeleton.tsx`; en las pestañas de un detalle, `shared/tab-panel.tsx` |
 | Enlaces y cambios de página | `shared/link.tsx`, `shared/navigation.tsx` |
 | Fecha con calendario | `ui/date-picker.tsx` (en formularios, `DateField` de `forms/fields.tsx`) |
 | Secciones y campos de formulario | `forms/form-section.tsx`, `forms/fields.tsx` |

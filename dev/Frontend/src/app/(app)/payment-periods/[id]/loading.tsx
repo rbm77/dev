@@ -7,7 +7,7 @@ export default function Loading() {
       backHref="/payment-periods"
       backLabel="Periodos de cobro"
       facts={2}
-      sections={[3]}
+      sections={[{ fields: ["half", "hint", "half"], description: 2 }]}
     />
   );
 }

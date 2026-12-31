@@ -16,13 +16,15 @@ import { BusyLabel, useBusyAction } from "@/components/shared/busy";
 import { logout } from "@/features/auth/actions";
 
 type UserMenuProps = {
+  /** Name of the user; the username only shows inside the menu. */
+  name: string;
+  initials: string;
   username: string;
   canViewProfile: boolean;
 };
 
-export function UserMenu({ username, canViewProfile }: UserMenuProps) {
+export function UserMenu({ name, initials, username, canViewProfile }: UserMenuProps) {
   const [leaving, startLogout] = useBusyAction();
-  const initials = (username.slice(0, 2) || "?").toUpperCase();
 
   return (
     <DropdownMenu>
@@ -31,7 +33,7 @@ export function UserMenu({ username, canViewProfile }: UserMenuProps) {
           <Avatar className="size-8 after:hidden">
             <AvatarFallback className="bg-foreground text-xs font-semibold text-background">{initials}</AvatarFallback>
           </Avatar>
-          <span className="hidden max-w-40 truncate text-sm font-medium sm:inline">{username}</span>
+          <span className="hidden max-w-40 truncate text-sm font-medium sm:inline">{name}</span>
           <ChevronDown className="hidden text-muted-foreground sm:block" aria-hidden />
         </Button>
       </DropdownMenuTrigger>

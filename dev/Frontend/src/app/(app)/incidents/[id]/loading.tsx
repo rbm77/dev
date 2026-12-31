@@ -8,7 +8,11 @@ export default function Loading() {
       backLabel="Incidentes"
       headerRows={1}
       facts={2}
-      sections={[4, 2, 2]}
+      sections={[
+        { fields: ["half", "half", "text"] },
+        { fields: 2, description: 1 },
+        { fields: ["text"], description: 1 },
+      ]}
     />
   );
 }

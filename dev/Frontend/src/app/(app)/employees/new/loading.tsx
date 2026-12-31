@@ -6,7 +6,7 @@ export default function Loading() {
       title="Nuevo empleado"
       backHref="/employees"
       backLabel="Empleados"
-      sections={[6, 2, 1]}
+      sections={[6, { fields: ["half", "switch"] }, { fields: ["switch"] }]}
     />
   );
 }

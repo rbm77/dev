@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getOwnUser } from "@/features/users/api";
 import { ChangePasswordButton } from "@/features/users/components/change-password-button";
 import { ProfileForm } from "@/features/users/components/profile-form";
+import { initialsOf } from "@/features/users/initials";
 import { can } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
 
@@ -35,7 +36,7 @@ export default async function ProfilePage() {
             <div className="flex min-w-0 items-center gap-3">
               <Avatar className="size-12">
                 <AvatarFallback className="font-semibold text-foreground">
-                  {(username.slice(0, 2) || "?").toUpperCase()}
+                  {initialsOf(user)}
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0">

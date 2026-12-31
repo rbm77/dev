@@ -5,7 +5,10 @@ export default function Loading() {
     <FormSkeleton
       title="Empresa"
       description="Datos de contacto y forma de aprobar los pagos."
-      sections={[3, 2]}
+      sections={[
+        { fields: ["wide", "half", "half"], description: 1 },
+        { fields: ["switch"], description: 2 },
+      ]}
     />
   );
 }

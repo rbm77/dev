@@ -8,7 +8,7 @@ export default function Loading() {
       createButton
       tabs={
         <Skeleton>
-          <FactsCard facts={4} />
+          <FactsCard facts={4} badges />
           <TabsBone />
         </Skeleton>
       }

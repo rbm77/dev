@@ -8,7 +8,7 @@ export default function Loading() {
       backLabel="Transportes especiales"
       headerRows={1}
       facts={4}
-      sections={[4, 2]}
+      sections={[{ fields: ["text", "half", "half"] }, 2]}
     />
   );
 }

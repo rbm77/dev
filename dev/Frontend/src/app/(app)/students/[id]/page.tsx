@@ -104,7 +104,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
         </CardContent>
       </Card>
       {tabs.length > 1 && <TabLinks tabs={tabs} active={tab} label="Secciones del estudiante" />}
-      <TabPanel skeletons={{ "": <FormSkeleton sections={[4, 3]} />, contacts: <ListContentSkeleton rows={2} /> }}>
+      <TabPanel skeletons={{ "": <FormSkeleton sections={[4, { fields: ["half", "half", "switch"] }]} />, contacts: <ListContentSkeleton rows={2} /> }}>
         {tab === "contacts" ? (
           <ContactsPanel studentId={id} contacts={await listContacts(id)} canWrite={can(permissions, "CONTACT", "WRITE")} />
         ) : (

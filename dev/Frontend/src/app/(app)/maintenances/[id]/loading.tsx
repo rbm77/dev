@@ -8,7 +8,7 @@ export default function Loading() {
       backLabel="Mantenimientos"
       headerRows={2}
       facts={2}
-      sections={[4]}
+      sections={[{ fields: ["wide", "half", "half", "text"] }]}
     />
   );
 }

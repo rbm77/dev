@@ -6,7 +6,7 @@ export default function Loading() {
       title="Nuevo estudiante"
       backHref="/students"
       backLabel="Estudiantes"
-      sections={[4, 3]}
+      sections={[4, { fields: ["half", "half", "switch"] }]}
     />
   );
 }

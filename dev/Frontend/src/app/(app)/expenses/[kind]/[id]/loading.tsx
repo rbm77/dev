@@ -6,7 +6,7 @@ export default function Loading() {
       backHref="/expenses"
       backLabel="Gastos"
       facts={2}
-      sections={[3]}
+      sections={[{ fields: ["half", "half", "wide", "text"] }]}
     />
   );
 }

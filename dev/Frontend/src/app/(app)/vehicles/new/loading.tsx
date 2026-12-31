@@ -6,7 +6,7 @@ export default function Loading() {
       title="Nuevo vehículo"
       backHref="/vehicles"
       backLabel="Vehículos"
-      sections={[4, 4]}
+      sections={[4, { fields: ["half", "half", "half", "switch"] }]}
     />
   );
 }

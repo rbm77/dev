@@ -7,7 +7,7 @@ export default function Loading() {
       backHref="/exemptions/periodic"
       backLabel="Exenciones periódicas"
       facts={2}
-      sections={[5]}
+      sections={[{ fields: ["wide", "hint", "half", "half", "half"], description: 2 }]}
     />
   );
 }

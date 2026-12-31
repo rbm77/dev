@@ -6,7 +6,7 @@ export default function Loading() {
       title="Nuevo usuario"
       backHref="/settings/users"
       backLabel="Usuarios"
-      sections={[6, 4]}
+      sections={[6, { fields: ["half", "half", "switch"], description: 3 }]}
     />
   );
 }

@@ -6,7 +6,7 @@ export default function Loading() {
       title="Registrar pago"
       backHref="/payments"
       backLabel="Pagos"
-      sections={[4]}
+      sections={[{ fields: ["wide", "half", "half", "hint"] }]}
     />
   );
 }

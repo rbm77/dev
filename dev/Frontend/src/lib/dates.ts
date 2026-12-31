@@ -39,19 +39,52 @@ export function formatWeekday(value: string): string {
 }
 
 const dayAndMonthFormatter = new Intl.DateTimeFormat("es-CR", { day: "numeric", month: "long", timeZone: "UTC" });
+const monthFormatter = new Intl.DateTimeFormat("es-CR", { month: "long", timeZone: "UTC" });
+
+/** "yyyy-MM-dd" → "30 de diciembre". */
+export function formatDayAndMonth(value: string): string {
+  return isIsoDate(value) ? dayAndMonthFormatter.format(new Date(`${value}T00:00:00Z`)) : "";
+}
+
+/** Month of a "yyyy-MM-dd" date, e.g. "Diciembre". */
+export function formatMonth(value: string): string {
+  if (!isIsoDate(value)) {
+    return "";
+  }
+  const month = monthFormatter.format(new Date(`${value}T00:00:00Z`));
+  return month.charAt(0).toUpperCase() + month.slice(1);
+}
 
 /** "yyyy-MM-dd" → "Miércoles 30 de diciembre". */
 export function formatLongDate(value: string): string {
-  return isIsoDate(value) ? `${formatWeekday(value)} ${dayAndMonthFormatter.format(new Date(`${value}T00:00:00Z`))}` : "";
+  return isIsoDate(value) ? `${formatWeekday(value)} ${formatDayAndMonth(value)}` : "";
 }
+
+export type DayPart = "morning" | "afternoon" | "night";
+
+/** Part of the day in Costa Rica now: morning until 12, afternoon until 18, and night. */
+export function dayPart(): DayPart {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit" }).format(new Date()));
+  if (hour < 12) {
+    return "morning";
+  }
+  return hour < 18 ? "afternoon" : "night";
+}
+
+const GREETINGS: Record<DayPart, string> = {
+  morning: "Buenos días",
+  afternoon: "Buenas tardes",
+  night: "Buenas noches",
+};
 
 /** Greeting for the current time in Costa Rica. */
 export function greeting(): string {
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit" }).format(new Date()));
-  if (hour < 12) {
-    return "Buenos días";
-  }
-  return hour < 18 ? "Buenas tardes" : "Buenas noches";
+  return GREETINGS[dayPart()];
+}
+
+/** Days from one "yyyy-MM-dd" date to another; negative when the second one is earlier. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
 /** Days in a range, counting both ends, e.g. "1 día" or "12 días". Returns "—" when a date is missing. */
@@ -59,7 +92,7 @@ export function formatDuration(start: string | null | undefined, end: string | n
   if (!start || !end) {
     return "—";
   }
-  const days = Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1;
+  const days = daysBetween(start, end) + 1;
   return days === 1 ? "1 día" : `${days} días`;
 }
 

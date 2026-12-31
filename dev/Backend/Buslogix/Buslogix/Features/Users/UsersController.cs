@@ -179,6 +179,21 @@ namespace Buslogix.Features.Users
             return user == null ? NotFound() : Ok(user);
         }
 
+        // Needs no permission: every signed-in user sees their own name in the application.
+        [Authorize]
+        [HttpGet("{id:int}/name")]
+        public async Task<IActionResult> GetOwnName(int id)
+        {
+            if (id != HttpContext.GetUserId())
+            {
+                return Forbid();
+            }
+
+            int companyId = HttpContext.GetCompanyId();
+            User? user = await userService.GetUser(companyId, id);
+            return user == null ? NotFound() : Ok(new { user.Name, user.LastName });
+        }
+
         [Authorize(Policy = $"{Resources.USER}.{PermissionMode.READ}")]
         [HttpGet("critical-process")]
         public async Task<IActionResult> GetCriticalProcessUsers(

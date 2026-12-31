@@ -681,6 +681,7 @@ Esto **no** es una auditoría completa; son puntos que saltaron a la vista al le
 | | Crear | `POST /users` | 👤 USER.WRITE |
 | | Modificar / borrar | `PUT`/`DELETE /users/{id}` | 🔒 |
 | | Ver / editar mi perfil | `GET`/`PUT /users/{id}/own` | 👤 OWN_USER |
+| | Ver mi nombre y apellido | `GET /users/{id}/name` | 👤 Cualquier usuario, solo el propio |
 | | Cambiar mi contraseña | `PUT /users/{id}/password` | 👤 OWN_USER.WRITE |
 | | Usuarios críticos (ver / cambiar) | `GET`/`PUT /users/critical-process` | 👤 / 🔒 |
 | Empresa | Ver / modificar la propia | `GET`/`PUT /companies/{id}` | 👤 COMPANY |

@@ -7,7 +7,7 @@ export default function Loading() {
       backLabel="Usuarios"
       summary="facts"
       facts={3}
-      sections={[6, 4]}
+      sections={[6, { fields: ["half", "half", "switch"], description: 2 }]}
     />
   );
 }

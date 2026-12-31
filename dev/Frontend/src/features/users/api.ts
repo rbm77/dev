@@ -38,6 +38,11 @@ export function getOwnUser(id: number) {
   return apiGetOptional<User>(`/users/${id}/own`);
 }
 
+/** Name of the signed-in user. Unlike getOwnUser, it needs no permission. */
+export function getOwnName(id: number) {
+  return apiGetOptional<Pick<User, "name" | "lastName">>(`/users/${id}/name`);
+}
+
 export function updateOwnUser(id: number, input: z.output<typeof ownUserSchema>) {
   return apiSend("PUT", `/users/${id}/own`, input);
 }

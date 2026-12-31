@@ -6,7 +6,7 @@ export default function Loading() {
       title="Registrar gasto"
       backHref="/expenses"
       backLabel="Gastos"
-      sections={[3]}
+      sections={[{ fields: ["half", "half", "wide", "text"] }]}
     />
   );
 }

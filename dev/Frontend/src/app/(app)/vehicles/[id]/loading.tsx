@@ -6,8 +6,8 @@ export default function Loading() {
       title="Vehículo"
       backHref="/vehicles"
       backLabel="Vehículos"
-      facts={4}
-      sections={[4, 4]}
+      facts={3}
+      sections={[4, { fields: ["half", "half", "half", "switch"] }]}
     />
   );
 }

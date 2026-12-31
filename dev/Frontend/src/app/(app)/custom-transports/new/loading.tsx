@@ -6,7 +6,7 @@ export default function Loading() {
       title="Programar transporte especial"
       backHref="/custom-transports"
       backLabel="Transportes especiales"
-      sections={[4, 2]}
+      sections={[{ fields: ["text", "half", "half"] }, 2]}
     />
   );
 }

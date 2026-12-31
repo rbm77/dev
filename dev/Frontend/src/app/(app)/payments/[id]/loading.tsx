@@ -7,7 +7,7 @@ export default function Loading() {
       backHref="/payments"
       backLabel="Pagos"
       facts={2}
-      sections={[4]}
+      sections={[{ fields: ["wide", "half", "half", "hint"] }]}
     />
   );
 }

@@ -7,7 +7,7 @@ export default function Loading() {
       backLabel="Vacaciones"
       description
       summary="none"
-      sections={[3]}
+      sections={[{ fields: ["wide", "half", "half"], description: 2 }]}
     />
   );
 }

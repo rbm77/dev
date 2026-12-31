@@ -6,7 +6,7 @@ export default function Loading() {
       title="Registrar vacaciones"
       backHref="/vacations"
       backLabel="Vacaciones"
-      sections={[3]}
+      sections={[{ fields: ["wide", "half", "half"], description: 2 }]}
     />
   );
 }

@@ -92,7 +92,7 @@ export default async function EmployeePage({ params, searchParams }: PageProps<"
       </Card>
       {tabs.length > 1 && <TabLinks tabs={tabs} active={tab} label="Secciones del empleado" />}
       <TabPanel skeletons={{
-          "": <FormSkeleton sections={[6, 2, 1]} />,
+          "": <FormSkeleton sections={[6, { fields: ["half", "switch"] }, { fields: ["switch"] }]} />,
           salaries: (
             <Skeleton>
               <CardSkeleton />

@@ -6,7 +6,7 @@ export default function Loading() {
       title="Programar mantenimiento"
       backHref="/maintenances"
       backLabel="Mantenimientos"
-      sections={[4]}
+      sections={[{ fields: ["wide", "half", "half", "text"] }]}
     />
   );
 }
