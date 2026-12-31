@@ -17,7 +17,7 @@ export function AppSidebar({ permissions }: { permissions: Permission[] }) {
           <Brand />
         </Link>
       </div>
-      <div className="flex-1 overflow-y-auto px-3 pt-4 pb-6 [scrollbar-color:transparent_transparent] focus-within:[scrollbar-color:var(--border)_transparent] hover:[scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+      <div className="flex-1 overflow-y-auto px-3 pt-4 pb-6">
         <NavLinks groups={groups} />
       </div>
     </aside>

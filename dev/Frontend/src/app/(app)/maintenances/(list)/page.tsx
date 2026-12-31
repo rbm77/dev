@@ -11,6 +11,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { TabLinks } from "@/components/shared/tab-links";
 import { getVehicleOptions, getVehiclePlates, labelOf } from "@/features/catalogs/lookups";
 import { listCompletedMaintenances, listPendingMaintenances } from "@/features/maintenances/api";
+import { MAINTENANCE_TABS } from "@/features/maintenances/tabs";
 import { MAINTENANCE_TYPES, maintenanceTypeLabel } from "@/lib/enums";
 import { can } from "@/lib/permissions";
 import { getIdParam, getOptionParam, getPage, hasFilters, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
@@ -35,14 +36,7 @@ export default async function MaintenancesPage({ searchParams }: PageProps<"/mai
         description="Mantenimientos programados y realizados de la flota."
         actions={can(session.permissions, "MAINTENANCE", "WRITE") && <CreateButton href="/maintenances/new" label="Programar mantenimiento" />}
       />
-      <TabLinks
-        label="Estado de los mantenimientos"
-        active={status}
-        tabs={[
-          { value: "pending", label: "Pendientes", href: PATH },
-          { value: "completed", label: "Completados", href: `${PATH}?status=completed` },
-        ]}
-      />
+      <TabLinks label="Estado de los mantenimientos" active={status} tabs={MAINTENANCE_TABS} />
       <FilterBar
         fields={[
           { type: "select", name: "vehicleId", label: "Vehículo", options: await getVehicleOptions() },

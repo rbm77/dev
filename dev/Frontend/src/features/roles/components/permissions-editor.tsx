@@ -38,7 +38,7 @@ type PermissionsEditorProps = {
 export function PermissionsEditor({ roleId, permissions, readOnly }: PermissionsEditorProps) {
   const [saved, setSaved] = useState(() => initialLevels(permissions));
   const [levels, setLevels] = useState(saved);
-  const startSaving = useBusyAction("Guardando…");
+  const [saving, startSaving] = useBusyAction();
 
   const areas = useMemo(() => groupByArea(permissions), [permissions]);
   const dirty = useMemo(() => permissions.some((p) => levels[p.resourceId] !== saved[p.resourceId]), [permissions, levels, saved]);
@@ -132,6 +132,7 @@ export function PermissionsEditor({ roleId, permissions, readOnly }: Permissions
       {!readOnly && (
         <SaveBar
           submitLabel="Guardar permisos"
+          busy={saving}
           dirty={dirty}
           onSave={save}
           onDiscard={() => setLevels(saved)}

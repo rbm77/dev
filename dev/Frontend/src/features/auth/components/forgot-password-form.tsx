@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
-import { useBusyAction } from "@/components/shared/busy";
+import { BusyButton, useBusyAction } from "@/components/shared/busy";
 import Link from "@/components/shared/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import { resetPassword } from "../actions";
 import { resetPasswordSchema, type ResetPasswordInput } from "../schema";
 
 export function ForgotPasswordForm() {
-  const startAction = useBusyAction("Enviando…");
+  const [busy, startAction] = useBusyAction();
   const [formError, setFormError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const form = useForm<ResetPasswordInput>({
@@ -87,9 +87,14 @@ export function ForgotPasswordForm() {
         </Field>
 
         <div className="-mb-2 flex flex-col gap-1">
-          <Button type="submit" size="lg" className="w-full">
-            Restablecer contraseña
-          </Button>
+          <BusyButton
+            type="submit"
+            size="lg"
+            className="w-full"
+            busy={busy}
+            label="Restablecer contraseña"
+            busyLabel="Enviando…"
+          />
           <Button asChild variant="link" size="lg" className="w-full">
             <Link href="/login">Volver a iniciar sesión</Link>
           </Button>

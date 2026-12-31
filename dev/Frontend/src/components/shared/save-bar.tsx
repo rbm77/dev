@@ -3,9 +3,12 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ActionBar } from "./action-bar";
+import { BusyButton } from "./busy";
 
 type SaveBarProps = {
   submitLabel: string;
+  /** The list is being saved. */
+  busy: boolean;
   /** There are changes that were not saved yet. */
   dirty: boolean;
   onSave: () => void;
@@ -13,7 +16,7 @@ type SaveBarProps = {
 };
 
 /** Save/discard bar of the screens that edit a list in place. Same look as FormActions. */
-export function SaveBar({ submitLabel, dirty, onSave, onDiscard }: SaveBarProps) {
+export function SaveBar({ submitLabel, busy, dirty, onSave, onDiscard }: SaveBarProps) {
   return (
     <ActionBar
       // The negative margin takes the space below the page, so the bar does not rise at the end of the scroll.
@@ -29,9 +32,7 @@ export function SaveBar({ submitLabel, dirty, onSave, onDiscard }: SaveBarProps)
           Descartar
         </Button>
       )}
-      <Button className="flex-1 sm:flex-none" onClick={onSave}>
-        {submitLabel}
-      </Button>
+      <BusyButton className="flex-1 sm:flex-none" onClick={onSave} busy={busy} label={submitLabel} />
     </ActionBar>
   );
 }

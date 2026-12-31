@@ -25,7 +25,7 @@ export function CriticalUsersEditor({ initial, readOnly }: { initial: CriticalPr
     initial.map((user) => ({ id: user.id, label: fullName(user.name, user.lastName) })),
   );
   const [entries, setEntries] = useState<Entry[]>(saved);
-  const startSaving = useBusyAction("Guardando…");
+  const [saving, startSaving] = useBusyAction();
   const dirty = !sameIds(entries, saved);
 
   const add = (id: number, label: string) =>
@@ -106,6 +106,7 @@ export function CriticalUsersEditor({ initial, readOnly }: { initial: CriticalPr
       {!readOnly && (
         <SaveBar
           submitLabel="Guardar lista"
+          busy={saving}
           dirty={dirty}
           onSave={save}
           onDiscard={() => setEntries(saved)}

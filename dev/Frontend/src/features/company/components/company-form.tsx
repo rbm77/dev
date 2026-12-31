@@ -10,7 +10,7 @@ import { companySchema, type CompanyFormValues } from "../schema";
 import type { Company } from "../types";
 
 export function CompanyForm({ company, readOnly }: { company: Company; readOnly: boolean }) {
-  const { control, onSubmit } = useActionForm<CompanyFormValues>({
+  const { control, onSubmit, busy } = useActionForm<CompanyFormValues>({
     schema: companySchema,
     defaultValues: {
       name: company.name ?? "",
@@ -56,7 +56,7 @@ export function CompanyForm({ company, readOnly }: { company: Company; readOnly:
           />
         </FormSection>
       </fieldset>
-      {!readOnly && <FormActions submitLabel="Guardar cambios" />}
+      {!readOnly && <FormActions busy={busy} submitLabel="Guardar cambios" />}
     </form>
   );
 }

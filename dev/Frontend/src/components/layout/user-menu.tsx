@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useBusyAction } from "@/components/shared/busy";
+import { BusyLabel, useBusyAction } from "@/components/shared/busy";
 import { logout } from "@/features/auth/actions";
 
 type UserMenuProps = {
@@ -21,7 +21,7 @@ type UserMenuProps = {
 };
 
 export function UserMenu({ username, canViewProfile }: UserMenuProps) {
-  const startLogout = useBusyAction("Saliendo…");
+  const [leaving, startLogout] = useBusyAction();
   const initials = (username.slice(0, 2) || "?").toUpperCase();
 
   return (
@@ -52,10 +52,14 @@ export function UserMenu({ username, canViewProfile }: UserMenuProps) {
         <DropdownMenuItem
           variant="destructive"
           className="py-2.5 md:py-1.5"
-          onSelect={() => startLogout(() => logout())}
+          onSelect={(event) => {
+            // The menu stays open to show the progress.
+            event.preventDefault();
+            startLogout(() => logout());
+          }}
         >
           <LogOut aria-hidden />
-          Cerrar sesión
+          <BusyLabel busy={leaving} label="Cerrar sesión" busyLabel="Saliendo…" className="justify-items-start" />
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

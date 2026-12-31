@@ -4,7 +4,7 @@ import { ComboboxField } from "@/components/forms/combobox-field";
 import { DateField, PercentageField, SelectField, TextField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
 import { DEFAULT_SEARCH_BY } from "@/lib/enums";
@@ -32,7 +32,7 @@ type SpecificProps = {
 
 export function SpecificExemptionForm({ exemption, studentLabel, presetStudent, periodOptions, readOnly = false }: SpecificProps) {
   const router = useAppRouter();
-  const { control, onSubmit } = useActionForm<SpecificExemptionFormValues>({
+  const { control, onSubmit, busy } = useActionForm<SpecificExemptionFormValues>({
     schema: specificExemptionSchema,
     defaultValues: {
       studentId: exemption ? String(exemption.studentId) : presetStudent ? String(presetStudent.id) : "",
@@ -76,7 +76,7 @@ export function SpecificExemptionForm({ exemption, studentLabel, presetStudent, 
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={exemption ? "Guardar cambios" : "Registrar exención"} cancelHref="/exemptions/specific" />
+        <FormActions busy={busy} submitLabel={exemption ? "Guardar cambios" : "Registrar exención"} cancelHref="/exemptions/specific" />
       )}
     </form>
   );
@@ -91,7 +91,7 @@ type PeriodicProps = {
 
 export function PeriodicExemptionForm({ exemption, studentLabel, presetStudent, readOnly = false }: PeriodicProps) {
   const router = useAppRouter();
-  const { control, onSubmit } = useActionForm<PeriodicExemptionFormValues>({
+  const { control, onSubmit, busy } = useActionForm<PeriodicExemptionFormValues>({
     schema: periodicExemptionSchema,
     defaultValues: {
       studentId: exemption ? String(exemption.studentId) : presetStudent ? String(presetStudent.id) : "",
@@ -130,7 +130,7 @@ export function PeriodicExemptionForm({ exemption, studentLabel, presetStudent, 
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={exemption ? "Guardar cambios" : "Registrar exención"} cancelHref="/exemptions/periodic" />
+        <FormActions busy={busy} submitLabel={exemption ? "Guardar cambios" : "Registrar exención"} cancelHref="/exemptions/periodic" />
       )}
     </form>
   );

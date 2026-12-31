@@ -1,24 +1,21 @@
 "use client";
 
 import {
-  createContext,
-  useContext,
-  useEffect,
   useLayoutEffect,
-  useMemo,
-  useState,
   useSyncExternalStore,
   useTransition,
   type TransitionStartFunction,
 } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /*
- * The only waiting signal of the application (docs/diseno.md, section 8.1). While something
- * is running it covers the whole screen, says what is happening and blocks everything else.
+ * Actions in progress (docs/diseno.md, section 8.1): the button that was pressed says what is
+ * happening and, until the action ends, nothing else on the screen responds. The block is
+ * invisible. Pages and lists that load are in navigation.tsx and skeletons.tsx.
  */
 
-/** `label` is a single word, such as "Guardando…". */
+/** `label` is what screen readers announce. */
 type Task = { label: string };
 
 let tasks: readonly Task[] = [];
@@ -29,61 +26,77 @@ function setTasks(next: readonly Task[]) {
   listeners.forEach((listener) => listener());
 }
 
+const currentLabel = () => tasks.at(-1)?.label ?? null;
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 }
 
-/** Shows the waiting screen while `active` is true. For actions, use useBusyAction. */
-export function useBusy(active: boolean, label: string) {
+/**
+ * useTransition for Server Actions: `[busy, startAction]`. Give `busy` to the button that was
+ * pressed (BusyButton or BusyLabel). It lasts until the action ends and the page it opens arrives.
+ */
+export function useBusyAction(): [boolean, TransitionStartFunction] {
+  return useTransition();
+}
+
+/** Text of a button in progress: "Guardar cambios" → "Guardando…". Always a single word. */
+function progressOf(label: string): string {
+  const [verb] = label.split(" ");
+  return verb.endsWith("ar") ? `${verb.slice(0, -1)}ndo…` : "Procesando…";
+}
+
+type BusyLabelProps = {
+  busy: boolean;
+  /** Text of the button, which starts with its verb. */
+  label: string;
+  /** Text in progress, when it does not come from the verb of `label`. */
+  busyLabel?: string;
+  icon?: React.ReactNode;
+  className?: string;
+};
+
+/**
+ * Content of a button that runs an action, and the block of the screen while it lasts. Both
+ * texts take the same place, so the button never changes its size.
+ */
+export function BusyLabel({ busy, label, busyLabel = progressOf(label), icon, className }: BusyLabelProps) {
   useLayoutEffect(() => {
-    if (!active) return;
-    const task: Task = { label };
+    if (!busy) return;
+    const task: Task = { label: busyLabel };
     setTasks([...tasks, task]);
     return () => setTasks(tasks.filter((other) => other !== task));
-  }, [active, label]);
-}
+  }, [busy, busyLabel]);
 
-/** startTransition for Server Actions: the waiting screen stays until the action ends. */
-export function useBusyAction(label: string): TransitionStartFunction {
-  const [pending, startTransition] = useTransition();
-  useBusy(pending, label);
-  return startTransition;
-}
-
-const LOADING = "Cargando…";
-const NavigationContext = createContext<TransitionStartFunction>((callback) => void callback());
-
-/** Runs a navigation, a refresh or a retry behind the waiting screen. */
-export const useNavigationTransition = () => useContext(NavigationContext);
-
-/** useRouter whose navigations show the waiting screen until the new page is ready. */
-export function useAppRouter() {
-  const router = useRouter();
-  const navigate = useNavigationTransition();
-
-  return useMemo(
-    () => ({
-      push: (...args: Parameters<typeof router.push>) => navigate(() => router.push(...args)),
-      replace: (...args: Parameters<typeof router.replace>) => navigate(() => router.replace(...args)),
-      refresh: () => navigate(() => router.refresh()),
-    }),
-    [router, navigate],
+  return (
+    <span className={cn("inline-grid items-center justify-items-center *:[grid-area:1/1]", className)}>
+      <span className={cn("inline-flex items-center gap-2", busy && "invisible")}>
+        {icon}
+        {label}
+      </span>
+      <span className={cn(!busy && "invisible")}>{busyLabel}</span>
+    </span>
   );
 }
 
-/** Put it in a search box that looks for results as you type: it can still be written in while waiting. */
-export const TYPING_WHILE_BUSY = { "data-typing-while-busy": "" };
+type BusyButtonProps = Omit<React.ComponentProps<typeof Button>, "children" | "asChild"> &
+  Omit<BusyLabelProps, "className">;
 
-const LEAVE_FIELD_KEYS = ["Tab", "Enter", "Escape"];
+/** Button of an action that takes time (save, sign in, generate...). */
+export function BusyButton({ busy, label, busyLabel, icon, ...props }: BusyButtonProps) {
+  return (
+    // Not `disabled`: it would lose the focus and its color.
+    <Button {...props} aria-disabled={busy || undefined}>
+      <BusyLabel busy={busy} label={label} busyLabel={busyLabel} icon={icon} />
+    </Button>
+  );
+}
 
 function blockEvent(event: Event) {
-  const typing = event.target instanceof Element && event.target.closest("[data-typing-while-busy]") !== null;
-  if (typing && event.type === "beforeinput") return;
-  if (event instanceof KeyboardEvent) {
-    // The shortcuts of the browser, such as reloading, always work.
-    if (event.ctrlKey || event.metaKey || event.altKey || /^F\d+$/.test(event.key)) return;
-    if (typing && !LEAVE_FIELD_KEYS.includes(event.key)) return;
+  // The shortcuts of the browser, such as reloading, always work.
+  if (event instanceof KeyboardEvent && (event.ctrlKey || event.metaKey || event.altKey || /^F\d+$/.test(event.key))) {
+    return;
   }
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -92,14 +105,8 @@ function blockEvent(event: Event) {
 const BLOCKED_EVENTS = ["pointerdown", "mousedown", "click", "keydown", "beforeinput", "submit"];
 
 /** Goes once in the root layout. */
-export function BusyProvider({ children }: { children: React.ReactNode }) {
-  const [navigating, startNavigation] = useTransition();
-  useBusy(navigating, LOADING);
-  const label = useSyncExternalStore(
-    subscribe,
-    () => tasks.at(-1)?.label ?? null,
-    () => null,
-  );
+export function BusyGuard() {
+  const label = useSyncExternalStore(subscribe, currentLabel, () => null);
   const busy = label !== null;
 
   // On the window and before anyone else, so open dialogs and menus do not react either.
@@ -109,63 +116,10 @@ export function BusyProvider({ children }: { children: React.ReactNode }) {
     return () => BLOCKED_EVENTS.forEach((type) => window.removeEventListener(type, blockEvent, true));
   }, [busy]);
 
+  // Always present, so screen readers announce the text when it appears.
   return (
-    <NavigationContext value={startNavigation}>
-      {children}
-      {/* Always present, so screen readers announce the text when it appears. */}
-      <div role="status" aria-live="polite">
-        {busy && <BusyScreen label={label} />}
-      </div>
-    </NavigationContext>
-  );
-}
-
-/**
- * Back and forward of the browser, which do not go through useAppRouter. The address changes
- * at once and Next reports it when the page is ready: until both match, it is loading.
- */
-export function HistoryLoading() {
-  const pathname = usePathname();
-  const search = useSearchParams().toString();
-  const [waiting, setWaiting] = useState(false);
-  useBusy(waiting, LOADING);
-
-  useEffect(() => {
-    const check = () =>
-      setWaiting(
-        pathname !== window.location.pathname ||
-          search !== new URLSearchParams(window.location.search).toString(),
-      );
-    const onPopState = () => void setTimeout(check);
-    window.addEventListener("popstate", onPopState);
-    const timer = waiting ? setInterval(check, 50) : undefined;
-    return () => {
-      window.removeEventListener("popstate", onPopState);
-      clearInterval(timer);
-    };
-  }, [pathname, search, waiting]);
-
-  return null;
-}
-
-const subscribeToNothing = () => () => {};
-
-/** Fallback of the application layout. On a full load it is drawn by the server, before the scripts run. */
-export function PageLoading() {
-  const fromServer = useSyncExternalStore(
-    subscribeToNothing,
-    () => false,
-    () => true,
-  );
-  useBusy(true, LOADING);
-  return fromServer ? <BusyScreen label={LOADING} /> : null;
-}
-
-function BusyScreen({ label }: { label: string }) {
-  return (
-    <div className="busy-screen pointer-events-auto fixed inset-x-0 top-0 bottom-keyboard z-60 flex cursor-progress flex-col items-center justify-center bg-foreground/50 p-4 text-center text-white print:hidden">
-      <span aria-hidden className="busy-ring size-18 animate-spin rounded-full" />
-      <p className="busy-label mt-4 font-heading text-lg font-semibold">{label}</p>
-    </div>
+    <p role="status" aria-live="polite" className="sr-only">
+      {label}
+    </p>
   );
 }

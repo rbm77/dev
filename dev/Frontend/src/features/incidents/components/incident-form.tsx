@@ -3,7 +3,7 @@
 import { DateField, SelectField, TextareaField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import type { Incident } from "@/features/catalogs/types";
 import { todayIso } from "@/lib/dates";
@@ -24,7 +24,7 @@ const idValue = (id: number | undefined) => (id ? String(id) : NO_ENTITY);
 
 export function IncidentForm({ incident, vehicleOptions, driverOptions, readOnly = false }: IncidentFormProps) {
   const router = useAppRouter();
-  const { control, onSubmit } = useActionForm<IncidentFormValues, unknown>({
+  const { control, onSubmit, busy } = useActionForm<IncidentFormValues, unknown>({
     schema: incidentSchema,
     defaultValues: {
       // Incidents are usually registered the day they happen.
@@ -70,7 +70,7 @@ export function IncidentForm({ incident, vehicleOptions, driverOptions, readOnly
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={incident ? "Guardar cambios" : "Registrar incidente"} cancelHref="/incidents" />
+        <FormActions busy={busy} submitLabel={incident ? "Guardar cambios" : "Registrar incidente"} cancelHref="/incidents" />
       )}
     </form>
   );

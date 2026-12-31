@@ -15,7 +15,7 @@ import { createGrade, updateGrade } from "../actions";
 import { gradeSchema, type GradeFormValues } from "../schema";
 
 function GradeFormDialog({ grade, open, onOpenChange }: { grade?: Grade; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { form, control, onSubmit } = useActionForm<GradeFormValues>({
+  const { form, control, onSubmit, busy } = useActionForm<GradeFormValues>({
     schema: gradeSchema,
     defaultValues: { description: grade?.description ?? "" },
     submit: (values) => (grade ? updateGrade(grade.id, values) : createGrade(values)),
@@ -27,7 +27,7 @@ function GradeFormDialog({ grade, open, onOpenChange }: { grade?: Grade; open: b
   });
 
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={grade ? "Editar grado" : "Nuevo grado"} onSubmit={onSubmit}>
+    <FormDialog open={open} onOpenChange={onOpenChange} title={grade ? "Editar grado" : "Nuevo grado"} onSubmit={onSubmit} busy={busy}>
       <TextField
         control={control}
         name="description"

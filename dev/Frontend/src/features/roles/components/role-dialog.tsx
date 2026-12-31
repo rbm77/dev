@@ -15,7 +15,7 @@ import { createRole, updateRole } from "../actions";
 import { roleSchema, type RoleFormValues } from "../schema";
 
 function RoleFormDialog({ role, open, onOpenChange }: { role?: Role; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { form, control, onSubmit } = useActionForm<RoleFormValues>({
+  const { form, control, onSubmit, busy } = useActionForm<RoleFormValues>({
     schema: roleSchema,
     defaultValues: { description: role?.description ?? "" },
     submit: (values) => (role ? updateRole(role.id, values) : createRole(values)),
@@ -32,6 +32,7 @@ function RoleFormDialog({ role, open, onOpenChange }: { role?: Role; open: boole
       onOpenChange={onOpenChange}
       title={role ? "Cambiar nombre del rol" : "Nuevo rol"}
       onSubmit={onSubmit}
+      busy={busy}
     >
       <TextField control={control} name="description" label="Nombre del rol" required maxLength={LIMITS.role.description} />
     </FormDialog>

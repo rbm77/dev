@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ResponsiveDialogContent } from "@/components/shared/responsive-dialog";
 import type { SmsDeviceLinkCode } from "../types";

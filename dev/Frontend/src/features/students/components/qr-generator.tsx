@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useBusyAction } from "@/components/shared/busy";
+import { BusyButton, useBusyAction } from "@/components/shared/busy";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EntityCombobox } from "@/components/shared/entity-combobox";
 import { RowAction } from "@/components/shared/row-action";
@@ -29,7 +29,7 @@ export function QrGenerator() {
   const [selected, setSelected] = useState<Entry[]>([]);
   const [size, setSize] = useState("20");
   const [codes, setCodes] = useState<QrCode[] | null>(null);
-  const startGenerating = useBusyAction("Generando…");
+  const [generating, startGenerating] = useBusyAction();
 
   const resultRef = useRef<HTMLElement>(null);
 
@@ -122,10 +122,7 @@ export function QrGenerator() {
                 </SelectContent>
               </Select>
             </Field>
-            <Button onClick={generate}>
-              <QrCodeIcon aria-hidden />
-              Generar códigos
-            </Button>
+            <BusyButton onClick={generate} busy={generating} label="Generar códigos" icon={<QrCodeIcon aria-hidden />} />
           </div>
         </CardContent>
       </Card>

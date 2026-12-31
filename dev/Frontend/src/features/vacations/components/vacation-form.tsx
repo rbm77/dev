@@ -3,7 +3,7 @@
 import { DateField, TextField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
 import { createVacation, updateVacation } from "../actions";
@@ -12,7 +12,7 @@ import { vacationSchema, type VacationFormValues } from "../schema";
 
 export function VacationForm({ vacation, readOnly = false }: { vacation?: Vacation; readOnly?: boolean }) {
   const router = useAppRouter();
-  const { control, onSubmit } = useActionForm<VacationFormValues>({
+  const { control, onSubmit, busy } = useActionForm<VacationFormValues>({
     schema: vacationSchema,
     defaultValues: {
       description: vacation?.description ?? "",
@@ -46,7 +46,7 @@ export function VacationForm({ vacation, readOnly = false }: { vacation?: Vacati
           <DateField control={control} name="endDate" label="Hasta" required />
         </FormSection>
       </fieldset>
-      {!readOnly && <FormActions submitLabel={vacation ? "Guardar cambios" : "Registrar vacaciones"} cancelHref="/vacations" />}
+      {!readOnly && <FormActions busy={busy} submitLabel={vacation ? "Guardar cambios" : "Registrar vacaciones"} cancelHref="/vacations" />}
     </form>
   );
 }

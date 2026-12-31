@@ -7,10 +7,9 @@ import { ListEmpty } from "@/components/shared/list-empty";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
-import { TabLinks } from "@/components/shared/tab-links";
 import { getStudentName, getStudentNames, labelOf } from "@/features/catalogs/lookups";
 import { listPeriodicExemptions } from "@/features/exemptions/api";
-import { exemptionTabs } from "@/features/exemptions/tabs";
+import { ExemptionTabs } from "@/features/exemptions/components/exemption-tabs";
 import { formatPercent } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { getIdParam, getPage, hasFilters, hrefWith, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
@@ -28,7 +27,6 @@ export default async function PeriodicExemptionsPage({ searchParams }: PageProps
   const params = await searchParams;
   const studentId = getIdParam(params, "studentId");
   const studentName = studentId ? await getStudentName(studentId) : undefined;
-  const tabs = exemptionTabs(session.permissions, studentId);
 
   return (
     <>
@@ -41,12 +39,7 @@ export default async function PeriodicExemptionsPage({ searchParams }: PageProps
           )
         }
       />
-      {/* On phones both lists are already in the section links of the header, but those drop the student filter. */}
-      {tabs.length > 1 && (
-        <div className={studentId ? undefined : "max-lg:hidden"}>
-          <TabLinks tabs={tabs} active="periodic" label="Tipos de exención" />
-        </div>
-      )}
+      <ExemptionTabs />
       {studentId && (
         <ActiveFilter
           label="Estudiante"

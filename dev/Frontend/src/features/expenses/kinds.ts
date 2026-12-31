@@ -1,3 +1,5 @@
+import type { TabLink } from "@/components/shared/tab-links";
+
 // The five expense endpoints share date/amount/description; each subtype adds
 // its own reference (Features/Expenses, FuelExpenses, MaintenanceExpenses,
 // SalaryExpenses, IncidentExpenses). All require the EXPENSE permission.
@@ -23,6 +25,12 @@ export const EXPENSE_KIND_INFO: Readonly<Record<ExpenseKind, KindInfo>> = {
   salary: { label: "Salarios", noun: "pago de salario", plural: "pagos de salario", endpoint: "/salary-expenses" },
   incident: { label: "Incidentes", noun: "gasto por incidente", plural: "gastos por incidentes", endpoint: "/incident-expenses" },
 };
+
+export const EXPENSE_TABS: readonly TabLink[] = EXPENSE_KINDS.map((kind) => ({
+  value: kind,
+  label: EXPENSE_KIND_INFO[kind].label,
+  href: `/expenses/${kind}`,
+}));
 
 export function toExpenseKind(value: string): ExpenseKind | null {
   return EXPENSE_KINDS.find((kind) => kind === value) ?? null;

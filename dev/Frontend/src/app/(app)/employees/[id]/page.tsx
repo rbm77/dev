@@ -9,7 +9,9 @@ import { DateText } from "@/components/shared/formatted";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { ActiveBadge } from "@/components/shared/status-badge";
+import { CardSkeleton, FormSkeleton, Skeleton } from "@/components/shared/skeletons";
 import { TabLinks, type TabLink } from "@/components/shared/tab-links";
+import { TabPanel } from "@/components/shared/tab-panel";
 import { deleteEmployee } from "@/features/employees/actions";
 import { getEmployee, listSalaries } from "@/features/employees/api";
 import { EmployeeForm } from "@/features/employees/components/employee-form";
@@ -89,11 +91,20 @@ export default async function EmployeePage({ params, searchParams }: PageProps<"
         </CardContent>
       </Card>
       {tabs.length > 1 && <TabLinks tabs={tabs} active={tab} label="Secciones del empleado" />}
-      {tab === "salaries" ? (
-        <SalariesPanel employeeId={id} salaries={await listSalaries(id)} canWrite={can(permissions, "SALARY", "WRITE")} />
-      ) : (
-        <EmployeeForm employee={employee} readOnly={!can(permissions, "EMPLOYEE", "WRITE")} />
-      )}
+      <TabPanel skeletons={{
+          "": <FormSkeleton sections={[6, 2, 1]} />,
+          salaries: (
+            <Skeleton>
+              <CardSkeleton />
+            </Skeleton>
+          ),
+        }}>
+        {tab === "salaries" ? (
+          <SalariesPanel employeeId={id} salaries={await listSalaries(id)} canWrite={can(permissions, "SALARY", "WRITE")} />
+        ) : (
+          <EmployeeForm employee={employee} readOnly={!can(permissions, "EMPLOYEE", "WRITE")} />
+        )}
+      </TabPanel>
     </>
   );
 }

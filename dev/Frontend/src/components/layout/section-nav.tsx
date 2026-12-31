@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import Link from "@/components/shared/link";
+import { useMenuPathname } from "@/components/shared/navigation";
 import { useCurrentInView } from "@/components/shared/use-current-in-view";
 import { isActiveItem, visibleNavGroups } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ import { usePermissions } from "./permissions-provider";
  * The bottom bar only opens the first section of each group. Large screens use the sidebar.
  */
 export function SectionNav() {
-  const pathname = usePathname();
+  const pathname = useMenuPathname();
   const groups = visibleNavGroups(usePermissions());
   const listRef = useCurrentInView<HTMLUListElement>(pathname);
   const group = groups.find(({ items }) => items.some((item) => isActiveItem(pathname, item)));
@@ -25,7 +25,7 @@ export function SectionNav() {
 
   return (
     <nav aria-label={`Secciones de ${group.label}`} className="mb-4 border-b lg:hidden print:hidden">
-      <ul ref={listRef} className="flex overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
+      <ul ref={listRef} className="flex overflow-x-auto overscroll-x-contain">
         {group.items.map((item) => {
           const active = isActiveItem(pathname, item);
           return (

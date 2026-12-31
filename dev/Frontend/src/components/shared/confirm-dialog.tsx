@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useAppRouter, useBusyAction } from "@/components/shared/busy";
+import { BusyLabel, useBusyAction } from "@/components/shared/busy";
 import type { ActionResult } from "@/lib/action-result";
 
 type ConfirmDialogProps = {
@@ -24,17 +24,15 @@ type ConfirmDialogProps = {
   /** Data of the record, to check it before confirming. */
   details?: readonly { label: string; value: string }[];
   confirmLabel: string;
-  /** Text of the waiting screen. */
-  busyLabel?: string;
   destructive?: boolean;
   /** Server Action (usually bound to an id) executed on confirm. */
   action: () => Promise<ActionResult<unknown>>;
   successMessage: string;
   /** Optional warning shown instead of the success message, when the action finished only in part. */
   warningMessage?: (data: unknown) => string | null;
-  /** Optional link shown as an action in the success toast, built from the action's data (e.g. the new id). */
-  successLink?: (data: unknown) => { href: string; label: string } | null;
   onSuccess?: () => void;
+  /** `onSuccess` opens another page: the dialog stays until then instead of showing the old one again. */
+  leavesPage?: boolean;
 };
 
 /** Asks for confirmation before deleting, rejecting or approving. */
@@ -44,17 +42,15 @@ export function ConfirmDialog({
   description,
   details,
   confirmLabel,
-  busyLabel = "Procesando…",
   destructive = false,
   action,
   successMessage,
   warningMessage,
-  successLink,
   onSuccess,
+  leavesPage = false,
 }: ConfirmDialogProps) {
-  const router = useAppRouter();
   const [open, setOpen] = useState(false);
-  const startAction = useBusyAction(busyLabel);
+  const [busy, startAction] = useBusyAction();
 
   function confirm(event: React.MouseEvent) {
     // Keep the dialog open while the action runs.
@@ -66,13 +62,9 @@ export function ConfirmDialog({
         if (warning) {
           toast.warning(warning);
         } else {
-          const link = successLink?.(result.data);
-          toast.success(
-            successMessage,
-            link ? { action: { label: link.label, onClick: () => router.push(link.href) } } : undefined,
-          );
+          toast.success(successMessage);
         }
-        setOpen(false);
+        if (!leavesPage) setOpen(false);
         onSuccess?.();
       } else {
         toast.error(result.error);
@@ -100,8 +92,8 @@ export function ConfirmDialog({
         )}
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant={destructive ? "destructive" : "default"} onClick={confirm}>
-            {confirmLabel}
+          <AlertDialogAction variant={destructive ? "destructive" : "default"} onClick={confirm} aria-disabled={busy || undefined}>
+            <BusyLabel busy={busy} label={confirmLabel} />
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

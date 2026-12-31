@@ -23,7 +23,7 @@ type ContactDialogProps = {
 };
 
 function ContactDialog({ studentId, contact, open, onOpenChange }: ContactDialogProps) {
-  const { form, control, onSubmit } = useActionForm<ContactFormValues>({
+  const { form, control, onSubmit, busy } = useActionForm<ContactFormValues>({
     schema: contactSchema,
     defaultValues: {
       phoneNumber: contact?.phoneNumber ?? "",
@@ -39,7 +39,7 @@ function ContactDialog({ studentId, contact, open, onOpenChange }: ContactDialog
   });
 
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={contact ? "Editar contacto" : "Nuevo contacto"} onSubmit={onSubmit}>
+    <FormDialog open={open} onOpenChange={onOpenChange} title={contact ? "Editar contacto" : "Nuevo contacto"} onSubmit={onSubmit} busy={busy}>
       <PhoneField
         control={control}
         name="phoneNumber"

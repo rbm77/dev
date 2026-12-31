@@ -3,7 +3,7 @@
 import { DateField, IntegerField, SwitchField, TextField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import type { Vehicle } from "@/features/catalogs/types";
 import { LIMITS } from "@/lib/db-limits";
@@ -12,7 +12,7 @@ import { vehicleSchema, type VehicleFormValues } from "../schema";
 
 export function VehicleForm({ vehicle, readOnly = false }: { vehicle?: Vehicle; readOnly?: boolean }) {
   const router = useAppRouter();
-  const { control, onSubmit } = useActionForm<VehicleFormValues, unknown>({
+  const { control, onSubmit, busy } = useActionForm<VehicleFormValues, unknown>({
     schema: vehicleSchema,
     defaultValues: {
       licensePlate: vehicle?.licensePlate ?? "",
@@ -54,7 +54,7 @@ export function VehicleForm({ vehicle, readOnly = false }: { vehicle?: Vehicle; 
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={vehicle ? "Guardar cambios" : "Registrar vehículo"} cancelHref="/vehicles" />
+        <FormActions busy={busy} submitLabel={vehicle ? "Guardar cambios" : "Registrar vehículo"} cancelHref="/vehicles" />
       )}
     </form>
   );

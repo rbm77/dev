@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import Link from "@/components/shared/link";
+import { useMenuPathname } from "@/components/shared/navigation";
 import { HOME_ITEM, isActiveItem, isActivePath, type NavGroup } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ const activeClass =
 
 /** Grouped navigation shared by the desktop sidebar (one column) and the mobile menu (two columns). */
 export function NavLinks({ groups, onNavigate }: NavLinksProps) {
-  const pathname = usePathname();
+  const pathname = useMenuPathname();
   const homeActive = isActivePath(pathname, HOME_ITEM.href);
 
   return (

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle } from "lucide-react";
-import { useBusyAction } from "@/components/shared/busy";
+import { BusyButton, useBusyAction } from "@/components/shared/busy";
 import Link from "@/components/shared/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import { login } from "../actions";
 import { loginSchema, type LoginInput } from "../schema";
 
 export function LoginForm({ next }: { next?: string }) {
-  const startAction = useBusyAction("Ingresando…");
+  const [busy, startAction] = useBusyAction();
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -76,9 +76,7 @@ export function LoginForm({ next }: { next?: string }) {
         </Field>
 
         <div className="-mb-2 flex flex-col gap-1">
-          <Button type="submit" size="lg" className="w-full">
-            Ingresar
-          </Button>
+          <BusyButton type="submit" size="lg" className="w-full" busy={busy} label="Ingresar" />
           <Button asChild variant="link" size="lg" className="w-full">
             <Link href="/forgot-password">¿Olvidaste tu contraseña?</Link>
           </Button>

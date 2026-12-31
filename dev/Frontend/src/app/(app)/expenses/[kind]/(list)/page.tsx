@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { TabLinks } from "@/components/shared/tab-links";
 import { listExpenses } from "@/features/expenses/api";
-import { EXPENSE_KIND_INFO, EXPENSE_KINDS, toExpenseKind, type ExpenseKind } from "@/features/expenses/kinds";
+import { EXPENSE_KIND_INFO, EXPENSE_TABS, toExpenseKind, type ExpenseKind } from "@/features/expenses/kinds";
 import { getExpenseOptions } from "@/features/expenses/options";
 import { formatWeekday } from "@/lib/dates";
 import { can } from "@/lib/permissions";
@@ -52,11 +52,7 @@ export default async function ExpensesPage({ params, searchParams }: PageProps<"
           )
         }
       />
-      <TabLinks
-        label="Categorías de gastos"
-        active={kind}
-        tabs={EXPENSE_KINDS.map((value) => ({ value, label: EXPENSE_KIND_INFO[value].label, href: `/expenses/${value}` }))}
-      />
+      <TabLinks label="Categorías de gastos" active={kind} tabs={EXPENSE_TABS} />
       <FilterBar fields={fields} />
       <ExpensesResults kind={kind} params={query} />
     </>

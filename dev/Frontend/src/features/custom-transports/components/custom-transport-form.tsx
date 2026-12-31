@@ -3,7 +3,7 @@
 import { DateField, MoneyField, SelectField, TextareaField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
 import { createCustomTransport, updateCustomTransport, updateUnscheduledCustomTransport } from "../actions";
@@ -21,7 +21,7 @@ export function CustomTransportForm({ transport, vehicleOptions, driverOptions, 
   const router = useAppRouter();
   // Records completed before the scheduled date was preserved have none to show or edit.
   const withoutSchedule = Boolean(transport?.completedDate && !transport.scheduledDate);
-  const { control, onSubmit } = useActionForm<CustomTransportFormValues, unknown>({
+  const { control, onSubmit, busy } = useActionForm<CustomTransportFormValues, unknown>({
     schema: withoutSchedule ? unscheduledCustomTransportSchema : customTransportSchema,
     defaultValues: {
       scheduledDate: transport?.scheduledDate ?? "",
@@ -62,6 +62,7 @@ export function CustomTransportForm({ transport, vehicleOptions, driverOptions, 
       </fieldset>
       {!readOnly && (
         <FormActions
+          busy={busy}
           submitLabel={transport ? "Guardar cambios" : "Programar transporte"}
           cancelHref="/custom-transports"
         />

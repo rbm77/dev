@@ -1,6 +1,7 @@
 import Link from "@/components/shared/link";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { ListResults } from "./list-results";
 
 export type Column<T> = {
   key: string;
@@ -48,7 +49,7 @@ export function EntityList<T>({
   empty,
 }: EntityListProps<T>) {
   if (rows.length === 0) {
-    return <>{empty}</>;
+    return <ListResults>{empty}</ListResults>;
   }
 
   // Text buttons need room: tablets and small laptops keep the compact rows so the actions stay in view.
@@ -65,7 +66,12 @@ export function EntityList<T>({
   ];
 
   return (
-    <>
+    <ListResults
+      rows={rows.length}
+      details={details.length > 0}
+      actions={rowActions && !textActions ? 2 : 0}
+      footer={textActions}
+    >
       {/* From xl up the table always fits, so it does not scroll sideways and its header can stick below the top bar. */}
       <div className={cn(
           "hidden rounded-xl border bg-card max-xl:overflow-hidden xl:*:data-[slot=table-container]:overflow-visible",
@@ -168,7 +174,7 @@ export function EntityList<T>({
           </li>
         ))}
       </ul>
-    </>
+    </ListResults>
   );
 }
 

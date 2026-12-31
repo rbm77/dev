@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import Link from "@/components/shared/link";
+import { useMenuPathname } from "@/components/shared/navigation";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { HOME_ITEM, isActiveItem, isActivePath, visibleNavGroups, type NavGroup } from "@/lib/navigation";
 import type { Permission } from "@/lib/permissions";
@@ -20,7 +20,7 @@ const activeClass =
 
 /** Mobile/tablet bottom navigation: Inicio, the first sections and a full menu. Charcoal, like the top bar. */
 export function BottomNav({ permissions }: { permissions: Permission[] }) {
-  const pathname = usePathname();
+  const pathname = useMenuPathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const groups = visibleNavGroups(permissions);
   const groupTabs = groups.slice(0, MAX_GROUP_TABS);
@@ -33,6 +33,7 @@ export function BottomNav({ permissions }: { permissions: Permission[] }) {
     <>
       <nav
         aria-label="Navegación inferior"
+        data-page-edge="bottom"
         className="fixed inset-x-0 bottom-0 z-40 charcoal pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         <div className="mx-auto flex max-w-xl">

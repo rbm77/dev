@@ -11,6 +11,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { TabLinks } from "@/components/shared/tab-links";
 import { getDriverOptions, getVehicleOptions, getVehiclePlates, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { listCompletedCustomTransports, listPendingCustomTransports } from "@/features/custom-transports/api";
+import { CUSTOM_TRANSPORT_TABS } from "@/features/custom-transports/tabs";
 import { can } from "@/lib/permissions";
 import { getIdParam, getOptionParam, getPage, hasFilters, PAGE_SIZE, type SearchParams } from "@/lib/search-params";
 import { verifySession } from "@/lib/session";
@@ -35,14 +36,7 @@ export default async function CustomTransportsPage({ searchParams }: PageProps<"
         description="Servicios fuera de las rutas regulares (excursiones, eventos)."
         actions={can(session.permissions, "CUSTOM_TRANSPORT", "WRITE") && <CreateButton href={`${PATH}/new`} label="Programar transporte" />}
       />
-      <TabLinks
-        label="Estado de los transportes"
-        active={status}
-        tabs={[
-          { value: "pending", label: "Pendientes", href: PATH },
-          { value: "completed", label: "Completados", href: `${PATH}?status=completed` },
-        ]}
-      />
+      <TabLinks label="Estado de los transportes" active={status} tabs={CUSTOM_TRANSPORT_TABS} />
       <FilterBar
         fields={[
           { type: "select", name: "vehicleId", label: "Vehículo", options: vehicleOptions },

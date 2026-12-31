@@ -6,8 +6,8 @@ import { useEffect } from "react";
 const START_DELAY = 60;
 const GROW_TIME = 300;
 const FADE_TIME = 250;
-/** Time the circle is seen before a link changes the page (the windows wait the same, in globals.css). */
-const LINK_WAIT = 200;
+/** Time the circle is seen before a link changes the page. */
+const LINK_WAIT = 100;
 
 const PRESSABLE = "a[href], button, summary, [role=button], [role=option], [role^=menuitem]";
 const DISABLED = ":disabled, [aria-disabled=true], [data-disabled=true], [data-disabled='']";
@@ -57,6 +57,8 @@ function startRipple(surface: HTMLElement, clientX: number, clientY: number) {
 /** Link of the page content that would take its own circle away by opening another page of the app. */
 function findPageLink(target: EventTarget | null) {
   const link = target instanceof Element ? target.closest<HTMLAnchorElement>("main a[href]") : null;
+  // Tabs and pagination of the same page stay on the screen with their circle.
+  if (link?.pathname === location.pathname) return null;
   return link && link.origin === location.origin && !link.target && !link.download ? link : null;
 }
 

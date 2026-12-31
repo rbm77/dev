@@ -31,7 +31,7 @@ export function Pagination({ page, pageSize, totalCount, pathname, searchParams 
   const next = page < totalPages ? hrefWith(pathname, searchParams, { page: page + 1 }) : null;
 
   return (
-    <nav aria-label="Paginación" className="mt-4 flex flex-wrap items-center justify-between gap-3 max-sm:pb-18">
+    <nav aria-label="Paginación" data-results className="mt-4 flex flex-wrap items-center justify-between gap-3 max-sm:pb-18">
       <ResultCount count={totalCount} />
       <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
         <PageLink href={previous} label="Anterior" direction="previous" />
@@ -46,7 +46,7 @@ export function Pagination({ page, pageSize, totalCount, pathname, searchParams 
 
 function ResultCount({ count, className }: { count: number; className?: string }) {
   return (
-    <p className={cn("text-sm text-muted-foreground", className)}>
+    <p data-results className={cn("text-sm text-muted-foreground", className)}>
       {count === 1 ? "1 resultado" : `${count.toLocaleString("es-CR")} resultados`}
     </p>
   );

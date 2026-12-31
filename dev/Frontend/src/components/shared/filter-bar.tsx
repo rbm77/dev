@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { TYPING_WHILE_BUSY, useAppRouter } from "@/components/shared/busy";
+import { useAppRouter, useNavigationTarget } from "@/components/shared/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -28,15 +28,27 @@ export type FilterField =
 const ALL = "__all__";
 const DEBOUNCE_MS = 400;
 
-/** Replaces query params in the URL (empty removes) and resets pagination. */
-function useUpdateParams() {
+/**
+ * Query params in use, counting the ones still loading, so a filter changed before the list
+ * arrives adds to the previous one. `update` replaces some of them in the URL (empty removes)
+ * and resets pagination.
+ */
+function useFilterParams() {
   const router = useAppRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const loading = useNavigationTarget() !== null;
+  const latest = useRef(searchParams.toString());
 
-  return useCallback(
+  useEffect(() => {
+    if (!loading) latest.current = searchParams.toString();
+  }, [loading, searchParams]);
+
+  const read = useCallback((name: string) => new URLSearchParams(latest.current).get(name) ?? "", []);
+
+  const update = useCallback(
     (changes: Record<string, string>) => {
-      const next = new URLSearchParams(searchParams.toString());
+      const next = new URLSearchParams(latest.current);
       for (const [key, raw] of Object.entries(changes)) {
         const value = raw.trim();
         if (value) {
@@ -47,10 +59,13 @@ function useUpdateParams() {
       }
       next.delete("page");
       const query = next.toString();
+      latest.current = query;
       router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     },
-    [router, pathname, searchParams],
+    [router, pathname],
   );
+
+  return { read, update };
 }
 
 /**
@@ -64,12 +79,18 @@ function useParamValue(name: string) {
   const [applied, setApplied] = useState(urlValue);
   const [lastUrlValue, setLastUrlValue] = useState(urlValue);
 
-  // The URL only changes when the results arrive: until then the text typed stays.
-  if (urlValue !== lastUrlValue) {
+  const loading = useNavigationTarget() !== null;
+  const [wasLoading, setWasLoading] = useState(loading);
+
+  // The URL only changes when the results arrive: until then the value chosen stays.
+  if (urlValue !== lastUrlValue || loading !== wasLoading) {
     setLastUrlValue(urlValue);
-    if (urlValue !== applied) {
+    setWasLoading(loading);
+    const changedElsewhere = urlValue !== lastUrlValue || !loading;
+    if (changedElsewhere && urlValue !== applied) {
       setApplied(urlValue);
-      setValue(urlValue);
+      // Text typed after the last search stays: it is about to be searched.
+      if (value.trim() === applied) setValue(urlValue);
     }
   }
 
@@ -80,7 +101,7 @@ type FilterBarProps = { fields: readonly FilterField[] };
 
 export function FilterBar({ fields }: FilterBarProps) {
   const searchParams = useSearchParams();
-  const updateParams = useUpdateParams();
+  const { read, update: updateParams } = useFilterParams();
   const search = fields.find((field) => field.type === "search");
   const filters = fields.filter((field) => field.type !== "search");
   const activeFilters = filters.filter((field) => searchParams.get(field.name)).length;
@@ -98,7 +119,7 @@ export function FilterBar({ fields }: FilterBarProps) {
       <div className={cn("gap-2 md:contents", search?.by ? "grid grid-cols-[1fr_auto]" : "flex")}>
         {search && <SearchFilter field={search} updateParams={updateParams} />}
         {filters.length > 0 && (
-          <MobileFilters fields={filters} activeCount={activeFilters} updateParams={updateParams} />
+          <MobileFilters fields={filters} activeCount={activeFilters} readParam={read} updateParams={updateParams} />
         )}
       </div>
 
@@ -172,7 +193,6 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
         maxLength={field.maxLength}
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        {...TYPING_WHILE_BUSY}
       />
       {value && (
         <InputGroupAddon align="inline-end">
@@ -208,11 +228,11 @@ function SearchFilter({ field, updateParams }: FieldControlProps<Extract<FilterF
 }
 
 function ImmediateFilter({ field, updateParams }: FieldControlProps<Extract<FilterField, { type: "select" | "date" }>>) {
-  const { value, setValue, applied } = useParamValue(field.name);
+  const { value, setValue, applied, markApplied } = useParamValue(field.name);
 
   const apply = (next: string) => {
-    // Not marked as applied: the URL still has the old value and would bring it back until the list loads.
     setValue(next);
+    markApplied(next);
     updateParams({ [field.name]: next });
   };
 
@@ -252,17 +272,17 @@ function ImmediateFilter({ field, updateParams }: FieldControlProps<Extract<Filt
 type MobileFiltersProps = {
   fields: readonly FilterField[];
   activeCount: number;
+  readParam: (name: string) => string;
   updateParams: (changes: Record<string, string>) => void;
 };
 
 /** Filters in a bottom sheet with a draft that is applied on "Aplicar". */
-function MobileFilters({ fields, activeCount, updateParams }: MobileFiltersProps) {
-  const searchParams = useSearchParams();
+function MobileFilters({ fields, activeCount, readParam, updateParams }: MobileFiltersProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>({});
 
   const openSheet = () => {
-    setDraft(Object.fromEntries(fields.map((field) => [field.name, searchParams.get(field.name) ?? ""])));
+    setDraft(Object.fromEntries(fields.map((field) => [field.name, readParam(field.name)])));
     setOpen(true);
   };
 

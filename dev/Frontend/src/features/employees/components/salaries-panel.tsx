@@ -16,7 +16,7 @@ import { salarySchema, type SalaryFormValues } from "../schema";
 import type { Salary } from "../types";
 
 function AddSalaryDialog({ employeeId, open, onOpenChange }: { employeeId: number; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { form, control, onSubmit } = useActionForm<SalaryFormValues>({
+  const { form, control, onSubmit, busy } = useActionForm<SalaryFormValues>({
     schema: salarySchema,
     defaultValues: { amount: "" },
     submit: (values) => createSalary(employeeId, values),
@@ -34,6 +34,7 @@ function AddSalaryDialog({ employeeId, open, onOpenChange }: { employeeId: numbe
       title="Nuevo salario"
       description="Rige desde hoy y reemplaza al salario vigente."
       onSubmit={onSubmit}
+      busy={busy}
     >
       <MoneyField control={control} name="amount" label="Monto mensual (₡)" required />
     </FormDialog>

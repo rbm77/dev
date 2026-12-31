@@ -13,22 +13,19 @@ type UseActionFormOptions<TInput extends FieldValues, TData> = {
   defaultValues: DefaultValues<TInput>;
   /** Server Action. Receives the raw form values; it validates them again with the same schema. */
   submit: (values: TInput) => Promise<ActionResult<TData>>;
-  /** Text of the waiting screen. */
-  busyLabel?: string;
   successMessage?: string;
   onSuccess?: (data: TData) => void;
 };
 
-/** react-hook-form + zod + Server Action with the waiting screen, toasts and server-side field errors. */
+/** react-hook-form + zod + Server Action with toasts and server-side field errors. Give `busy` to the save button. */
 export function useActionForm<TInput extends FieldValues, TData = void>({
   schema,
   defaultValues,
   submit,
-  busyLabel = "Guardando…",
   successMessage,
   onSuccess,
 }: UseActionFormOptions<TInput, TData>) {
-  const startAction = useBusyAction(busyLabel);
+  const [busy, startAction] = useBusyAction();
   // The transformed (output) values are not used client-side, hence `unknown`.
   const form = useForm<TInput, unknown, unknown>({
     resolver: zodResolver(schema),
@@ -53,5 +50,5 @@ export function useActionForm<TInput extends FieldValues, TData = void>({
     });
   });
 
-  return { form, control: form.control, onSubmit };
+  return { form, control: form.control, onSubmit, busy };
 }

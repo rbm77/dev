@@ -1,15 +1,15 @@
 "use client";
 
 import { RotateCw, TriangleAlert } from "lucide-react";
-import { useNavigationTransition } from "@/components/shared/busy";
 import Link from "@/components/shared/link";
+import { useAppRouter } from "@/components/shared/navigation";
 import { Button } from "@/components/ui/button";
 import { SystemMessage } from "@/components/shared/system-message";
 
 // Production errors from Server Components arrive with a generic message, so a
 // fixed, friendly text is shown instead of error.message.
 export default function AppError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
-  const startRetry = useNavigationTransition();
+  const router = useAppRouter();
 
   return (
     <SystemMessage
@@ -18,7 +18,7 @@ export default function AppError({ retry }: { error: Error & { digest?: string }
       description="Ocurrió un problema al comunicarse con el servidor. Intenta de nuevo en unos momentos."
       action={
         <>
-          <Button onClick={() => startRetry(() => retry())}>
+          <Button onClick={() => router.retry(retry)}>
             <RotateCw aria-hidden />
             Reintentar
           </Button>

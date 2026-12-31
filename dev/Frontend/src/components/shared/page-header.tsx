@@ -3,8 +3,8 @@ import { SectionNav } from "@/components/layout/section-nav";
 import Link from "@/components/shared/link";
 
 type PageHeaderProps = {
-  title: string;
-  description?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
   /** Shows a back link above the title (detail and form pages). */
   backHref?: string;
   backLabel?: string;

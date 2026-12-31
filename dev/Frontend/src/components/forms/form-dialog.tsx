@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyButton } from "@/components/shared/busy";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ResponsiveDialogContent } from "@/components/shared/responsive-dialog";
@@ -11,6 +12,8 @@ type FormDialogProps = {
   description?: string;
   onSubmit: (event?: React.BaseSyntheticEvent) => void;
   submitLabel?: string;
+  /** The form is being saved. */
+  busy: boolean;
   children: React.ReactNode;
 };
 
@@ -22,6 +25,7 @@ export function FormDialog({
   description,
   onSubmit,
   submitLabel = "Guardar",
+  busy,
   children,
 }: FormDialogProps) {
   return (
@@ -43,7 +47,7 @@ export function FormDialog({
                 Cancelar
               </Button>
             </DialogClose>
-            <Button type="submit">{submitLabel}</Button>
+            <BusyButton type="submit" busy={busy} label={submitLabel} />
           </DialogFooter>
         </form>
       </ResponsiveDialogContent>

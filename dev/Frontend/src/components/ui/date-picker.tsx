@@ -78,6 +78,7 @@ export function DatePicker({ value, onChange, onBlur, max, clearable = false, ..
         <div className="relative w-full">
           <Input
             {...props}
+            data-active={open || undefined}
             type="text"
             inputMode="numeric"
             autoComplete="off"

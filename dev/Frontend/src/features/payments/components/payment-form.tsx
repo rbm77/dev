@@ -4,7 +4,7 @@ import { ComboboxField } from "@/components/forms/combobox-field";
 import { DateField, MoneyField, TextField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import { todayIso } from "@/lib/dates";
 import { LIMITS } from "@/lib/db-limits";
@@ -23,7 +23,7 @@ type PaymentFormProps = {
 
 export function PaymentForm({ payment, studentLabel, presetStudent, readOnly = false }: PaymentFormProps) {
   const router = useAppRouter();
-  const { control, onSubmit } = useActionForm<PaymentFormValues>({
+  const { control, onSubmit, busy } = useActionForm<PaymentFormValues>({
     schema: paymentSchema,
     defaultValues: {
       studentId: payment ? String(payment.studentId) : presetStudent ? String(presetStudent.id) : "",
@@ -66,7 +66,7 @@ export function PaymentForm({ payment, studentLabel, presetStudent, readOnly = f
           />
         </FormSection>
       </fieldset>
-      {!readOnly && <FormActions submitLabel={payment ? "Guardar cambios" : "Registrar pago"} cancelHref="/payments" />}
+      {!readOnly && <FormActions busy={busy} submitLabel={payment ? "Guardar cambios" : "Registrar pago"} cancelHref="/payments" />}
     </form>
   );
 }

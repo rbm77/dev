@@ -3,7 +3,7 @@
 import { DateField, IntegerField, MoneyField } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import { createPaymentPeriodRequest, updatePaymentPeriodRequest } from "../actions";
 import { paymentPeriodRequestSchema, type PaymentPeriodRequestFormValues } from "../schema";
@@ -13,7 +13,7 @@ type Props = { request?: PaymentPeriodRequest; readOnly?: boolean };
 
 export function PaymentPeriodRequestForm({ request, readOnly = false }: Props) {
   const router = useAppRouter();
-  const { control, onSubmit } = useActionForm<PaymentPeriodRequestFormValues, unknown>({
+  const { control, onSubmit, busy } = useActionForm<PaymentPeriodRequestFormValues, unknown>({
     schema: paymentPeriodRequestSchema,
     defaultValues: {
       amount: request ? String(request.amount) : "",
@@ -46,7 +46,7 @@ export function PaymentPeriodRequestForm({ request, readOnly = false }: Props) {
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={request ? "Guardar cambios" : "Crear configuración"} cancelHref="/payment-periods" />
+        <FormActions busy={busy} submitLabel={request ? "Guardar cambios" : "Crear configuración"} cancelHref="/payment-periods" />
       )}
     </form>
   );

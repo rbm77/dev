@@ -4,7 +4,7 @@ import { SelectField, SwitchField, TextField, type Option } from "@/components/f
 import { FormSection } from "@/components/forms/form-section";
 import { PersonalDataFields } from "@/components/forms/personal-data-fields";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import { LIMITS } from "@/lib/db-limits";
 import { personalDataDefaults } from "@/lib/schemas";
@@ -20,7 +20,7 @@ type UserFormProps = {
 
 export function UserForm({ user, roleOptions, readOnly = false }: UserFormProps) {
   const router = useAppRouter();
-  const { control, onSubmit } = useActionForm<UserFormValues, unknown>({
+  const { control, onSubmit, busy } = useActionForm<UserFormValues, unknown>({
     schema: userSchema,
     defaultValues: {
       username: user?.username ?? "",
@@ -59,7 +59,7 @@ export function UserForm({ user, roleOptions, readOnly = false }: UserFormProps)
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={user ? "Guardar cambios" : "Crear usuario"} cancelHref="/settings/users" />
+        <FormActions busy={busy} submitLabel={user ? "Guardar cambios" : "Crear usuario"} cancelHref="/settings/users" />
       )}
     </form>
   );

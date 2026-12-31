@@ -1,11 +1,11 @@
 "use client";
 
 import NextLink from "next/link";
-import { useAppRouter } from "./busy";
+import { useAppRouter } from "./navigation";
 
 type LinkProps = Omit<React.ComponentProps<typeof NextLink>, "href" | "onNavigate"> & { href: string };
 
-/** Link of the application: opens the page behind the waiting screen. Use it instead of next/link. */
+/** Link of the application: shows the navigation in progress. Use it instead of next/link. */
 export default function Link({ href, replace, scroll, ...props }: LinkProps) {
   const router = useAppRouter();
 

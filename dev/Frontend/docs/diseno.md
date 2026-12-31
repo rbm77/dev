@@ -46,7 +46,7 @@ Salen de las revisiones del rediseño. Lo de la columna "No" ya se probó y se d
 | Botones rojos al pasar el cursor | Fondo rojo claro `#FBE4E8`, como Eliminar y Cerrar sesión | Fondo gris |
 | Textos de ayuda de los botones | Fondo carbón y letra marfil, como la barra superior | Otros colores |
 | Pestaña abierta en la barra inferior | Igual que la opción activa del menú: fondo carbón más claro, letra marfil y marca terracota | Ícono y texto en terracota |
-| Espera | Una sola pantalla de espera para todo, que bloquea lo demás (sección 8.1) | Giros dentro de los botones, textos como "Guardando…" en el botón, campos deshabilitados o siluetas de carga |
+| Espera | El botón presionado dice lo que hace ("Guardando…"), siluetas al abrir una pantalla, cambiar de pestaña o filtrar (sección 8.1) | Pantallas de espera, velos, giros o campos que se ven deshabilitados |
 | Modo oscuro | Solo tema claro | Modo oscuro |
 
 ## 3. Colores
@@ -62,6 +62,7 @@ Están definidos en `src/app/globals.css`, y los de la marca también en `src/li
 | Gris neutro | `#F5F5F5` | Elementos al pasar el cursor, campos bloqueados y segunda acción importante |
 | Marfil | `#F7F0E5` | Letras e íconos sobre carbón, al 70 % en los textos secundarios; círculo de iniciales del usuario; fondo de las pestañas (`bg-tabs`) |
 | Línea | `#E8E0D5` | Bordes y divisiones decorativas |
+| Silueta | `#F0E9DF` | Siluetas de carga (`bg-skeleton`) |
 | Borde de campo | `#94826F` | Contorno de campos y controles |
 | Gris cálido | `#675A50` | Texto secundario |
 | Carbón claro | `#2A221E` | Opción del menú lateral o usuario al pasar el cursor |
@@ -80,7 +81,7 @@ Es un acento: indica **qué hacer** o **dónde estás**. Como referencia, no deb
 | El botón principal, uno por pantalla o ventana | Fondos de secciones, encabezados o tarjetas |
 | La marca de la opción activa del menú y la pestaña abierta en la barra inferior | Títulos, montos o texto corrido |
 | Los enlaces dentro del texto, en terracota oscuro | Todos los íconos de una lista o un menú |
-| El contorno del elemento enfocado | Bordes decorativos, degradados o sombras |
+| La línea inferior del campo en el que se escribe y el contorno de los demás elementos enfocados | Bordes decorativos, degradados o sombras |
 | Interruptores activados; apagados van en gris neutro claro `#DCDCDC`, sin borde y con el círculo blanco | Errores, eliminar o deudas: usan rojo |
 
 - En las listas, el nombre que abre el detalle va en carbón, no en terracota.
@@ -136,11 +137,13 @@ El mínimo es 4,5 para texto y 3 para bordes de controles (WCAG AA).
 
 **Íconos.** Lucide, los que ya se usan, de línea y en gris cálido o carbón. Solo cuando ayudan a reconocer algo.
 
-**Movimiento.** Breve (150 a 200 ms) y solo como respuesta a una acción: abrir, cerrar, confirmar. Sin animaciones de entrada, salvo en Inicio (sección 5.3). Se respeta la opción del sistema de reducir movimiento.
+**Movimiento.** Breve (150 a 200 ms) y solo como respuesta a una acción: abrir, cerrar, confirmar. Sin animaciones de entrada, salvo en Inicio (sección 5.3), ni otras que se repitan, salvo las de carga (sección 8.1). Se respeta la opción del sistema de reducir movimiento.
+
+**Barras de desplazamiento.** Las del navegador no se muestran, porque le quitan ancho a la pantalla y la mueven. Mientras se desliza aparece una marca de 3 px, al 25 % del color de la letra, que flota sobre el contenido y se desvanece medio segundo después. No sale al cargar ni al cambiar de página. Lo hace `layout/scroll-hint.tsx` para toda la aplicación.
 
 **Mano del cursor.** Todo lo que se presiona muestra la mano: botones, enlaces, filas que abren un detalle, listas desplegables y sus opciones, interruptores y fechas del calendario. Los campos para escribir conservan el cursor de texto. Sale de una regla general en `globals.css`: no hace falta ponerla en cada componente.
 
-**Respuesta al toque.** En pantallas táctiles, al tocar algo que se presiona crece desde el dedo un círculo suave (300 ms) y se desvanece, como en las apps Android. Usa el color de la letra al 10 %, así que sirve sobre blanco, terracota y carbón. No aparece con el mouse, al deslizar la pantalla ni en los enlaces dentro de un texto; con movimiento reducido, solo se tiñe. Lo hace `layout/touch-ripple.tsx` para toda la aplicación. Cuando el toque cierra una ventana (Cancelar, Aplicar, la X) o abre otra página, el cambio espera hasta 200 ms para que el círculo alcance a verse.
+**Respuesta al toque.** En pantallas táctiles, al tocar algo que se presiona crece desde el dedo un círculo suave (300 ms) y se desvanece, como en las apps Android. Usa el color de la letra al 10 %, así que sirve sobre blanco, terracota y carbón. No aparece con el mouse, al deslizar la pantalla ni en los enlaces dentro de un texto; con movimiento reducido, solo se tiñe. Lo hace `layout/touch-ripple.tsx` para toda la aplicación. Cuando el toque cierra una ventana (Cancelar, Aplicar, la X), el cambio espera hasta 200 ms para que el círculo alcance a verse, y hasta 100 ms si abre otra página. Las pestañas y la paginación de la misma página no esperan.
 
 ## 5. Estructura en celular y computadora
 
@@ -218,7 +221,7 @@ Es la única página con más diseño y con animaciones de entrada. Lleva, en es
 | Eliminar | Letra roja con borde; relleno rojo solo en la confirmación | Eliminar |
 | Crear | En computadora, arriba a la derecha; en celular, botón redondo flotante | Nuevo estudiante |
 
-El botón principal no se deshabilita: mientras guarda lo cubre la pantalla de espera (sección 8.1). Si falta algo, se deja presionar y se explica qué falta.
+El botón principal no se deshabilita: mientras guarda conserva su color y su tamaño, y cambia el texto (sección 8.1). Si falta algo, se deja presionar y se explica qué falta.
 
 ## 7. Listas, detalles y formularios
 
@@ -227,9 +230,12 @@ El botón principal no se deshabilita: mientras guarda lo cubre la pantalla de e
 - **Montos:** con ₡ y dos decimales, alineados a la derecha en las tablas. El símbolo ₡ va siempre en grosor normal, porque en negrita se ve manchado (pieza `shared/formatted.tsx`).
 - **Detalles:** un resumen con lo más importante arriba y el formulario debajo.
 - **Rutas y grados:** se crean y editan en una ventana, sin cambiar de pantalla.
+- **Campos de escribir** (texto, números, contraseña, búsqueda, texto largo y fechas): borde fino `#94826F` completo. Al escribir, los 3 px de abajo se rellenan de terracota (200 ms): rectos por arriba y, por debajo, con la curva del campo; los otros lados no cambian. Con un error, el borde y el relleno son rojos y el mensaje va debajo. Sale de la clase `typing-line` de `globals.css`.
+- **Listas desplegables:** el mismo borde, sin relleno inferior; enfocadas, llevan el contorno terracota completo.
 - **Fechas:** en pagos, gastos e incidentes se propone la de hoy. Se escriben como dd/mm/aaaa o se eligen en el calendario propio, en español y con los colores de la aplicación: día elegido en terracota y hoy con un punto. En celular, el calendario sale desde abajo. No se usa el del navegador (`type="date"`).
 - **Teléfonos:** solo números, sin espacios, guiones ni +. El botón Llamar aparece solo en el celular.
 - **Nombres de las acciones:** el botón, el título y el aviso final usan la misma palabra. Por ejemplo, "Registrar pago" termina en "Pago registrado."
+- **Mensajes de resultado:** solo texto, sin botones, enlaces ni X. Se cierran solos o deslizándolos.
 
 ## 8. Experiencia de usuario
 
@@ -238,23 +244,39 @@ El botón principal no se deshabilita: mientras guarda lo cubre la pantalla de e
 3. **Mismo lugar, mismo nombre.** Una acción se llama igual en el botón, la confirmación y el mensaje final, y está en el mismo sitio en todos los módulos.
 4. **Áreas para tocar de 44 px o más** en celular, con separación entre ellas.
 5. **Siempre se sabe dónde se está:** título, sección activa y un regreso claro.
-6. **Respuesta inmediata:** toda acción muestra que está en curso, con la pantalla de espera, y cómo terminó.
+6. **Respuesta inmediata:** toda acción muestra en su botón que está en curso, y al final, cómo terminó. Las pantallas abren al instante, con su silueta.
 7. **Errores junto al campo,** con qué pasó y cómo corregirlo. No se pierde lo escrito.
 8. **Confirmar solo lo que no se puede deshacer,** diciendo qué se va a eliminar o registrar.
-9. **Carga sin saltos:** al filtrar, buscar o cambiar de página, la lista anterior queda visible detrás de la pantalla de espera hasta que llega la nueva.
+9. **Carga sin saltos:** al cambiar de pestaña, filtrar, buscar o cambiar de página, las filas pasan a silueta en el mismo toque. Las siluetas miden lo mismo que el contenido.
 10. **Vacío con salida:** explica qué irá ahí y ofrece crearlo, si el usuario tiene permiso. Si es por los filtros, ofrece limpiarlos.
 11. **Teclado correcto en celular:** numérico para montos, de teléfono para teléfonos y de correo para correos.
 12. **Accesible:** uso completo con teclado, foco visible, textos para lectores de pantalla y contraste AA.
 13. **Palabras sencillas,** sin términos técnicos cuando haya una forma común de decirlo.
 
-### 8.1 Pantalla de espera
+### 8.1 Espera
 
-Todo lo que toma tiempo (base de datos, API u otros servicios) usa la misma: guardar, eliminar, iniciar y cerrar sesión, abrir una página, filtrar, buscar y reintentar.
+Hay cuatro casos, y ninguno tapa la pantalla.
 
-- **Aspecto:** un velo parejo al 50 %, sin desenfoque, que deja ver la pantalla en la que se estaba, y al centro, sin tarjeta ni ícono, un anillo de 72 px con una estela terracota que gira y, debajo, en blanco, lo que está pasando: "Guardando…", "Eliminando…", "Cargando…". Siempre una sola palabra, con una sombra muy sutil solo detrás de ella.
-- **Bloqueo:** desde el primer instante no responden los clics, los toques ni el teclado, tampoco en las ventanas abiertas. La única excepción son los campos que buscan mientras se escribe: se puede seguir escribiendo.
-- **Tiempos:** se ve a partir de 150 ms, para que lo inmediato no parpadee. Si tarda más, no cambia ni agrega otro mensaje.
-- **Cómo se usa** (`shared/busy.tsx`): `useActionForm` y `ConfirmDialog` ya la incluyen; su texto se cambia con `busyLabel`. Para otras acciones, `useBusyAction("Generando…")` en lugar de `useTransition`. Para navegar, `shared/link.tsx` y `useAppRouter` en lugar de los de Next. ESLint marca un error si se usan los otros. No se usa `loading.tsx`: borraría la página actual antes de tener la nueva.
+| Caso | Qué se ve | Qué se puede hacer |
+|---|---|---|
+| **Acción de un botón** (guardar, eliminar, aprobar, ingresar, generar) | El botón cambia su texto por una sola palabra: "Guardando…", "Eliminando…". No cambia de color ni de tamaño, y nada más cambia | Nada: no responden los toques, los clics ni el teclado hasta que termina y se abre la pantalla siguiente |
+| **Abrir una pantalla o una pestaña de un detalle** | El título y las pestañas reales, y el resto en silueta | Todo: el menú sigue activo y se puede ir a otra sección o volver |
+| **Cambiar de pestaña, buscar, filtrar o cambiar de página en una lista** | La pestaña y los filtros elegidos, y las filas en silueta | Todo: si se cambia otro filtro, se suma al anterior y vale el último |
+| **Actualizar la misma lista** (después de guardar en ella) | La lista atenuada: son los mismos registros | Todo |
+
+- **Siluetas:** color `#F0E9DF`, con la forma y las alturas de cada pantalla, y una luz suave que las recorre cada 1,6 s. La búsqueda dentro de un campo muestra tres filas en su propia lista.
+- **Línea:** 3 px bajo la barra superior, con un tramo terracota (`#E08A62`) que avanza sobre un riel del mismo color al 28 %. Se ve en todos los casos, menos en la acción de un botón, hasta que llegan los datos.
+- **Tiempos:** todo se ve en el mismo toque, sin esperar al servidor. Solo el atenuado espera 150 ms.
+- **Movimiento reducido:** las siluetas y la línea quedan quietas.
+- **Si falla:** en una acción, el botón vuelve a su texto, sale el aviso y se conserva lo escrito. En una pantalla, a los 30 s como máximo sale "No se pudo cargar esta sección", con Reintentar, que vuelve a mostrar la silueta.
+
+Cómo se usa:
+
+- **Botones** (`shared/busy.tsx`): `useActionForm` devuelve `busy`, que se pasa a `FormActions` o `FormDialog`; `ConfirmDialog` ya lo incluye. Para otras acciones, `useBusyAction()` en lugar de `useTransition`, con `BusyButton`. El texto sale del verbo del botón (Guardar → Guardando…); si no corresponde, se indica con `busyLabel`.
+- **Pantallas** (`shared/skeletons.tsx`): cada `page.tsx` lleva al lado su `loading.tsx`, con el mismo título. Una lista que tiene detalles va en una carpeta `(list)`, para que su silueta no aparezca al abrir un detalle. Al cambiar una pantalla se revisa también su silueta. Una pantalla nueva se agrega además en `layout/page-silhouettes.ts`, para que su silueta salga sin esperar al servidor.
+- **Listas** (`shared/list-results.tsx`): `EntityList` ya lo incluye.
+- **Pestañas de un detalle:** `shared/tab-panel.tsx`.
+- **Navegación** (`shared/navigation.tsx`): `shared/link.tsx` y `useAppRouter` en lugar de los de Next. ESLint marca un error si se usan los otros.
 
 ## 9. Piezas que se reutilizan
 
@@ -273,8 +295,9 @@ Están en `src/components`. Usarlas mantiene todo igual.
 | Confirmaciones | `shared/confirm-dialog.tsx` |
 | Barra de guardar | `shared/form-actions.tsx`; `shared/save-bar.tsx` cuando se edita una lista completa. Las dos usan `shared/action-bar.tsx`, que las deja fijas |
 | Lista vacía | `shared/list-empty.tsx` |
-| Pantalla de espera | `shared/busy.tsx` |
-| Enlaces a otra página | `shared/link.tsx` |
+| Botones de acciones que toman tiempo | `shared/busy.tsx` |
+| Siluetas de carga | `shared/skeletons.tsx`; en las pestañas de un detalle, `shared/tab-panel.tsx` |
+| Enlaces y cambios de página | `shared/link.tsx`, `shared/navigation.tsx` |
 | Fecha con calendario | `ui/date-picker.tsx` (en formularios, `DateField` de `forms/fields.tsx`) |
 | Secciones y campos de formulario | `forms/form-section.tsx`, `forms/fields.tsx` |
 

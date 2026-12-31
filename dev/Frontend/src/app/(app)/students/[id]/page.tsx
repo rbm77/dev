@@ -8,7 +8,9 @@ import { DeleteButton } from "@/components/shared/delete-button";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { ActiveBadge } from "@/components/shared/status-badge";
+import { FormSkeleton, ListContentSkeleton } from "@/components/shared/skeletons";
 import { TabLinks, type TabLink } from "@/components/shared/tab-links";
+import { TabPanel } from "@/components/shared/tab-panel";
 import { getAssignableRouteOptions, getGradeOptions, getRouteOptions, labelOf, toLabelMap } from "@/features/catalogs/lookups";
 import { deleteStudent } from "@/features/students/actions";
 import { getStudent, listContacts } from "@/features/students/api";
@@ -102,16 +104,18 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
         </CardContent>
       </Card>
       {tabs.length > 1 && <TabLinks tabs={tabs} active={tab} label="Secciones del estudiante" />}
-      {tab === "contacts" ? (
-        <ContactsPanel studentId={id} contacts={await listContacts(id)} canWrite={can(permissions, "CONTACT", "WRITE")} />
-      ) : (
-        <StudentForm
-          student={student}
-          routeOptions={await getAssignableRouteOptions(student.routeId)}
-          gradeOptions={gradeOptions}
-          readOnly={!can(permissions, "STUDENT", "WRITE")}
-        />
-      )}
+      <TabPanel skeletons={{ "": <FormSkeleton sections={[4, 3]} />, contacts: <ListContentSkeleton rows={2} /> }}>
+        {tab === "contacts" ? (
+          <ContactsPanel studentId={id} contacts={await listContacts(id)} canWrite={can(permissions, "CONTACT", "WRITE")} />
+        ) : (
+          <StudentForm
+            student={student}
+            routeOptions={await getAssignableRouteOptions(student.routeId)}
+            gradeOptions={gradeOptions}
+            readOnly={!can(permissions, "STUDENT", "WRITE")}
+          />
+        )}
+      </TabPanel>
     </>
   );
 }

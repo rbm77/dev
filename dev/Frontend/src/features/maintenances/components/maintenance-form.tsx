@@ -3,7 +3,7 @@
 import { DateField, SelectField, TextareaField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import type { Maintenance } from "@/features/catalogs/types";
 import { LIMITS } from "@/lib/db-limits";
@@ -17,7 +17,7 @@ export function MaintenanceForm({ maintenance, vehicleOptions, readOnly = false 
   const router = useAppRouter();
   // Records completed before the scheduled date was preserved have none to show or edit.
   const withoutSchedule = Boolean(maintenance?.completedDate && !maintenance.scheduledDate);
-  const { control, onSubmit } = useActionForm<MaintenanceFormValues, unknown>({
+  const { control, onSubmit, busy } = useActionForm<MaintenanceFormValues, unknown>({
     schema: withoutSchedule ? unscheduledMaintenanceSchema : maintenanceSchema,
     defaultValues: {
       vehicleId: maintenance ? String(maintenance.vehicleId) : "",
@@ -59,7 +59,7 @@ export function MaintenanceForm({ maintenance, vehicleOptions, readOnly = false 
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={maintenance ? "Guardar cambios" : "Programar mantenimiento"} cancelHref="/maintenances" />
+        <FormActions busy={busy} submitLabel={maintenance ? "Guardar cambios" : "Programar mantenimiento"} cancelHref="/maintenances" />
       )}
     </form>
   );

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check, ChevronsUpDown, X } from "lucide-react";
-import { TYPING_WHILE_BUSY, useAppRouter, useBusy } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
+import { SearchSkeleton } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -55,7 +56,6 @@ export function EntityCombobox({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useAppRouter();
-  useBusy(open && loading, "Buscando…");
 
   useEffect(() => {
     if (!open) {
@@ -146,7 +146,6 @@ export function EntityCombobox({
                 onValueChange={setQuery}
                 placeholder="Escribe para buscar"
                 maxLength={50}
-                {...TYPING_WHILE_BUSY}
               />
             </div>
             {/* Keep the select's keys away from the results list. */}
@@ -166,12 +165,14 @@ export function EntityCombobox({
             </div>
           </div>
           <CommandList>
-            {error ? (
+            {loading ? (
+              <SearchSkeleton />
+            ) : error ? (
               <p role="alert" className="px-4 py-6 text-center text-base">
                 {error}
               </p>
             ) : (
-              !loading && <CommandEmpty>{emptyText}</CommandEmpty>
+              <CommandEmpty>{emptyText}</CommandEmpty>
             )}
             {!loading && (
               <CommandGroup>

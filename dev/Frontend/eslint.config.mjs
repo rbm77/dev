@@ -6,16 +6,16 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // Everything that takes time goes through the waiting screen (docs/diseno.md, section 8.1).
+    // Everything that takes time shows it in the same way (docs/diseno.md, section 8.1).
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/components/ui/**", "src/components/shared/busy.tsx", "src/components/shared/link.tsx"],
+    ignores: ["src/components/ui/**", "src/components/shared/busy.tsx", "src/components/shared/link.tsx", "src/components/shared/navigation.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           paths: [
             { name: "next/link", message: "Usa @/components/shared/link." },
-            { name: "next/navigation", importNames: ["useRouter"], message: "Usa useAppRouter de @/components/shared/busy." },
+            { name: "next/navigation", importNames: ["useRouter"], message: "Usa useAppRouter de @/components/shared/navigation." },
             { name: "react", importNames: ["useTransition"], message: "Usa useBusyAction de @/components/shared/busy." },
           ],
         },

@@ -8,7 +8,9 @@ import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { ActiveBadge, StatusBadge } from "@/components/shared/status-badge";
+import { ListContentSkeleton } from "@/components/shared/skeletons";
 import { TabLinks, type TabLink } from "@/components/shared/tab-links";
+import { TabPanel } from "@/components/shared/tab-panel";
 import { listEmailAccounts, listEmailSenders, listSmsDevices, listWhatsAppAccounts } from "@/features/integrations/api";
 import { ChannelStatus } from "@/features/integrations/components/channel-status";
 import {
@@ -54,6 +56,7 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/set
   const active: Tab = current.value;
   const canWrite = can(session.permissions, current.resource, "WRITE");
 
+  const loadingList = <ListContentSkeleton filters={1} rows={4} />;
   const links: TabLink[] = tabs.map((tab) => ({ value: tab.value, label: tab.label, href: `${PATH}?tab=${tab.value}` }));
 
   return (
@@ -76,16 +79,18 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/set
       />
       <ChannelStatus permissions={session.permissions} />
       {links.length > 1 && <TabLinks tabs={links} active={active} label="Tipos de integración" />}
-      <FilterBar fields={[{ type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS }]} />
-      {active === "email" ? (
-        <EmailAccountsResults params={params} canWrite={canWrite} />
-      ) : active === "senders" ? (
-        <EmailSendersResults params={params} canWrite={canWrite} />
-      ) : active === "whatsapp" ? (
-        <WhatsAppAccountsResults params={params} canWrite={canWrite} />
-      ) : (
-        <SmsDevicesResults params={params} canWrite={canWrite} />
-      )}
+      <TabPanel skeletons={Object.fromEntries(tabs.map((tab) => [tab.value, loadingList]))}>
+        <FilterBar fields={[{ type: "select", name: "isActive", label: "Estado", options: ACTIVE_FILTER_OPTIONS }]} />
+        {active === "email" ? (
+          <EmailAccountsResults params={params} canWrite={canWrite} />
+        ) : active === "senders" ? (
+          <EmailSendersResults params={params} canWrite={canWrite} />
+        ) : active === "whatsapp" ? (
+          <WhatsAppAccountsResults params={params} canWrite={canWrite} />
+        ) : (
+          <SmsDevicesResults params={params} canWrite={canWrite} />
+        )}
+      </TabPanel>
     </>
   );
 }

@@ -40,6 +40,7 @@
   --color-field-locked: var(--field-locked);
   --color-switch-off: var(--switch-off);
   --color-tabs: var(--tabs);
+  --color-skeleton: var(--skeleton);
   --color-table-header-border: var(--table-header-border);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -89,6 +90,7 @@
   --input: #94826f;
   --switch-off: #dcdcdc;
   --tabs: #f7f0e5;
+  --skeleton: #f0e9df;
   --ring: #b5532c;
   --radius: 0.625rem;
 }
@@ -134,6 +136,56 @@
 }
 
 /*
+ * The fields to type in, dates included, but not lists (docs/diseno.md, section 7). While typing,
+ * the bottom 3 px fill with terracotta (red with an error): straight on top, and below it follows
+ * the rounded corners. 1 px is the border and 2 px the shadow, whose large spread keeps its upper
+ * edge straight; a plain inset shadow would climb the corners. The background behind them closes
+ * the hairline between border and shadow.
+ */
+@utility typing-line {
+  --typing-line: var(--ring);
+  box-shadow: inset 0 -60px 0 -60px var(--typing-line);
+  background-image: linear-gradient(var(--typing-line), var(--typing-line));
+  background-origin: border-box;
+  background-position: bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 0;
+  transition:
+    background-size 200ms,
+    border-color 200ms,
+    box-shadow 200ms;
+  &[aria-invalid="true"],
+  &:has(> [aria-invalid="true"]) {
+    --typing-line: var(--destructive);
+    border-color: var(--destructive);
+  }
+  /* data-active: a date with its calendar open. */
+  &:focus-visible,
+  &[data-active],
+  &:has(> :is(input, textarea):focus-visible) {
+    border-bottom-color: var(--typing-line);
+    box-shadow: inset 0 -62px 0 -60px var(--typing-line);
+    background-size: 100% 3px;
+  }
+  /* Inside a group, the group is the field. */
+  &[data-slot="input-group-control"] {
+    box-shadow: none;
+    background-image: none;
+    /* The color of a field filled in by the browser would cover the border and line of the group. */
+    &:autofill {
+      max-height: 100%;
+      border-start-start-radius: calc(var(--radius-md) - 1px);
+      border-end-start-radius: calc(var(--radius-md) - 1px);
+    }
+    &:autofill:focus-visible {
+      border-bottom: 2px solid transparent;
+      border-end-start-radius: 0;
+      background-clip: padding-box;
+    }
+  }
+}
+
+/*
  * Touch feedback (components/layout/touch-ripple.tsx): a soft circle, in the color of
  * the text, that grows from the finger. It is a background, so it stays under the
  * content and follows the rounded corners.
@@ -149,13 +201,12 @@
   initial-value: 10%;
 }
 [data-rippling] {
-  /* Important: the buttons of the notices (sonner) set their own background. */
   background-image: radial-gradient(
     circle at var(--ripple-x) var(--ripple-y),
     color-mix(in srgb, currentcolor var(--ripple-tint), transparent) var(--ripple-size),
     transparent calc(var(--ripple-size) + 1px)
-  ) !important;
-  background-repeat: no-repeat !important;
+  );
+  background-repeat: no-repeat;
 }
 
 /*
@@ -263,6 +314,13 @@
   * {
     @apply border-border;
   }
+  /* The browser's scroll bars take width from the page: layout/scroll-hint.tsx shows the position. */
+  * {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
   html {
     @apply font-sans;
     -webkit-tap-highlight-color: transparent;
@@ -297,38 +355,92 @@
 }
 
 /*
- * Waiting screen (components/shared/busy.tsx). It blocks at once but takes a moment to be
- * seen, so quick answers do not flash.
+ * Loading (docs/diseno.md, section 8.1). Everything takes a moment to be seen, so quick
+ * answers do not flash.
  */
-@keyframes busy-appear {
+@keyframes loading-appear {
   from {
     opacity: 0;
   }
 }
-.busy-screen {
-  animation: busy-appear 150ms ease-out 150ms backwards;
+@keyframes skeleton-shine {
+  to {
+    transform: translateX(100%);
+  }
 }
-/* A ring of light: a faint full circle and, over it, a terracotta trail with a bright tip. */
-.busy-ring {
-  background:
-    conic-gradient(transparent 15%, #e08a62 75%, #ffe3d1),
-    rgb(255 255 255 / 0.18);
-  mask: radial-gradient(closest-side, transparent calc(100% - 5.5px), #000 calc(100% - 4.5px));
-  animation-duration: 1.2s;
-}
-/* A soft shade around the word only, so the white stands out over the page. */
-.busy-label {
-  text-shadow: 0 0 6px var(--foreground), 0 0 14px var(--foreground);
+@keyframes navigation-line {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
 }
 
-/* Spinners keep moving: they are the only sign that an action is in progress. */
+/* Silhouette of a page (components/shared/skeletons.tsx): shows on the tap and a soft light crosses it. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.8) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: skeleton-shine 1.6s ease-in-out infinite;
+}
+
+/* Inside another one, it moves with it. */
+.skeleton .skeleton::after {
+  animation: none;
+}
+
+/* Line below the top bar (components/shared/navigation.tsx). */
+.navigation-line {
+  display: none;
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: rgb(224 138 98 / 0.28);
+  animation: loading-appear 150ms ease-out;
+}
+.navigation-line[data-loading],
+body:has(main .skeleton) .navigation-line {
+  display: block;
+}
+.navigation-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  border-radius: 9999px;
+  background-color: var(--primary);
+  animation: navigation-line 1.2s ease-in-out infinite;
+}
+
+/* The same list loaded again (after saving in it) stays, dimmed, until the new data arrives. */
+[data-results] {
+  transition: opacity 200ms;
+}
+body:has(.navigation-line[data-same-page]) [data-results]:not([data-results] *) {
+  opacity: 0.45;
+  transition-delay: 150ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *:not(.animate-spin),
+  *,
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .navigation-line::after {
+    width: 100%;
   }
 }

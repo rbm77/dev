@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { IntegerField, PasswordField, SwitchField, TextField } from "@/components/forms/fields";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useBusyAction } from "@/components/shared/busy";
+import { BusyLabel, useBusyAction } from "@/components/shared/busy";
 import { CreateButton } from "@/components/shared/create-button";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { RowAction } from "@/components/shared/row-action";
@@ -35,6 +35,7 @@ import {
   type SmsDeviceUpdateFormValues,
   type WhatsAppAccountFormValues,
 } from "../schema";
+import { cn } from "@/lib/utils";
 import type { EmailAccount, EmailSender, SmsDevice, SmsDeviceLinkCode, WhatsAppAccount } from "../types";
 import { linkCodeActionLabel, SmsDeviceCodeDialog } from "./sms-device-code-dialog";
 
@@ -50,7 +51,7 @@ function EmailAccountDialog({ item, open, onOpenChange }: DialogProps<EmailAccou
     imapPort: item ? String(item.imapPort) : "993",
     isActive: item?.isActive ?? true,
   };
-  const { form, control, onSubmit } = useActionForm<EmailAccountFormValues>({
+  const { form, control, onSubmit, busy } = useActionForm<EmailAccountFormValues>({
     schema: emailAccountSchema,
     defaultValues: defaults,
     submit: (values) => saveEmailAccount(item?.id ?? null, values),
@@ -69,6 +70,7 @@ function EmailAccountDialog({ item, open, onOpenChange }: DialogProps<EmailAccou
       title={item ? "Editar cuenta de correo" : "Nueva cuenta de correo"}
       description="Buzón que el sistema revisa para leer las notificaciones de pago del banco."
       onSubmit={onSubmit}
+      busy={busy}
     >
       <TextField
         control={control}
@@ -131,7 +133,7 @@ function EmailSenderDialog({ item, open, onOpenChange }: DialogProps<EmailSender
     description: item?.description ?? "",
     isActive: item?.isActive ?? true,
   };
-  const { form, control, onSubmit } = useActionForm<EmailSenderFormValues>({
+  const { form, control, onSubmit, busy } = useActionForm<EmailSenderFormValues>({
     schema: emailSenderSchema,
     defaultValues: defaults,
     submit: (values) => saveEmailSender(item?.id ?? null, values),
@@ -149,6 +151,7 @@ function EmailSenderDialog({ item, open, onOpenChange }: DialogProps<EmailSender
       title={item ? "Editar remitente" : "Nuevo remitente"}
       description="Solo se procesan los correos que llegan desde remitentes registrados (por ejemplo, el banco)."
       onSubmit={onSubmit}
+      busy={busy}
     >
       <TextField
         control={control}
@@ -202,7 +205,7 @@ function WhatsAppAccountDialog({ item, open, onOpenChange }: DialogProps<WhatsAp
     accessToken: "",
     isActive: item?.isActive ?? true,
   };
-  const { form, control, onSubmit } = useActionForm<WhatsAppAccountFormValues>({
+  const { form, control, onSubmit, busy } = useActionForm<WhatsAppAccountFormValues>({
     schema: whatsAppAccountSchema,
     defaultValues: defaults,
     submit: (values) => saveWhatsAppAccount(item?.id ?? null, values),
@@ -221,6 +224,7 @@ function WhatsAppAccountDialog({ item, open, onOpenChange }: DialogProps<WhatsAp
       title={item ? "Editar cuenta de WhatsApp" : "Nueva cuenta de WhatsApp"}
       description="Número de WhatsApp Business donde los encargados envían los comprobantes de pago."
       onSubmit={onSubmit}
+      busy={busy}
     >
       <TextField
         control={control}
@@ -282,7 +286,7 @@ export function CreateSmsDeviceButton() {
   const [codeOpen, setCodeOpen] = useState(false);
   const [created, setCreated] = useState<{ code: SmsDeviceLinkCode; description: string } | null>(null);
   // No success message: the code dialog opens right after saving.
-  const { form, control, onSubmit } = useActionForm<SmsDeviceFormValues, SmsDeviceLinkCode>({
+  const { form, control, onSubmit, busy } = useActionForm<SmsDeviceFormValues, SmsDeviceLinkCode>({
     schema: smsDeviceSchema,
     defaultValues: { description: "" },
     submit: createSmsDevice,
@@ -303,6 +307,7 @@ export function CreateSmsDeviceButton() {
         title="Nuevo dispositivo SMS"
         description="Teléfono que reenvía al sistema los mensajes de pago del banco. Al guardar verás el código para vincularlo."
         onSubmit={onSubmit}
+        busy={busy}
       >
         <TextField control={control} {...smsDeviceDescriptionProps} />
       </FormDialog>
@@ -320,7 +325,7 @@ export function CreateSmsDeviceButton() {
 }
 
 function EditSmsDeviceDialog({ item, open, onOpenChange }: DialogProps<SmsDevice> & { item: SmsDevice }) {
-  const { control, onSubmit } = useActionForm<SmsDeviceUpdateFormValues>({
+  const { control, onSubmit, busy } = useActionForm<SmsDeviceUpdateFormValues>({
     schema: smsDeviceUpdateSchema,
     defaultValues: {
       description: item.description ?? "",
@@ -333,7 +338,7 @@ function EditSmsDeviceDialog({ item, open, onOpenChange }: DialogProps<SmsDevice
   });
 
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title="Editar dispositivo SMS" onSubmit={onSubmit}>
+    <FormDialog open={open} onOpenChange={onOpenChange} title="Editar dispositivo SMS" onSubmit={onSubmit} busy={busy}>
       <TextField control={control} {...smsDeviceDescriptionProps} />
       {item.isLinked && (
         <SwitchField
@@ -351,7 +356,7 @@ export function SmsDeviceRowActions({ item }: { item: SmsDevice }) {
   const [editOpen, setEditOpen] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
   const [code, setCode] = useState<SmsDeviceLinkCode | null>(null);
-  const startGenerating = useBusyAction("Generando…");
+  const [generating, startGenerating] = useBusyAction();
   const name = item.description ?? `#${item.id}`;
 
   function generate() {
@@ -368,9 +373,19 @@ export function SmsDeviceRowActions({ item }: { item: SmsDevice }) {
 
   return (
     <>
-      <RowAction icon={QrCode} label={`${linkCodeActionLabel(item.isLinked)}: ${name}`} onClick={generate} />
-      <RowAction icon={Pencil} label={`Editar ${name}`} onClick={() => setEditOpen(true)} />
-      <DeleteButton action={() => deleteSmsDevice(item.id)} entityLabel={`el dispositivo ${name}`} compact />
+      {/* The buttons are only icons: the text takes their place while the code is generated. */}
+      <div className="relative flex gap-[inherit]">
+        <div className={cn("flex gap-[inherit]", generating && "opacity-0")}>
+          <RowAction icon={QrCode} label={`${linkCodeActionLabel(item.isLinked)}: ${name}`} onClick={generate} />
+          <RowAction icon={Pencil} label={`Editar ${name}`} onClick={() => setEditOpen(true)} />
+          <DeleteButton action={() => deleteSmsDevice(item.id)} entityLabel={`el dispositivo ${name}`} compact />
+        </div>
+        {generating && (
+          <span className="absolute inset-0 flex items-center justify-end pr-2 text-sm font-medium">
+            <BusyLabel busy label="Generar" />
+          </span>
+        )}
+      </div>
       <EditSmsDeviceDialog item={item} open={editOpen} onOpenChange={setEditOpen} />
       {code && (
         <SmsDeviceCodeDialog code={code} description={name} isLinked={item.isLinked} open={codeOpen} onOpenChange={setCodeOpen} />

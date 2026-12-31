@@ -3,7 +3,7 @@
 import { SelectField, SwitchField, TextField, type Option } from "@/components/forms/fields";
 import { FormSection } from "@/components/forms/form-section";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { useAppRouter } from "@/components/shared/busy";
+import { useAppRouter } from "@/components/shared/navigation";
 import { FormActions } from "@/components/shared/form-actions";
 import type { Student } from "@/features/catalogs/types";
 import { LIMITS } from "@/lib/db-limits";
@@ -19,7 +19,7 @@ type StudentFormProps = {
 
 export function StudentForm({ student, routeOptions, gradeOptions, readOnly = false }: StudentFormProps) {
   const router = useAppRouter();
-  const { control, onSubmit } = useActionForm<StudentFormValues, unknown>({
+  const { control, onSubmit, busy } = useActionForm<StudentFormValues, unknown>({
     schema: studentSchema,
     defaultValues: {
       name: student?.name ?? "",
@@ -62,7 +62,7 @@ export function StudentForm({ student, routeOptions, gradeOptions, readOnly = fa
         </FormSection>
       </fieldset>
       {!readOnly && (
-        <FormActions submitLabel={student ? "Guardar cambios" : "Registrar estudiante"} cancelHref="/students" />
+        <FormActions busy={busy} submitLabel={student ? "Guardar cambios" : "Registrar estudiante"} cancelHref="/students" />
       )}
     </form>
   );

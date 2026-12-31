@@ -7,8 +7,10 @@ import { BRAND_COLOR } from "@/lib/brand";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { KeyboardInset } from "@/components/layout/keyboard-inset";
+import { ScrollHint } from "@/components/layout/scroll-hint";
 import { TouchRipple } from "@/components/layout/touch-ripple";
-import { BusyProvider } from "@/components/shared/busy";
+import { BusyGuard } from "@/components/shared/busy";
+import { NavigationProvider } from "@/components/shared/navigation";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration";
 
 const redHatText = Red_Hat_Text({ subsets: ["latin"], variable: "--font-red-hat-text" });
@@ -45,12 +47,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={cn("h-full antialiased font-sans", redHatText.variable, redHatDisplay.variable)}>
       <body className="min-h-full flex flex-col">
-        <BusyProvider>
+        <NavigationProvider>
           <TooltipProvider>{children}</TooltipProvider>
-        </BusyProvider>
-        <Toaster position="top-center" richColors closeButton />
+        </NavigationProvider>
+        <BusyGuard />
+        <Toaster position="top-center" richColors />
         <KeyboardInset />
         <TouchRipple />
+        <ScrollHint />
         <ServiceWorkerRegistration />
       </body>
     </html>
