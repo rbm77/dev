@@ -844,6 +844,39 @@
     opacity 300ms;
 }
 
+/* ---------- Touch ---------- */
+
+/* Softer than in the other pages (globals.css): a faint light near the finger, without an edge. */
+.home [data-rippling] {
+  --ripple-tint: 4%;
+  background-image: radial-gradient(
+    circle at var(--ripple-x) var(--ripple-y),
+    color-mix(in srgb, currentcolor var(--ripple-tint), transparent),
+    transparent calc(var(--ripple-size) * 0.45)
+  );
+}
+/* These have no background of their own: only their circle answers, so nothing is tinted around it. */
+.home :is(.home-shortcut, .home-event)[data-rippling] {
+  background-image: none;
+  .home-circle {
+    box-shadow: inset 0 0 0 40px rgb(33 26 23 / 0.05);
+  }
+}
+/* Without a cursor, nothing grows over the card or leaves a shadow around what is touched. */
+@media (hover: none) {
+  .home-card:active {
+    transform: none;
+    box-shadow: none;
+    &::before {
+      clip-path: circle(20px at calc(100% - 39px) 39px);
+    }
+  }
+  :is(.home-shortcut, .home-event):active .home-circle {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
 /* ---------- Movement of each icon ---------- */
 
 .home-icon {
