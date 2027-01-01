@@ -65,8 +65,9 @@ function InputGroupAddon({
   )
 }
 
+// Softer than the icons of the lists: it grows a little, in the same gray and with the same line.
 const inputGroupButtonVariants = cva(
-  "flex items-center gap-2 text-sm shadow-none",
+  "flex items-center gap-2 text-sm shadow-none hover:text-muted-foreground active:text-muted-foreground hover:[&_svg]:stroke-2",
   {
     variants: {
       size: {
@@ -74,7 +75,8 @@ const inputGroupButtonVariants = cva(
         sm: "",
         "icon-xs":
           "size-6 rounded-[calc(var(--radius)-5px)] p-0 has-[>svg]:p-0",
-        "icon-sm": "size-8 p-0 has-[>svg]:p-0",
+        // Lower than the field, so neither it nor its outline covers the line of typing.
+        "icon-sm": "size-8 p-0 focus-visible:outline-offset-0 has-[>svg]:p-0 md:h-8",
       },
     },
     defaultVariants: {
@@ -86,7 +88,7 @@ const inputGroupButtonVariants = cva(
 function InputGroupButton({
   className,
   type = "button",
-  variant = "ghost",
+  variant = "action",
   size = "xs",
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size"> &

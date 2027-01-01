@@ -24,6 +24,8 @@ export function PasswordInput(props: PasswordInputProps) {
           size="icon-sm"
           aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
           aria-pressed={visible}
+          // The field keeps the focus, with its line and the keyboard of the phone.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => setVisible((value) => !value)}
         >
           {visible ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
