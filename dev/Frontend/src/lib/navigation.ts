@@ -1,10 +1,9 @@
 import {
   Banknote,
-  BusFront,
   CalendarDays,
   CalendarOff,
-  CarFront,
   ClipboardCheck,
+  BusFront,
   Building2,
   GraduationCap,
   HandCoins,
@@ -14,7 +13,6 @@ import {
   MapIcon,
   Percent,
   Plug,
-  Receipt,
   Route,
   ShieldCheck,
   TriangleAlert,
@@ -25,6 +23,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { ReceiptColon } from "@/components/shared/receipt-icon";
 import { canAny, type Permission, type PermissionMode, type Resource } from "@/lib/permissions";
 
 export type NavItem = {
@@ -74,7 +73,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     label: "Flota",
     icon: BusFront,
     items: [
-      { href: "/vehicles", label: "Vehículos", icon: CarFront, requires: [["VEHICLE", "READ"]] },
+      { href: "/vehicles", label: "Vehículos", icon: BusFront, requires: [["VEHICLE", "READ"]] },
       { href: "/maintenances", label: "Mantenimientos", icon: Wrench, requires: [["MAINTENANCE", "READ"]] },
       { href: "/incidents", label: "Incidentes", icon: TriangleAlert, requires: [["INCIDENT", "READ"]] },
       { href: "/custom-transports", label: "Transportes especiales", icon: Route, requires: [["CUSTOM_TRANSPORT", "READ"]] },
@@ -89,8 +88,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: "expenses",
     label: "Gastos",
-    icon: Receipt,
-    items: [{ href: "/expenses/general", label: "Gastos", icon: Receipt, requires: [["EXPENSE", "READ"]] }],
+    icon: ReceiptColon,
+    items: [{ href: "/expenses/general", label: "Gastos", icon: ReceiptColon, requires: [["EXPENSE", "READ"]] }],
   },
   {
     id: "admin",

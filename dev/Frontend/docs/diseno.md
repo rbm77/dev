@@ -42,6 +42,7 @@ Salen de las revisiones del rediseño. Lo de la columna "No" ya se probó y se d
 | Permisos de un rol | El mismo selector de los formularios, sin colores | Botones segmentados o niveles de colores |
 | Botones y etiquetas de las listas | Compactos y exactamente del mismo tamaño | Tamaños según el texto |
 | Rechazar | En rojo y sin borde | Con borde como los demás |
+| Ícono de vehículos y de dinero | Un bus, igual al de la marca; signo de colón | Un automóvil; signo de dólar |
 | Íconos de las filas al pasar el cursor | Resalta solo el ícono | Relleno blanco o gris detrás |
 | Botones rojos al pasar el cursor | Fondo rojo claro `#FBE4E8`, como Eliminar y Cerrar sesión | Fondo gris |
 | Textos de ayuda de los botones | Fondo carbón y letra marfil, como la barra superior | Otros colores |
@@ -214,7 +215,7 @@ El rasgo propio del diseño es la **barra superior carbón** (en computadora, un
 - **Pendientes:** Solicitudes por validar, Estudiantes con deuda, Mantenimientos y Transportes especiales, según los permisos. **La primera tarjeta va siempre en terracota, sea cual sea, si hay más de una**; si es la única, va en blanco. En celular y tableta, con más de dos, se deslizan dentro de los márgenes, con dos flechas y una línea de avance sin texto.
 - **Recaudado en los últimos 6 meses:** total y gráfico de línea; al señalar un mes sale su monto.
 - **Próximos días:** los tres mantenimientos o transportes más cercanos de los próximos 30 días. Barra petróleo `#1F6F78` para mantenimientos y ocre `#B27A10` para transportes.
-- **Al pasar el cursor, tocar o llegar con el teclado:** los círculos se llenan de terracota de abajo hacia arriba, el color de la tarjeta la cubre desde su ícono, y cada ícono tiene su propio movimiento.
+- **Al pasar el cursor, tocar o llegar con el teclado:** los círculos se llenan de terracota de abajo hacia arriba, el color de la tarjeta la cubre desde su ícono, y el ícono da un saltito, el mismo en todos.
 - **Toque en celular:** más sutil que en las demás páginas. En tarjetas y flechas, una luz muy leve cerca del dedo (color de la letra al 4 %, sin borde marcado); el color no cubre la tarjeta. En accesos y Próximos días solo responde el círculo. Nada se tiñe ni deja sombra fuera de los componentes.
 - **Entrada:** todo ocurre una vez y queda quieto en unos 5 segundos. El sol o la luna sube, el bus arranca en su lugar, cruzan dos lapas, los bloques aparecen uno tras otro en el lugar de su silueta, sin desplazarse (500 ms) y los números cuentan desde cero (900 ms). Solo CSS, para que sea fluido en equipos modestos. Nada se mueve si el sistema pide reducir movimiento.
 - **Datos:** cada bloque se pide y se muestra solo con su permiso. El paisaje y los accesos salen de inmediato; los demás bloques, en silueta hasta que llegan sus datos. La silueta (`features/home/home-skeleton.tsx`) lleva los mismos bloques que ve cada usuario, y los paneles conservan su alto aunque haya pocos datos o ninguno: nada cambia de lugar ni de tamaño. Si uno falla, los otros se muestran igual.
@@ -309,6 +310,7 @@ Están en `src/components`. Usarlas mantiene todo igual.
 | Lista vacía | `shared/list-empty.tsx` |
 | Botones de acciones que toman tiempo | `shared/busy.tsx` |
 | Siluetas de carga | `shared/skeletons.tsx`; la de Inicio, `features/home/home-skeleton.tsx`; en las pestañas de un detalle, `shared/tab-panel.tsx` |
+| Ícono de recibo, con el signo de colón | `shared/receipt-icon.ts` |
 | Enlaces y cambios de página | `shared/link.tsx`, `shared/navigation.tsx` |
 | Fecha con calendario | `ui/date-picker.tsx` (en formularios, `DateField` de `forms/fields.tsx`) |
 | Secciones y campos de formulario | `forms/form-section.tsx`, `forms/fields.tsx` |

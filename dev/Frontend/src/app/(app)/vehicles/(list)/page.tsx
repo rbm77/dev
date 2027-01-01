@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CarFront } from "lucide-react";
+import { BusFront } from "lucide-react";
 import { CreateButton } from "@/components/shared/create-button";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar } from "@/components/shared/filter-bar";
@@ -73,7 +73,7 @@ async function VehiclesResults({ params }: { params: SearchParams }) {
           { key: "model", mobile: "plain", header: "Marca y modelo", cell: (vehicle) => [vehicle.make, vehicle.model].filter(Boolean).join(" ") || "—" },
           { key: "status", mobile: "aside", header: "Estado", cell: (vehicle) => <ActiveBadge active={vehicle.isActive} /> },
         ]}
-        empty={<ListEmpty filtered={hasFilters(params, FILTERS)} icon={CarFront} noun="vehículos registrados" />}
+        empty={<ListEmpty filtered={hasFilters(params, FILTERS)} icon={BusFront} noun="vehículos registrados" />}
       />
       <Pagination page={page} pageSize={PAGE_SIZE} totalCount={data.totalCount} pathname={PATH} searchParams={params} />
     </>

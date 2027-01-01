@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Receipt } from "lucide-react";
 import { CreateButton } from "@/components/shared/create-button";
 import { EntityList } from "@/components/shared/entity-list";
 import { FilterBar, type FilterField } from "@/components/shared/filter-bar";
@@ -9,6 +8,7 @@ import { ListEmpty } from "@/components/shared/list-empty";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
+import { ReceiptColon } from "@/components/shared/receipt-icon";
 import { TabLinks } from "@/components/shared/tab-links";
 import { listExpenses } from "@/features/expenses/api";
 import { EXPENSE_KIND_INFO, EXPENSE_TABS, toExpenseKind, type ExpenseKind } from "@/features/expenses/kinds";
@@ -89,7 +89,7 @@ async function ExpensesResults({ kind, params }: { kind: ExpenseKind; params: Se
         empty={
           <ListEmpty
             filtered={hasFilters(params, ["date", ...REFERENCE_FILTERS])}
-            icon={Receipt}
+            icon={ReceiptColon}
             noun={`${EXPENSE_KIND_INFO[kind].plural} registrados`}
           />
         }

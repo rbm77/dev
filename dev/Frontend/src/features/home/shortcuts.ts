@@ -2,7 +2,6 @@ import {
   Banknote,
   CalendarCog,
   CalendarPlus,
-  CarFront,
   CircleCheckBig,
   FilePlus,
   Plus,
@@ -79,11 +78,10 @@ export function getShortcuts(permissions: readonly Permission[]): Shortcut[] {
   const sections =
     groups.length === 1
       ? groups[0].items.filter((item) => item.href !== action?.href)
-      : groups.map(({ id, label, icon, items }) => ({
+      : groups.map(({ label, icon, items }) => ({
           href: items[0].href,
           label,
-          // The bus of the page is the one in the landscape.
-          icon: id === "fleet" ? CarFront : icon,
+          icon,
         }));
 
   return [...(action ? [action] : []), ...sections].map(({ href, label, icon }, index) => ({

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Receipt } from "lucide-react";
 import Link from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 import { CompleteButton } from "@/components/shared/complete-button";
@@ -8,6 +7,7 @@ import { DeleteButton } from "@/components/shared/delete-button";
 import { DateText } from "@/components/shared/formatted";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
+import { ReceiptColon } from "@/components/shared/receipt-icon";
 import { RecordLink } from "@/components/shared/record-link";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { SummaryCard } from "@/components/shared/summary-card";
@@ -58,7 +58,7 @@ export default async function MaintenancePage({ params }: PageProps<"/maintenanc
             {can(permissions, "EXPENSE", "WRITE") && (
               <Button asChild variant="outline">
                 <Link href={`/expenses/maintenance/new?maintenanceId=${id}`}>
-                  <Receipt aria-hidden />
+                  <ReceiptColon aria-hidden />
                   Registrar gasto
                 </Link>
               </Button>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Receipt } from "lucide-react";
 import Link from "@/components/shared/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,6 +7,7 @@ import { DeleteButton } from "@/components/shared/delete-button";
 import { DateText } from "@/components/shared/formatted";
 import { NoAccess } from "@/components/shared/no-access";
 import { PageHeader } from "@/components/shared/page-header";
+import { ReceiptColon } from "@/components/shared/receipt-icon";
 import { ActiveBadge } from "@/components/shared/status-badge";
 import { CardSkeleton, FormSkeleton, Skeleton } from "@/components/shared/skeletons";
 import { TabLinks, type TabLink } from "@/components/shared/tab-links";
@@ -82,7 +82,7 @@ export default async function EmployeePage({ params, searchParams }: PageProps<"
             <div className="flex border-t pt-4 max-sm:*:flex-1 lg:shrink-0 lg:border-0 lg:pt-0">
               <Button asChild variant="outline">
                 <Link href={`/expenses/salary/new?employeeId=${id}`}>
-                  <Receipt aria-hidden />
+                  <ReceiptColon aria-hidden />
                   Registrar pago de salario
                 </Link>
               </Button>
