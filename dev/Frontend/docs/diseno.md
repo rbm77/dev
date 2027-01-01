@@ -148,13 +148,15 @@ El mínimo es 4,5 para texto y 3 para bordes de controles (WCAG AA).
 
 ## 5. Estructura en celular y computadora
 
-El rasgo propio del diseño es la **barra superior carbón** (en computadora, unida al menú lateral) sobre una pantalla blanca, con una **marca corta terracota** que señala dónde estás. El logo es el nombre Buslogix con el ícono del bus.
+El rasgo propio del diseño es la **barra superior carbón** (en computadora, unida al menú lateral) sobre una pantalla blanca, con una **marca corta terracota** que señala dónde estás. Arriba va el ícono del bus con el **nombre de la empresa** de la sesión: hasta dos renglones, con letra un poco menor si pasa de 18 caracteres y tres puntos si no cabe. Sin sesión, o si el nombre no llega, dice Buslogix. En celular, el toque abarca 10 px a cada lado del ícono y del nombre, y 44 px de alto.
+
+**Firma de Buslogix.** Cierra el menú lateral y el menú completo del celular. Va después de la última opción y se desliza con ellas, no es una barra fija; si las opciones son pocas, queda al fondo de la pantalla. Es una línea terracota clara que termina en el ícono del bus y, debajo, "Buslogix v1.0.0" a la izquierda, con la letra de las opciones del menú, y "© año BM Code" a la derecha, más pequeño. La versión sale de `package.json`. El año es el actual en Costa Rica y cambia solo. No lleva "Todos los derechos reservados". Es la única línea decorativa en terracota fuera de Inicio (`shared/brand.tsx`).
 
 ### 5.1 Celular
 
 ```
 ┌──────────────────────┐
-│ Buslogix         RI  │  barra carbón
+│ Empresa          RI  │  barra carbón
 ├──────────────────────┤
 │ Estudiantes          │  título
 │ [Buscar…  ] [Filtros]│
@@ -182,7 +184,7 @@ El rasgo propio del diseño es la **barra superior carbón** (en computadora, un
 
 ```
 ┌───────────────────────────────────────────────┐
-│ Buslogix                             Richard ▾│
+│ Empresa                              Richard ▾│
 ├───────────┬───────────────────────────────────┤
 │           │ Estudiantes     [Códigos QR][Nuevo]│
 │ Inicio    │ [Buscar…] [Ruta] [Grado] [Estado] │
@@ -190,6 +192,8 @@ El rasgo propio del diseño es la **barra superior carbón** (en computadora, un
 │  Pagos    │ │ Estudiante  Ruta  Grado Estado│ │
 │ ▌Deudores │ │ Ana Mora    Norte 3.º   Activo│ │
 │ …         │ └───────────────────────────────┘ │
+│ •──── bus │                                   │
+│ Buslogix  │                                   │
 └───────────┴───────────────────────────────────┘
   carbón       blanco, contenido alineado a la izquierda
 ```

@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { ApiError } from "@/lib/api";
 import { verifySession } from "@/lib/session";
+import { withTimeLimit } from "@/lib/time-limit";
 import { getOwnName } from "./api";
 import { initialsOf } from "./initials";
 
@@ -15,18 +16,12 @@ const MAX_WAIT_MS = 2000;
  */
 export const getDisplayName = cache(async (): Promise<{ name: string; initials: string }> => {
   const { userId, username } = await verifySession();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const limit = new Promise<null>((resolve) => {
-    timer = setTimeout(() => resolve(null), MAX_WAIT_MS);
-  });
   try {
-    const own = await Promise.race([getOwnName(userId), limit]);
+    const own = await withTimeLimit(getOwnName(userId), MAX_WAIT_MS);
     return { name: own?.name?.trim() || username, initials: initialsOf({ ...own, username }) };
   } catch (error) {
     // Anything else is the redirect of an expired session.
     if (error instanceof ApiError) return { name: username, initials: initialsOf({ username }) };
     throw error;
-  } finally {
-    clearTimeout(timer);
   }
 });

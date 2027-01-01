@@ -685,6 +685,7 @@ Esto **no** es una auditoría completa; son puntos que saltaron a la vista al le
 | | Cambiar mi contraseña | `PUT /users/{id}/password` | 👤 OWN_USER.WRITE |
 | | Usuarios críticos (ver / cambiar) | `GET`/`PUT /users/critical-process` | 👤 / 🔒 |
 | Empresa | Ver / modificar la propia | `GET`/`PUT /companies/{id}` | 👤 COMPANY |
+| | Ver el nombre de mi empresa | `GET /companies/{id}/name` | 👤 Cualquier usuario, solo la propia |
 | Roles | Listar, ver, crear, modificar | `/roles` | 👤 ROLE |
 | | Borrar | `DELETE /roles/{id}` | 🔒 |
 | | Ver / cambiar permisos | `GET`/`PUT /roles/{id}/permissions` | 👤 / 🔒 |

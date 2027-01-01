@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Menu } from "lucide-react";
+import { BrandSignature } from "@/components/shared/brand";
 import Link from "@/components/shared/link";
 import { useMenuPathname } from "@/components/shared/navigation";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -18,8 +19,14 @@ const tabClass =
 const activeClass =
   "bg-secondary font-semibold text-secondary-foreground before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-b-full before:bg-primary";
 
+type BottomNavProps = {
+  version: string;
+  year: string;
+  permissions: Permission[];
+};
+
 /** Mobile/tablet bottom navigation: Inicio, the first sections and a full menu. Charcoal, like the top bar. */
-export function BottomNav({ permissions }: { permissions: Permission[] }) {
+export function BottomNav({ version, year, permissions }: BottomNavProps) {
   const pathname = useMenuPathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const groups = visibleNavGroups(permissions);
@@ -85,6 +92,7 @@ export function BottomNav({ permissions }: { permissions: Permission[] }) {
           </SheetHeader>
           <div className="mx-auto w-full max-w-xl overflow-y-auto px-2 pb-4">
             <NavLinks groups={groups} onNavigate={() => setMenuOpen(false)} />
+            <BrandSignature version={version} year={year} className="px-3 pt-6 pb-1" />
           </div>
         </SheetContent>
       </Sheet>

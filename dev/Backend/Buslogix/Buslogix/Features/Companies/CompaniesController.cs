@@ -21,6 +21,20 @@ namespace Buslogix.Features.Companies
             return company == null ? NotFound() : Ok(company);
         }
 
+        // Needs no permission: every signed-in user sees the name of their company in the application.
+        [Authorize]
+        [HttpGet("{id:int}/name")]
+        public async Task<IActionResult> GetOwnCompanyName(int id)
+        {
+            if (id != HttpContext.GetCompanyId())
+            {
+                return Forbid();
+            }
+
+            Company? company = await companyRepository.GetCompany(id);
+            return company == null ? NotFound() : Ok(new { company.Name });
+        }
+
         [Authorize(Policy = $"{Resources.COMPANY}.{PermissionMode.WRITE}")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateCompany(int id, [FromBody] Company company)
